@@ -28,9 +28,9 @@ and a nominal 600-second block idle timeout. No trusted-source data group was de
 
 **Assessment:**
 
-- `150.108.4.66` generated `HEAD /` requests across many VIPs and behaves like a WUG relay.
-- `150.108.2.177` generated `GET /ibi_apps/signin` through `/Common/Admin-SwagWAF_lite`.
-- `150.108.2.153` generated repeated `GET /` requests against X411QA.
+- `A.B.4.66` generated `HEAD /` requests across many VIPs and behaves like a WUG relay.
+- `A.B.2.177` generated `GET /ibi_apps/signin` through `/Common/Admin-SwagWAF_lite`.
+- `A.B.2.153` generated repeated `GET /` requests against X411QA.
 - `table lookup "block:$ip"` touched the block entry on each retry, renewing its idle
   timeout indefinitely. `table lookup -notouch` corrects that behavior.
 - Raising `max_requests` does not remove an already-active block entry.
@@ -60,8 +60,8 @@ and a nominal 600-second block idle timeout. No trusted-source data group was de
 ## Validation Evidence
 
 - Full rule `RULE_INIT`: 260730 21:45:31 EDT on F5QA-RH01.
-- `SWAGWAF|TRUSTED_SOURCE` events showed `150.108.4.66` matching
-  `150.108.4.0/24` across multiple VIPs.
+- `SWAGWAF|TRUSTED_SOURCE` events showed `A.B.4.66` matching
+  `A.B.4.0/24` across multiple VIPs.
 - Local parser test returned DG metadata `('Common', 'dg_swagwaf_trusted_sources', 'ip')`
   and preserved the complete policy value.
 - User-reported device validation confirmed full-rule save/compile on BIG-IP 17.5,

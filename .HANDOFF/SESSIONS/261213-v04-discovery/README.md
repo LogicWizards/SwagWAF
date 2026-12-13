@@ -125,3 +125,20 @@ Before commit: inspect staged public content, links and whitespace.
 Preserve existing lessons: commit coherent validated phases before release
 manipulation; STATE is not a substitute for immutable session evidence.
 No local commit authorizes a public push.
+
+## Publication redaction follow-up
+
+Owner approved masking IPv4 first-two-octet identifiers in the feature branch.
+Restricted originals were preserved outside Git. Existing redactor ran with a
+reviewed [JSON ruleset](../../redactor-rules.public-docs.json), first dry-run then
+apply to STATE and two older session publication copies.
+
+Fourteen address occurrences were masked. Fixture checks preserved v0.3.8.1,
+invalid octets, IPv6, loopback and documentation examples; CIDR/port suffixes
+were retained. Exact output comparison established that only the selected IPv4
+substitutions occurred before the explanatory documentation additions.
+
+This changes public display identifiers, not historical conclusions.
+No source/fixture/device changes, complete privacy scrub or history rewrite.
+The [protocol](../../PROTOCOL.md#public-documentation-redaction) now records the
+owner-approved exception and wrap procedure. No automatic hook was installed.

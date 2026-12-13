@@ -1,0 +1,16 @@
+{
+  "_purpose": "IPv4 first-two-octet masking for reviewed public documentation only. Use redactor --no-base-config --plain-text. This is not a full privacy or secret scan.",
+  "_scope": "Preserve first-octet-zero versions, loopback, documentation ranges and the historical 1.2.3.4 spoofing example. Never apply to executable configuration or fixtures.",
+  "patterns": [
+    {
+      "name": "email_generic",
+      "pattern": "(?!)",
+      "replacement": "[EMAIL:redacted]"
+    },
+    {
+      "name": "ipv4_public",
+      "pattern": "(?<![\\w.])(?!(?:127\\.|192\\.0\\.2\\.|198\\.51\\.100\\.|203\\.0\\.113\\.|1\\.2\\.3\\.4\\b))(?:[1-9]|[1-9][0-9]|1[0-9]{2}|2[01][0-9]|22[0-3])\\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.((?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9]))(?![\\w.])",
+      "replacement": "A.B.\\1"
+    }
+  ]
+}

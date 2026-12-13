@@ -8,6 +8,7 @@
 #     to the upstream protocol with documented local adaptations.
 # CREATED:  260518 BY: JN
 # UPDATED:  260730 BY: JN
+# UPDATED:  261213 BY: Copilot-SDK.VSCode::SwagWAF - public-document redaction
 # VERSION:  0.3.8
 # ARCHITECT: JN
 # TECHLEAD: JN
@@ -48,7 +49,8 @@ Read these files at the start of substantive work:
 - Validate BIG-IP CLI syntax on the target TMOS version or against official F5 references.
 - Do not invent tmsh modules for generic iRule `table` state.
 - Do not edit immutable closed session records; correct current truth in `STATE.md` and
-  append a new session record explaining the delta.
+  append a new session record explaining the delta. The owner-approved publication
+  redaction exception below changes identifiers only, not historical findings.
 - Architectural reversals require a new decision in `DESIGN.md`; never silently delete
   the decision being superseded.
 - Keep secrets out of chat, Git, data-group metadata, logs, and command arguments.
@@ -57,6 +59,37 @@ Read these files at the start of substantive work:
 
 Each session record contains Situation, Background, Assessment, and Recommendation,
 followed by artifacts, decisions, validation evidence, and lessons when applicable.
+
+## Public Documentation Redaction
+
+Before wrap/publication, inspect complete changed handoff documents, not only added
+diff lines. Use the existing [redactor](https://github.com/wwwizards/redactor)
+with [public-doc rules](redactor-rules.public-docs.json). The JSON format avoids an
+optional YAML dependency; regex rules are the same mechanism.
+
+```text
+python <redactor.py> --input <document.md> --config <redactor-rules.public-docs.json> --no-base-config --plain-text --dry-run --stats
+```
+
+Review the dry-run before applying `--inplace` to explicitly approved documents.
+Preserve restricted originals outside Git first. Never commit backups or local
+customer-specific rules.
+
+This ruleset masks the first two IPv4 octets as `A.B`, retaining the final two,
+CIDR suffixes and ports. It excludes first-octet-zero versions, loopback,
+documentation address ranges and the historical `1.2.3.4` spoofing example.
+`A.B` values are display placeholders, not executable network addresses.
+Other numeric version formats still require human review; regex shape alone
+cannot establish whether a value is an address.
+
+Owner-approved redaction of historical session publication copies may replace
+identifiers without changing conclusions. Record the operation and validation
+in a new/current session; do not silently reinterpret the original evidence.
+
+Do not apply these rules to source, test fixtures or deployable configuration.
+This IPv4 rule is not a complete privacy scan: separately inspect IPv6, hostnames,
+usernames, metadata and secrets before public release. A future commit gate should
+reject unexpected identifiers, not silently rewrite content.
 
 ## Stale-Handoff Signal
 

@@ -82,8 +82,8 @@ regardless of the event that fired, ahead of Fordham ISA prod-readiness review.
   `BLOCKED policy="Malicious Payload; Threat Level: HIGH; blocked 600 secs"`, and
   `BLOCKED_REPEAT policy="Active block; retry after 600 secs"`, with the 429 body
   returning `retry_after: 600`.
-- Enforcement events logged `src=10.224.244.17` on `vip=CLAIMQA-F5_ERP_FORDHAM_EDU_443_FE_VIP`,
-  the operator's real VPN client, distinct from the shared `150.108.4.66` monitor seen
+- Enforcement events logged `src=A.B.244.17` on `vip=CLAIMQA-F5_ERP_FORDHAM_EDU_443_FE_VIP`,
+  the operator's real VPN client, distinct from the shared `A.B.4.66` monitor seen
   on `TRUSTED_SOURCE` traffic.
 - `info complete` confirmed the iRule is brace/bracket/quote balanced. Markdown headers
   and `git diff --check` passed on all committed docs.
