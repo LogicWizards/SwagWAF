@@ -7,6 +7,7 @@
 # ABSTRACT: Current v0.3.8 QA, release-wrap, evidence, and follow-up state.
 # CREATED:  260518 BY: JN
 # UPDATED:  260804 BY: Sol(GPT5.6)::Copilot:MAC-00
+# UPDATED:  261213 BY: Copilot-SDK.VSCode::SwagWAF - local v0.4 design checkpoint
 # VERSION:  0.3.8.1
 # ARCHITECT: JN
 # TECHLEAD: JN
@@ -14,7 +15,21 @@
 # --------------------------------------------------------------------------
 ```
 
-## Current Phase
+## Current Phase: v0.4.x design review
+
+Local branch `feature/v0.4-policy-control` starts at 961442e. This is a
+documentation-only review checkpoint, not a push, implementation or release.
+See [v0.4.x spec](SPEC-v0.4.x.md) and
+[discovery/Mac handoff](SESSIONS/261213-v04-discovery/README.md).
+Accepted choices and unresolved policy/test gates are recorded separately.
+Next: owner reviews the staged design packet before approving a public push.
+No source, device, policy or infographic changes are included.
+
+Branch correction: main at 961442e already includes development handoffs after
+PR #2 merged dev. The older main/dev descriptions below are historical evidence,
+not the branch state for this feature. Keep closed session records unchanged.
+
+## Prior v0.3.8 development and release evidence
 
 v0.3.8 is published and tagged. The full `/Common/ADMIN-SwagWAF` rule consumes the canonical trusted-source IP data group, logs structured events through F5 Syslog Forwarding to Sumo Logic, and uses `table lookup -notouch` so blocked retries do not renew the block idle timeout.
 

@@ -1,5 +1,8 @@
 # Spec: Trusted-Source Policy POC
 
+The current v0.4.x feature proposal is [SPEC-v0.4.x.md](SPEC-v0.4.x.md).
+The v0.3.8 POC criteria below remain the historical acceptance record.
+
 ```
 # --------------------------------------------------------------------------
 # NOTES:    SPEC.md

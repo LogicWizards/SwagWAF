@@ -1,0 +1,204 @@
+# Spec: SwagWAF v0.4.x policy, identity and operational control
+
+```text
+# ABSTRACT: Public-safe design checkpoint; accepted choices and pending criteria.
+# CREATED: 261213 BY: Copilot-SDK.VSCode::SwagWAF
+# UPDATED: 261213 BY: Copilot-SDK.VSCode::SwagWAF
+# ARCHITECT: Joe Negron - LogicWizards
+# TECHLEAD: Joe Negron - LogicWizards
+# VERSION: v0.1.0
+# STAGE: DESIGN-REVIEW
+```
+
+## Topic-1: Status and boundaries
+
+This is a design-only checkpoint, not an implemented or validated v0.4 release.
+Source baseline: 961442e, header v0.3.8.1. No Tcl, test, diagram or device changes
+are included. Existing source defaults are hardcoded in RULE_INIT.
+Deployment-specific tuning must not silently become a new product default.
+
+Intent: per-VIP tuning, shared-egress policy, verified client identity, backend
+header aliases and safe operations on SwagWAF-owned state.
+
+Public examples must use synthetic addresses. Customer DG records, collector
+exports, credentials, hostnames and deployment details stay outside Git.
+
+Out of scope: dashboard integration, new identity platforms, automatic trust
+of discovered management subnets, unrelated debt and lite-rule convergence.
+No blanket bypass of TLS, payload inspection or response hardening.
+No generic purge of LTM session or persistence state.
+
+## Topic-2: Accepted owner decisions
+
+| Decision | Accepted scope |
+|---|---|
+| Decision-1 (settings layers) | Hardcoded fallback -> shared defaults DG -> full VIP path plus `_DG` overrides |
+| Decision-2 (state isolation) | Counters, violations and blocks isolated per VIP; no shared-scope opt-in approved |
+| Decision-3 (shared egress) | Temporary per-VIP rate-observe for identified shared egress; retain payload inspection and request rejection |
+| Decision-5 (rollout) | Version-named deployed candidate, dark launch then one-VIP QA and PROD canaries; stable source filename |
+| Decision-6 (bot deterrence) | Configurable low-threshold short throttling; no honeypot routing or blocking waits in TMM |
+
+Decision-4 (block expiry) remains proposed, not accepted.
+
+### Settings and source policy
+
+- Shared defaults DG name, schema, numeric bounds and refresh timing remain open.
+- Missing settings inherit. Malformed configured policy must produce an explicit,
+  bounded diagnostic without silently weakening controls.
+- No runtime writes to shared static defaults.
+- Proposed source precedence: exact host -> longest matching CIDR -> VIP/default.
+  Reject conflicting records before mutation.
+- Proposed modes: enforce, rate-observe, rate-bypass and explicit deny.
+  Deny must outrank bypass. Full schema/precedence still requires approval.
+- Greylist is a temporary rate policy, not trusted/allow-all.
+  Require owner, reason and expiry; specify expired-entry behavior.
+- Known shared egress starts rate-observe, logging would-throttle/would-block;
+  others retain normal enforcement. Measure before choosing higher enforced limits.
+- Admins may change policy based on existing SIEM alerts. Automatic changes need
+  a separately approved authenticated integration.
+- Payload-triggered source-wide block escalation for shared egress is unresolved.
+  If rate/injection escalation differs, their violation state must be separate.
+- Per-VIP state does not distinguish users behind one aVDI/NAT source within a VIP.
+  Specify migration of legacy shared state explicitly.
+
+### Timer diagnosis and proposed Decision-4
+
+Current source uses client-IP-only keys, not one timer for every user of a VIP.
+Violation increments renew idle observation time. Block lookup already uses
+`-notouch`; normal blocked retries therefore do not renew that entry.
+Block creation uses `table set` without explicit absolute lifetime, and subsequent
+creation paths can replace the entry.
+
+Proposal: fixed expiry from initial block; later traffic cannot extend it;
+return actual remaining time. Test concurrent/already-collected requests.
+Choose fixed versus sliding violation-count windows separately.
+Admin unblock/extension is a distinct audited operation.
+Short-throttle durations, responses, recovery and escalation also remain open.
+
+## Topic-3: Client identity and backend headers
+
+- Separate transport peer, effective client and identity provenance.
+- Direct traffic uses verified TCP peer, not supplied forwarded headers.
+- Cloudflare path: validate a single CF-Connecting-IP only on an approved
+  authenticated origin connection. Shared Cloudflare IP ranges alone do not
+  identify the owner's zone. Confirm Workers, Pseudo IPv4 and intermediaries.
+- Other trusted XFF paths: parse right-to-left through approved proxy hops.
+  Never blindly trust the leftmost entry.
+- Validate IPv4/IPv6, duplicates, malformed/missing headers and chain bounds.
+  Reject/fallback behavior must be explicit; fallback must not accidentally
+  treat all users as one trusted proxy identity.
+- Received chains are bounded diagnostic evidence, not authentication.
+  Proxy trust is separate from rate-policy exemption.
+- Configure one or multiple output aliases per VIP/application.
+  Remove inbound copies and write authoritative values.
+  XFF defaults to a validated single IP; chain output needs an explicit contract.
+  X-Real-IP/custom aliases carry a single IP; Forwarded has its own syntax,
+  including IPv6 quoting. Prohibit header injection.
+- Exact legacy aliases and source-specific mapping are unresolved.
+
+## Topic-4: Operational control
+
+Explicit action + F5 target + optional VIP selector + optional client address +
+optional greylist address/policy. Distinguish VIP IP from client IP and reject
+ambiguous IP/port/partition selectors.
+
+Proposed actions: inspect, unblock-client, reset-vip, reset-swagwaf,
+upsert/remove-source-policy, snapshot-dg and copy-dg.
+
+- Specify clearing blocks, violations and rate counters independently.
+  Omitting selectors must not cause a broad reset.
+- Reset only SwagWAF-owned state; never other LTM state or policy DGs.
+  Broad actions need scope preview and explicit confirmation.
+- REST preferred, tmsh fallback where supported. No stock arbitrary-table REST
+  endpoint has been established; tmsh is not a generic iRule table shell.
+- Select a secure runtime bridge before implementing mutation. Do not expose an
+  unauthenticated control endpoint on application VIPs. Define authorization,
+  replay defense, audit/results, rate limits and failure behavior.
+- Never retry via another transport after an ambiguous mutation timeout.
+- Namespaced state plus bounded indexing or generation reset must support scope
+  selection without funneling all traffic onto one TMM. Define cleanup,
+  concurrency, existing-connection freshness, HA and actual mirroring behavior.
+- DG changes: validate, preview, snapshot destination, approve, apply, read back,
+  compare and verify HA sync. Idempotent reconciliation; invalid input leaves
+  the destination unchanged. Credentials remain outside logs and arguments.
+
+### SMTP notification proposal
+
+Optional configured notification is requested; architecture is not approved.
+Keep structured syslog primary. Emission does not prove SIEM delivery/alerting.
+Use an approved out-of-band notifier/relay, not SMTP inside HTTP/TMM processing.
+Explicit modes may select SIEM-only, SMTP or both; do not infer failure from silence.
+Keep recipients/credentials in local configuration; minimize event content,
+deduplicate/rate-limit, bound retries and report delivery failures explicitly.
+Disabled SMTP leaves existing behavior unchanged.
+
+## Topic-5: Acceptance criteria
+
+These are required behavior tests after approval, not claims of current success.
+Tests must reproduce old defects before implementing the related fixes.
+
+| ID | Required outcome |
+|---|---|
+| AC-01 | No optional policy preserves approved baseline responses/events without implicit default changes; state changes follow the explicit migration contract |
+| AC-02 | Inheritance, partial overrides, missing/deleted DGs, invalid values and diagnostics behave as specified |
+| AC-03 | Same client on two VIPs has isolated counters/violations/blocks; migration tested |
+| AC-04 | Source modes and host/CIDR precedence work; deny outranks bypass; other controls remain active |
+| AC-05 | Shared-egress aggregate behavior and separately approved injection escalation are tested |
+| AC-06 | Direct spoofing fails; authenticated proxy identity, IPv6, duplicate/missing/malformed headers and multi-hop cases pass |
+| AC-07 | Output aliases agree; inbound duplicates replaced; Forwarded formatting and injection rejection pass |
+| AC-08 | Selected-client/VIP unblock clears only requested state; control clients/VIPs remain unchanged |
+| AC-09 | Scoped/broad SwagWAF resets preserve unrelated state and DGs; omission, ambiguity, concurrency and repeated commands tested |
+| AC-10 | Unauthorized, replayed or invalid control operations cannot mutate state; results/audits expose actual outcomes |
+| AC-11 | DG preview/snapshot/copy/readback/idempotency and failure paths preserve destination; fallback cannot duplicate mutation |
+| AC-12 | Approved freshness bound holds for policy edits/resets on new and existing connections |
+| AC-13 | Events expose peer, effective client, provenance, VIP, policy, mode and action without breaking existing parsers or leaking/injecting fields |
+| AC-14 | Selected source compiles on target BIG-IP; expiry, HA, mirroring and rollback verified |
+| AC-15 | Measured latency/throughput/TMM impact meets owner-approved numerical budget |
+| AC-16 | PyST discovers/runs the complete required suite with zero failures/errors; required integration tests execute, not skip |
+| AC-17 | Approved infographic/runbook depicts implemented behavior using synthetic examples |
+| AC-18 | Approved timer behavior withstands repeated/concurrent violations; remaining duration decreases; control scopes unaffected |
+| AC-19 | Configured notifications, deduplication, disabled SMTP, relay failures and retry limits pass |
+| AC-20 | Version-named dark launch/canaries do not double-enforce or change control VIPs; deployment identity and rollback verified |
+| AC-21 | Bot-deterrence short throttle/recovery honors shared-source exceptions; no blocking waits or honeypot routing |
+
+Offline Tcl stubs cannot prove BIG-IP event semantics. HTTP status alone cannot
+prove backend headers or SIEM receipt.
+
+## Topic-6: Delivery gates and open choices
+
+TDD: red -> green -> refactor. PyST is the required runner, not pytest alone.
+Use the current [ipscan PyST](https://github.com/wwwizards/ipscan/blob/main/pyst.py);
+verify its actual CLI on the implementation host. Standalone recovery and PSST
+feature parity are not prerequisites.
+
+Done requires accepted scope, complete PyST test discovery/results, executed
+required integration tests, exact source/deployment identity, QA compile,
+rollback, performance evidence, resolved review findings and persistent handoff.
+No hidden skips/xfails; unavailable device tests mean BLOCKED, not DONE.
+After any fix, rerun affected tests and the final complete suite.
+
+Dark launch must not double-block/count or mutate legacy headers/state.
+Safe co-attachment is not assumed: prefer replay if coexistence is unproven.
+Promote the same tested source to one QA then one PROD VIP after approvals.
+Keep legacy attachment for rollback and control VIPs unchanged. No shared-policy
+edits that affect legacy consumers. Dates are targets, not validated promises.
+No silent release split to evade accepted criteria.
+
+Before implementation, resolve:
+
+1. DG names/schema, thresholds/bounds and refresh timing.
+2. Legacy-state migration; greylist expiry; injection escalation and precedence.
+3. Block expiry, violation windows and short-throttle behavior.
+4. Authenticated proxy topology, malformed-input policy and output aliases.
+5. Secure runtime bridge, reset semantics and SMTP architecture/trigger.
+6. Numerical performance budget, exact QA scope/window and release split.
+7. Final infographic selection and full-suite PyST command.
+
+## Topic-7: References
+
+- [F5 table semantics](https://clouddocs.f5.com/api/irules/table.html)
+- [Cloudflare header/trust rules](https://developers.cloudflare.com/fundamentals/reference/http-headers/)
+- [Current source](../src/iRule-SwagWAF.tcl)
+- [Local handoff protocol](PROTOCOL.md)
+- [Process lessons](LIGHTBULB-LOG.md)
+- [Discovery handoff](SESSIONS/261213-v04-discovery/README.md)

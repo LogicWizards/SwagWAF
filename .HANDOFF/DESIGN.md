@@ -8,6 +8,7 @@
 #     trusted-source governance, logging, and rule-variant convergence.
 # CREATED:  260730 BY: JN
 # UPDATED:  260730 BY: JN
+# UPDATED:  261213 BY: Copilot-SDK.VSCode::SwagWAF - accepted v0.4 design scope
 # VERSION:  0.3.8
 # ARCHITECT: JN
 # TECHLEAD: JN
@@ -69,3 +70,16 @@ break-glass or implementation detail, not the authoritative state model.
 SwagWAF uses `.HANDOFF/` as its self-contained context boundary and intentionally does
 not add a repo-local `AGENTS.md`. Workspace-level safety and file conventions are
 inherited where available; project decisions and state remain portable in this repo.
+
+## D-09: v0.4.x Accepted Design Scope
+
+Owner accepted shared defaults beneath per-VIP overrides, per-VIP runtime
+state, temporary shared-egress rate-observe with payload inspection retained,
+version-named one-VIP canaries, and short-throttle bot deterrence without
+honeypot routing.
+
+These are design decisions, not implemented capabilities. See
+[v0.4.x spec Topic-2](SPEC-v0.4.x.md#topic-2-accepted-owner-decisions)
+for their scope and the separately pending timer, control-path and notification
+choices. Existing architectural decisions are not silently superseded;
+any necessary reversal requires explicit approval and a new decision.
