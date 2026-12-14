@@ -12,9 +12,9 @@
 
 ## Topic-1: Status and boundaries
 
-This is a design-only checkpoint, not an implemented or validated v0.4 release.
-Source baseline: 961442e, header v0.3.8.1. No Tcl, test, diagram or device changes
-are included. Existing source defaults are hardcoded in RULE_INIT.
+This is not a completed or validated v0.4 release. Offline development has
+started from source baseline 961442e, header v0.3.8.1. No diagram or device
+changes are included. Existing source defaults are hardcoded in RULE_INIT.
 Deployment-specific tuning must not silently become a new product default.
 
 Intent: per-VIP tuning, shared-egress policy, verified client identity, backend
@@ -41,6 +41,7 @@ No generic purge of LTM session or persistence state.
 | Decision-1f (baseline numeric keys) | `max_requests=100`, `window_ms=2000`, `violation_threshold=5`, `violation_window_seconds=30`, `block_seconds=600` |
 | Decision-1g (baseline numeric minimums) | Each of the five settings must be a positive integer; zero and negatives are invalid |
 | Decision-2 (state isolation) | Counters, violations and blocks isolated per VIP; no shared-scope opt-in approved |
+| Decision-2a (legacy-state migration) | Start with empty per-VIP state; do not copy or delete legacy shared state |
 | Decision-3 (shared egress) | Temporary per-VIP rate-observe for identified shared egress; retain payload inspection and request rejection |
 | Decision-3a (shared-egress injection escalation) | Reject offending requests and emit would-block events rather than creating injection-triggered source-wide blocks for the exception |
 | Decision-3b (shared-egress expiry) | Expired exceptions stop applying automatically; normal applicable policy resumes |
@@ -77,7 +78,9 @@ Decision-4 (block expiry) remains proposed, not accepted.
   observed rather than created; offending requests are still rejected.
   If rate/injection escalation differs, their violation state must be separate.
 - Per-VIP state does not distinguish users behind one aVDI/NAT source within a VIP.
-  Specify migration of legacy shared state explicitly.
+- The candidate starts with empty per-VIP state without copying or deleting old
+  shared state. Previously blocked sources may reach the candidate until its
+  controls block them; legacy entries retain their existing expiry behavior.
 
 ### Timer diagnosis and proposed Decision-4
 
@@ -86,6 +89,9 @@ Violation increments renew idle observation time. Block lookup already uses
 `-notouch`; normal blocked retries therefore do not renew that entry.
 Block creation uses `table set` without explicit absolute lifetime, and subsequent
 creation paths can replace the entry.
+Request timestamps are also used as table keys: requests from the same source
+in the same millisecond can overwrite an entry and undercount traffic. This
+source-level risk requires a reproducing test and target-device validation.
 
 Proposal: fixed expiry from initial block; later traffic cannot extend it;
 return actual remaining time. Test concurrent/already-collected requests.
@@ -205,7 +211,7 @@ No silent release split to evade accepted criteria.
 Before implementation, resolve:
 
 1. DG setting keys and remaining schema, thresholds/bounds and refresh timing.
-2. Legacy-state migration; greylist duration; source-policy precedence.
+2. Greylist duration; source-policy precedence.
 3. Block expiry, violation windows and short-throttle behavior.
 4. Authenticated proxy topology, malformed-input policy and output aliases.
 5. Secure runtime bridge, reset semantics and SMTP architecture/trigger.

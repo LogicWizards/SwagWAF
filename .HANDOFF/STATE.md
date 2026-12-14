@@ -23,13 +23,20 @@
 The local feature branch is based on `b46b5b3`; accepted policy decisions are
 recorded in [DESIGN](DESIGN.md) and the [v0.4.x spec](SPEC-v0.4.x.md).
 The owner reports v0.3.8 is deployed in QA and PROD; the exact deployed
-source has not been independently verified in this session. No iRule source,
-device, or policy changes have been made here.
+source has not been independently verified in this session. No device or
+deployed policy changes have been made here.
 
 Offline baseline: Python 3.14.3 and PyST 0.1.4 discovered 10 tests; five
 parser tests passed and five device tests were skipped without authorization.
 Exit status was 0. This is not device or completion evidence. The exact local
 command and test IDs are retained in the session workspace.
+
+The owner cannot authorize this agent to run code on the F5 appliances.
+Device validation may be handed to another agent; it has not occurred in this
+session. Per-VIP runtime-state isolation and cold-start behavior have focused
+offline Tcl-stub tests; the rest of the feature remains incomplete. See the
+[acceptance evidence matrix](ACCEPTANCE-v0.4.x.md). The existing millisecond
+timestamp-key collision risk still needs a reproducing test.
 
 ## Prior Phase: v0.4.x design review
 

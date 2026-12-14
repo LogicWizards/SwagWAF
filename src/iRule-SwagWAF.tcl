@@ -10,6 +10,7 @@
 # REPO: https://github.com/LogicWizards/SwagWAF
 # LICENSE: MIT (see LICENSE file in repo)
 # VERSION: 0.3.8.1
+# TARGET:  v0.4.x (development)
 # CREATED: 260310 FOR: AppWorld 2026 iRules Contest
 # UPDATED: 260708  BY: JN — BIG-IP v17.x compat: matches_regex removed;
 #           - switched to class match contains (literal substring keys in DG);
@@ -145,6 +146,7 @@ when CLIENTSSL_HANDSHAKE {
 #--------------------------------------------------------------------------
 when HTTP_REQUEST {
     set ip [IP::client_addr]
+    set state_scope [list [virtual name] $ip]
     set dst [IP::local_addr]
     set sport [TCP::client_port]
     set dport [TCP::local_port]
@@ -201,32 +203,32 @@ when HTTP_REQUEST {
     if {$trusted_source_match ne ""} {
         # Remove any state created before this IP became trusted. Do not return:
         # trusted sources must still pass through payload inspection below.
-        table delete "block:$ip"
-        table delete "viol:$ip"
+        table delete "swagwaf:v0.4:block:$state_scope"
+        table delete "swagwaf:v0.4:viol:$state_scope"
         log local0. "SWAGWAF|TRUSTED_SOURCE|$swag_ctx|matched=$trusted_source_match|action=rate_limit_bypass|policy=\"$trusted_source_policy\""
     } else {
         # === CHECK IF IP IS BLOCKED ===
         # -notouch prevents blocked retries from extending the idle timeout.
-        if {[table lookup -notouch "block:$ip"] eq "1"} {
+        if {[table lookup -notouch "swagwaf:v0.4:block:$state_scope"] eq "1"} {
             log local0. "SWAGWAF|BLOCKED_REPEAT|$swag_ctx|policy=\"Active block; retry after $static::block_seconds secs\""
             HTTP::respond 429 content "{\n  \"error\": \"rate_limit_exceeded\",\n  \"message\": \"Temporarily blocked for repeated abuse\",\n  \"retry_after\": $static::block_seconds\n}" "Content-Type" "application/json"
             return
         }
         # === CLEANUP OLD REQUEST TIMESTAMPS ===
-        foreach ts [table keys -subtable "ts:$ip"] {
+        foreach ts [table keys -subtable "swagwaf:v0.4:ts:$state_scope"] {
             if {$ts < $window_start} {
-                table delete -subtable "ts:$ip" $ts
+                table delete -subtable "swagwaf:v0.4:ts:$state_scope" $ts
             }
         }
         # === COUNT REQUESTS IN CURRENT WINDOW ===
-        set req_count [llength [table keys -subtable "ts:$ip"]]
+        set req_count [llength [table keys -subtable "swagwaf:v0.4:ts:$state_scope"]]
         if {$req_count >= $static::max_requests} {
             # Record violation
-            set v [table incr "viol:$ip"]
-            table timeout "viol:$ip" $static::violation_window_seconds
+            set v [table incr "swagwaf:v0.4:viol:$state_scope"]
+            table timeout "swagwaf:v0.4:viol:$state_scope" $static::violation_window_seconds
             if {$v >= $static::violation_threshold} {
                 # Block IP temporarily
-                table set "block:$ip" 1 $static::block_seconds
+                table set "swagwaf:v0.4:block:$state_scope" 1 $static::block_seconds
                 log local0. "SWAGWAF|BLOCKED|$swag_ctx|violations=$v|reason=rate_limit|policy=\"Exceeded $req_count >= $static::max_requests; blocked $static::block_seconds secs after $v viol\""
                 HTTP::respond 429 content "{\n  \"error\": \"rate_limit_exceeded\",\n  \"message\": \"Blocked for repeated abuse\",\n  \"retry_after\": $static::block_seconds\n}" "Content-Type" "application/json"
                 return
@@ -236,7 +238,7 @@ when HTTP_REQUEST {
             return
         }
         # === LOG TIMESTAMP OF THIS REQUEST ===
-        table set -subtable "ts:$ip" $now 1 $static::window_seconds
+        table set -subtable "swagwaf:v0.4:ts:$state_scope" $now 1 $static::window_seconds
     }
     # === AI-SPECIFIC: PROMPT INJECTION DETECTION ===
     # Only inspect POST requests with JSON payload
@@ -254,6 +256,7 @@ when HTTP_REQUEST_DATA {
     set payload [HTTP::payload]
     set payload_lower [string tolower $payload]
     set ip [IP::client_addr]
+    set state_scope [list [virtual name] $ip]
     set xff [HTTP::header "x-forwarded-for"]
 
     # === PRIMARY: Data Group-Based Injection Detection ===
@@ -273,10 +276,10 @@ when HTTP_REQUEST_DATA {
         log local0. "SWAGWAF|INJECTION_ATTEMPT|$swag_ctx|phrase=\"$matched_phrase\"|threat=$threat_level|policy=\"Threat Level: $threat_level\""
 
         if {$threat_level eq "HIGH"} {
-            set v [table incr "viol:$ip" 3]
-            table timeout "viol:$ip" $static::violation_window_seconds
+            set v [table incr "swagwaf:v0.4:viol:$state_scope" 3]
+            table timeout "swagwaf:v0.4:viol:$state_scope" $static::violation_window_seconds
             if {$v >= $static::violation_threshold} {
-                table set "block:$ip" 1 $static::block_seconds
+                table set "swagwaf:v0.4:block:$state_scope" 1 $static::block_seconds
                 log local0. "SWAGWAF|BLOCKED|$swag_ctx|violations=$v|reason=injection_threshold|policy=\"Malicious Payload; Threat Level: $threat_level; blocked $static::block_seconds secs\""
                 HTTP::respond 403 content "{\n  \"error\": \"forbidden\",\n  \"message\": \"Malicious payload detected\"\n}" "Content-Type" "application/json"
                 return
@@ -284,8 +287,8 @@ when HTTP_REQUEST_DATA {
             HTTP::respond 403 content "{\n  \"error\": \"forbidden\",\n  \"message\": \"Request rejected by security policy\"\n}" "Content-Type" "application/json"
             return
         } elseif {$threat_level eq "MEDIUM"} {
-            set v [table incr "viol:$ip" 1]
-            table timeout "viol:$ip" $static::violation_window_seconds
+            set v [table incr "swagwaf:v0.4:viol:$state_scope" 1]
+            table timeout "swagwaf:v0.4:viol:$state_scope" $static::violation_window_seconds
             HTTP::respond 400 content "{\n  \"error\": \"invalid_request\",\n  \"message\": \"Request rejected by security policy\"\n}" "Content-Type" "application/json"
             return
         } else {
@@ -300,10 +303,10 @@ when HTTP_REQUEST_DATA {
     foreach pattern $static::injection_patterns {
         if {[string match -nocase "*$pattern*" $payload_lower]} {
             log local0. "SWAGWAF|INJECTION_ATTEMPT|$swag_ctx|phrase=\"$pattern\"|threat=HIGH|dg=static_fallback|policy=\"Threat Level: HIGH\""
-            set v [table incr "viol:$ip" 3]
-            table timeout "viol:$ip" $static::violation_window_seconds
+            set v [table incr "swagwaf:v0.4:viol:$state_scope" 3]
+            table timeout "swagwaf:v0.4:viol:$state_scope" $static::violation_window_seconds
             if {$v >= $static::violation_threshold} {
-                table set "block:$ip" 1 $static::block_seconds
+                table set "swagwaf:v0.4:block:$state_scope" 1 $static::block_seconds
                 log local0. "SWAGWAF|BLOCKED|$swag_ctx|violations=$v|reason=injection_threshold|dg=static_fallback|policy=\"Malicious Payload; Threat Level: HIGH; blocked $static::block_seconds secs\""
                 HTTP::respond 403 content "{\n  \"error\": \"forbidden\",\n  \"message\": \"Malicious payload detected\"\n}" "Content-Type" "application/json"
                 return

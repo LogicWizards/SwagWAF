@@ -154,3 +154,10 @@ and handling of existing blocks remain pending owner approval.
 
 Shared-egress exception expiry uses an absolute ISO 8601 UTC timestamp.
 Maximum duration and invalid-timestamp behavior remain pending owner approval.
+
+## D-21: Legacy Shared-State Migration
+
+The version-named candidate starts with new, empty per-VIP runtime state. It
+does not copy or delete legacy shared state; old entries remain subject to
+their existing expiry behavior. A previously blocked source may reach the
+candidate until it triggers that candidate's controls.

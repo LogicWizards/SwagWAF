@@ -53,9 +53,9 @@ curl -sk -X POST "$VIP/v1/chat/completions?synthetic_test=$TEST_ID" \
 
 ## Stock Python
 
-The Python suite uses only the standard library and `unittest`, so it does not require
-a repository-specific virtual environment. It is inert unless both the target and the
-explicit authorization switch are set.
+The Python tests use the standard library and `unittest`; the offline iRule
+isolation tests also require `tclsh` on the local PATH. The post-deploy tests
+are inert unless both the target and the explicit authorization switch are set.
 
 ```bash
 export SWAGWAF_VIP="https://qa.example.test"
@@ -108,6 +108,13 @@ python /path/to/ipscan/pyst.py post deploy
 
 The `post deploy` terms fuzzy-match `tests/python/test_post_deploy.py`. Keep the local
 runner path outside committed automation because its location varies by workstation.
+To run the complete discovered suite, omit the fuzzy terms. Run device tests only
+after the target, source, test window, and security authorization are confirmed.
+
+The offline `test_irule_vip_isolation.py` tests execute selected request and
+payload logic with synthetic Tcl stubs. They cover VIP-isolated rate, violation,
+and block state and legacy-state cold start. They do not prove BIG-IP compilation,
+actual table timing, HA behavior, or safe deployment.
 
 ## Pytest
 
