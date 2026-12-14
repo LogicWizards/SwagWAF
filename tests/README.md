@@ -113,8 +113,9 @@ after the target, source, test window, and security authorization are confirmed.
 
 The offline `test_irule_vip_isolation.py` tests execute selected request and
 payload logic with synthetic Tcl stubs. They cover VIP-isolated rate, violation,
-and block state and legacy-state cold start. They do not prove BIG-IP compilation,
-actual table timing, HA behavior, or safe deployment.
+and block state, legacy-state cold start, and same-millisecond request counts.
+They do not prove BIG-IP compilation, concurrency, actual table timing, HA
+behavior, or safe deployment.
 
 ## Pytest
 

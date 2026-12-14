@@ -161,6 +161,30 @@ class VipIsolationTests(unittest.TestCase):
         )
         self.assertEqual(output, "200 1")
 
+    def test_requests_in_same_millisecond_are_all_counted(self):
+        output = self.run_tcl(
+            'rename clock original_clock\n'
+            'proc clock {args} { return 100000 }\n'
+            'set static::max_requests 2\n'
+            'puts "[request /Common/app-a HTTP_REQUEST] '
+            '[request /Common/app-a HTTP_REQUEST] '
+            '[request /Common/app-a HTTP_REQUEST]"'
+        )
+        self.assertEqual(output, "200 200 429")
+
+    def test_expired_timestamp_counts_are_removed(self):
+        output = self.run_tcl(
+            'rename clock original_clock\n'
+            'proc clock {args} { return $::now }\n'
+            'set ::now 100000\n'
+            'set static::max_requests 2\n'
+            'set first [request /Common/app-a HTTP_REQUEST]\n'
+            'set second [request /Common/app-a HTTP_REQUEST]\n'
+            'set ::now 102001\n'
+            'puts "$first $second [request /Common/app-a HTTP_REQUEST]"'
+        )
+        self.assertEqual(output, "200 200 200")
+
 
 if __name__ == "__main__":
     unittest.main()

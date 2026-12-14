@@ -41,7 +41,8 @@ prove BIG-IP compilation, table semantics, timing, concurrency, or HA behavior.
 | Acceptance-Criterion-20 [AC-20] (dark launch and canaries) | None | Pending: deployment and rollback evidence |
 | Acceptance-Criterion-21 [AC-21] (short throttle) | None | Pending |
 
-Known source-level risks include timestamp-key collisions within a millisecond,
-renewing violation windows, and block-creation paths that can replace an
-existing block. Their real-device effects remain unverified. Shared-egress
-observe behavior is approved in design but is not yet implemented.
+The candidate counts same-millisecond requests rather than overwriting them;
+local stubs pass, but device behavior and performance are unverified. Known
+risks include the non-atomic count-then-increment sequence, renewing violation
+windows, and block-creation paths that can replace an existing block.
+Shared-egress observe behavior is approved in design but not yet implemented.

@@ -161,3 +161,10 @@ The version-named candidate starts with new, empty per-VIP runtime state. It
 does not copy or delete legacy shared state; old entries remain subject to
 their existing expiry behavior. A previously blocked source may reach the
 candidate until it triggers that candidate's controls.
+
+## D-22: Separate Per-VIP Source Exceptions
+
+Per-VIP settings data groups contain only overrides and inherit other
+supported settings from shared defaults. Source-specific exceptions use an
+optional separate per-VIP IP data group containing only exception records.
+Its exact name, record schema, precedence, and refresh behavior remain open.

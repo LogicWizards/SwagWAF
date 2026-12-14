@@ -46,6 +46,7 @@ No generic purge of LTM session or persistence state.
 | Decision-3a (shared-egress injection escalation) | Reject offending requests and emit would-block events rather than creating injection-triggered source-wide blocks for the exception |
 | Decision-3b (shared-egress expiry) | Expired exceptions stop applying automatically; normal applicable policy resumes |
 | Decision-3c (shared-egress expiry format) | Absolute ISO 8601 UTC timestamp |
+| Decision-3d (source-exception storage) | Optional separate per-VIP IP DG; per-VIP settings remain sparse overrides |
 | Decision-5 (rollout) | Version-named deployed candidate, dark launch then one-VIP QA and PROD canaries; stable source filename |
 | Decision-6 (bot deterrence) | Configurable low-threshold short throttling; no honeypot routing or blocking waits in TMM |
 
@@ -55,6 +56,9 @@ Decision-4 (block expiry) remains proposed, not accepted.
 
 - Additional setting keys, numeric maximums, source-policy representation and
   refresh timing remain open.
+- Per-VIP settings records contain only overrides; missing supported settings
+  inherit. Source exceptions use a separate optional per-VIP IP DG. Its exact
+  name, record schema, and precedence remain open.
 - The `max_requests` upper bound is deferred pending authorized traffic and
   performance measurements; no speculative ceiling is approved.
 - Rate-window response conversion remains open; sub-second precision and
@@ -84,14 +88,16 @@ Decision-4 (block expiry) remains proposed, not accepted.
 
 ### Timer diagnosis and proposed Decision-4
 
-Current source uses client-IP-only keys, not one timer for every user of a VIP.
+The prior source used client-IP-only keys, not one timer for every user of a VIP.
 Violation increments renew idle observation time. Block lookup already uses
 `-notouch`; normal blocked retries therefore do not renew that entry.
 Block creation uses `table set` without explicit absolute lifetime, and subsequent
 creation paths can replace the entry.
-Request timestamps are also used as table keys: requests from the same source
-in the same millisecond can overwrite an entry and undercount traffic. This
-source-level risk requires a reproducing test and target-device validation.
+The prior source used request timestamps as table keys with a constant value,
+so same-millisecond requests could overwrite an entry and be undercounted.
+The candidate increments a count per timestamp; a local reproducer passes,
+but target-device semantics and performance remain unverified. The separate
+count-then-increment sequence is not an atomic threshold check.
 
 Proposal: fixed expiry from initial block; later traffic cannot extend it;
 return actual remaining time. Test concurrent/already-collected requests.

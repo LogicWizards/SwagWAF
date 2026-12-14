@@ -214,14 +214,18 @@ when HTTP_REQUEST {
             HTTP::respond 429 content "{\n  \"error\": \"rate_limit_exceeded\",\n  \"message\": \"Temporarily blocked for repeated abuse\",\n  \"retry_after\": $static::block_seconds\n}" "Content-Type" "application/json"
             return
         }
-        # === CLEANUP OLD REQUEST TIMESTAMPS ===
+        # === CLEANUP AND COUNT REQUEST TIMESTAMPS ===
+        set req_count 0
         foreach ts [table keys -subtable "swagwaf:v0.4:ts:$state_scope"] {
             if {$ts < $window_start} {
                 table delete -subtable "swagwaf:v0.4:ts:$state_scope" $ts
+            } else {
+                set ts_count [table lookup -notouch -subtable "swagwaf:v0.4:ts:$state_scope" $ts]
+                if {$ts_count ne ""} {
+                    incr req_count $ts_count
+                }
             }
         }
-        # === COUNT REQUESTS IN CURRENT WINDOW ===
-        set req_count [llength [table keys -subtable "swagwaf:v0.4:ts:$state_scope"]]
         if {$req_count >= $static::max_requests} {
             # Record violation
             set v [table incr "swagwaf:v0.4:viol:$state_scope"]
@@ -237,8 +241,9 @@ when HTTP_REQUEST {
             HTTP::respond 429 content "{\n  \"error\": \"rate_limit_exceeded\",\n  \"message\": \"Too many requests - slow down\",\n  \"retry_after\": $static::window_seconds\n}" "Content-Type" "application/json"
             return
         }
-        # === LOG TIMESTAMP OF THIS REQUEST ===
-        table set -subtable "swagwaf:v0.4:ts:$state_scope" $now 1 $static::window_seconds
+        # === COUNT THIS REQUEST AT ITS TIMESTAMP ===
+        table incr -subtable "swagwaf:v0.4:ts:$state_scope" $now
+        table timeout -subtable "swagwaf:v0.4:ts:$state_scope" $now $static::window_seconds
     }
     # === AI-SPECIFIC: PROMPT INJECTION DETECTION ===
     # Only inspect POST requests with JSON payload

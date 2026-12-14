@@ -18,7 +18,7 @@
 # --------------------------------------------------------------------------
 ```
 
-## Current Phase: v0.4.x Mac implementation preparation
+## Current Phase: v0.4.x Mac implementation
 
 The local feature branch is based on `b46b5b3`; accepted policy decisions are
 recorded in [DESIGN](DESIGN.md) and the [v0.4.x spec](SPEC-v0.4.x.md).
@@ -33,10 +33,14 @@ command and test IDs are retained in the session workspace.
 
 The owner cannot authorize this agent to run code on the F5 appliances.
 Device validation may be handed to another agent; it has not occurred in this
-session. Per-VIP runtime-state isolation and cold-start behavior have focused
-offline Tcl-stub tests; the rest of the feature remains incomplete. See the
-[acceptance evidence matrix](ACCEPTANCE-v0.4.x.md). The existing millisecond
-timestamp-key collision risk still needs a reproducing test.
+session. Per-VIP runtime-state isolation, cold-start behavior, and
+same-millisecond counting have focused offline Tcl-stub tests; the rest of the
+feature remains incomplete. See the
+[acceptance evidence matrix](ACCEPTANCE-v0.4.x.md). Atomicity, device behavior,
+and performance remain unverified.
+
+Checkpoint `72ffed3` has an incorrect co-author trailer address. Its history
+was not rewritten; subsequent commits must use the required trailer.
 
 ## Prior Phase: v0.4.x design review
 
