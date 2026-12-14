@@ -1,6 +1,6 @@
 ---
 date: 2026-05-18
-author: jnegron9
+author: project-owner
 session: swagwaf-polish
 branch: dev
 ---

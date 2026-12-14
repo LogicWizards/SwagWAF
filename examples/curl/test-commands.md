@@ -8,16 +8,19 @@
 #     logging, TLS, response hardening, and trusted-source behavior.
 # CREATED:  260518 BY: JN
 # UPDATED:  260730 BY: JN
+# UPDATED:  261214 BY: Joe Negron - LogicWizards
 # VERSION:  0.3.8
+# TARGET:   SwagWAF v0.4.x (draft)
 # ARCHITECT: JN
 # TECHLEAD: JN
 # --------------------------------------------------------------------------
 ```
 
-Set your VIP URL once — all commands use `$VIP` (full URL **including** `https://`):
+Replace the synthetic hostname with your authorized QA VIP URL — all commands
+use `$VIP` (full URL **including** `https://`):
 
 ```bash
-VIP="https://claimqa.erp.fordham.edu"   # include :8443 when applicable
+VIP="https://qa-app-1.example.test"   # replace with your authorized target
 ```
 
 For automated assertions with pass/fail output, use [`test-swagwaf.sh`](test-swagwaf.sh) instead.

@@ -9,7 +9,9 @@
 # UPDATED:  260804 BY: Sol(GPT5.6)::Copilot:MAC-00
 # UPDATED:  261213 BY: Copilot-SDK.VSCode::SwagWAF - local v0.4 design checkpoint
 # UPDATED:  261213 BY: Copilot-SDK.VSCode::SwagWAF - publication IPv4 masking
+# UPDATED:  261214 BY: Joe Negron - LogicWizards
 # VERSION:  0.3.8.1
+# TARGET:   SwagWAF v0.4.x (draft)
 # ARCHITECT: JN
 # TECHLEAD: JN
 # STAGE:    POST-RELEASE-DEVELOPMENT
@@ -23,8 +25,8 @@ documentation-only review checkpoint, not a push, implementation or release.
 See [v0.4.x spec](SPEC-v0.4.x.md) and
 [discovery/Mac handoff](SESSIONS/261213-v04-discovery/README.md).
 Accepted choices and unresolved policy/test gates are recorded separately.
-Next: owner reviews the staged design packet before approving a public push.
-No source, device, policy or infographic changes are included.
+Next: complete the approved publication checks, then continue from the feature
+branch. No iRule source, device, policy or infographic changes are included.
 
 Publication note: legacy handoff IPv4 references were masked under the
 owner-approved [public redaction rule](PROTOCOL.md#public-documentation-redaction).
@@ -47,15 +49,15 @@ The public `v0.3.8` tag points to a handoff-free snapshot. `main` contains a lat
 - Sumo received full-rule `TRUSTED_SOURCE` events after cutover.
 - Authorized synthetic tests generated `INJECTION_ATTEMPT`, `BLOCKED`, and `BLOCKED_REPEAT` while trusted-source events continued, proving that the exception bypasses rate limiting without bypassing payload inspection.
 - A built-in fallback phrase was rejected with HTTP 400. MEDIUM-tier phrases reached the backend with HTTP 404, consistent with the optional tiered jailbreak-pattern DG being absent, uninitialized, or missing those records on this VIP.
-- PyST v0.1.4 discovered and ran `tests/python/test_post_deploy.py` through the working `/Users/jnegron9/DATA/miners/ipscan/pyst.py` runtime.
+- PyST v0.1.4 discovered and ran `tests/python/test_post_deploy.py` through the working `/path/to/ipscan/pyst.py` runtime.
 - Five offline parser tests in `tests/python/test_update_dg.py` passed, covering all 68 shipped records, escaped role keys, trusted-source metadata, and rejection of multiline and inline malformed records before destructive replacement.
 - A 260731 `tmsh list ltm rule ADMIN-SwagWAF` scrape matched the release source's behavior-critical trusted-source, `-notouch`, timeout, and logging paths. HTML-rendered `&#8212;` sequences in pasted comments were treated as transport substitutions, not source changes.
 
 ## v0.3.8.1 Dev Runtime Evidence
 
-- On 260804 the full enforcement barrage (`tests/swagwaf-barrage.sh`) ran against `claimqa.erp.fordham.edu` and produced: baseline pass (`404`), injection escalation `400 -> 403 -> 429` (`INJECTION_ATTEMPT -> BLOCKED -> BLOCKED_REPEAT`), a 140-request burst fully rejected while the IP block was active, a clean post-burst request returning `429` (IP-wide block confirmed), and a TLS 1.1 handshake rejection.
+- On 260804 the full enforcement barrage (`tests/swagwaf-barrage.sh`) ran against `qa-app-1.example.test` and produced: baseline pass (`404`), injection escalation `400 -> 403 -> 429` (`INJECTION_ATTEMPT -> BLOCKED -> BLOCKED_REPEAT`), a 140-request burst fully rejected while the IP block was active, a clean post-burst request returning `429` (IP-wide block confirmed), and a TLS 1.1 handshake rejection.
 - Sumo confirmed the deployed rule emits the v0.3.8.1 per-event `policy` verdicts: `INJECTION_ATTEMPT policy="Threat Level: HIGH"`, `BLOCKED policy="Malicious Payload; Threat Level: HIGH; blocked 600 secs"`, and `BLOCKED_REPEAT policy="Active block; retry after 600 secs"`. The 429 body returned `retry_after: 600`, matching `static::block_seconds`.
-- Those enforcement events logged `src=A.B.244.17` on `vip=CLAIMQA-F5_ERP_FORDHAM_EDU_443_FE_VIP` — the real VPN client, not the shared load-balancer/monitor source (`A.B.4.66`) seen on `TRUSTED_SOURCE` traffic — confirming the verified L4 peer is captured as the true source for directly connecting clients.
+- Those enforcement events logged `src=CLIENT-1` on `vip=QA-APP-1-VIP` — the real VPN client, not the shared load-balancer/monitor source (`MONITOR-1`) seen on `TRUSTED_SOURCE` traffic — confirming the verified L4 peer is captured as the true source for directly connecting clients.
 - Scope note: this validated direct-client capture and the per-event verdict schema on the live rule. A freshly compiled v0.3.8.1 still needs a controlled save/compile and a genuine proxy-scenario test to exercise `dg_swagwaf_trusted_proxies` XFF-based true-client derivation.
 - Committed to `dev` as the v0.3.8.1 checkpoint. Changed paths: `src/iRule-SwagWAF.tcl`, `README.md`, `FAQ.md`, `tests/README.md`, `tests/swagwaf-barrage.sh`, `examples/data-groups/dg_swagwaf_trusted_proxies.conf`, `.gitignore`, and this file.
 
@@ -77,13 +79,13 @@ The public `v0.3.8` tag points to a handoff-free snapshot. `main` contains a lat
 | SW-26 | Converge or retire `/Common/Admin-SwagWAF_lite` | Medium | Owner TBD | The independent variant must not gain a separate trusted-source policy. |
 | SW-27 | Build selective public v0.3.8 release commit | Complete | Agent/Joe | Published tag `v0.3.8` without `.HANDOFF`; stale handoffs were subsequently removed from `main`. |
 | SW-28 | Normalize the structured event envelope | Complete (dev) | Agent/ISA | Implemented on `dev`: every HTTP event logs one canonical `$swag_ctx` field set (`src`/`true_client`/`xff`/`client_xff`/`dst`/`vip`/`method`/`uri`) plus `policy`; injection `BLOCKED` events gained the missing `method`/`uri`. TLS handshake and response events keep their own field set because they fire outside the HTTP request context. Save/compile on BIG-IP 17.5 before promotion. |
-| SW-29 | Repeat controlled block-expiry validation | Medium | Joe | Sumo identified the synthetic source as `A.B.244.7`; access later returned, but a VPN source change was not ruled out. Record source before block, during retry, and after expiry. |
+| SW-29 | Repeat controlled block-expiry validation | Medium | Joe | Sumo identified the synthetic source as `CLIENT-2`; access later returned, but a VPN source change was not ruled out. Record source before block, during retry, and after expiry. |
 | SW-30 | Decide whether XFF-derived `true_client` drives enforcement | High | Joe/ISA | `dev` derives `true_client` from the left-most XFF only when the L4 peer is in optional `/Common/dg_swagwaf_trusted_proxies`, and uses it for LOGGING only. Open policy question: if real user traffic arrives through a proxy that is also a trusted source, those users currently bypass rate limiting entirely. Decide whether rate-limit keys and trusted-source matching should switch from the L4 peer to `true_client`. Do not change enforcement without ISA sign-off and device validation. |
 | SW-31 | Validate left-to-right XFF `true_client` capture behind a real proxy | High | Joe | Not started. Stand up a Podman + NGINX reverse proxy in front of the SwagWAF VIP with `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`. Add the proxy egress IP to `/Common/dg_swagwaf_trusted_proxies` and re-init the rule. Positive test: send a spoofed left-most XFF (e.g. `1.2.3.4, <proxy>`) and confirm SIEM shows `true_client=1.2.3.4` with `src=<proxy>`. Negative test: remove the proxy from the DG and confirm `true_client` falls back to the verified L4 peer (XFF ignored). This proves the v0.3.8.1 proxy-scenario path that the 260804 direct-client barrage did not exercise. |
 
 ## Provisional Expiry Evidence
 
-The 260731 Sumo query separated trusted monitor sources from the synthetic client. The monitor addresses `A.B.2.177`, `A.B.2.153`, and `A.B.4.66` emitted named trusted policies; synthetic tests came from untrusted source `A.B.244.7` with `policy=N/A` and generated two `INJECTION_ATTEMPT`, one `BLOCKED`, and two `BLOCKED_REPEAT` events. Access to `claimqa.erp.fordham.edu` later returned. This is consistent with block expiry and `-notouch`, but remains provisional because the VPN reconnect may have changed the client address.
+The 260731 Sumo query separated trusted monitor sources from the synthetic client. The monitor addresses `MONITOR-2`, `MONITOR-3`, and `MONITOR-1` emitted named trusted policies; synthetic tests came from untrusted source `CLIENT-2` with `policy=N/A` and generated two `INJECTION_ATTEMPT`, one `BLOCKED`, and two `BLOCKED_REPEAT` events. Access to `qa-app-1.example.test` later returned. This is consistent with block expiry and `-notouch`, but remains provisional because the VPN reconnect may have changed the client address.
 
 ## Release Decision
 

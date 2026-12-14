@@ -1,4 +1,14 @@
 {
+  "_meta": {
+    "notes": "redactor-rules.public-docs.json",
+    "abstract": "Publication redaction rules for reviewed documentation.",
+    "created": "261213 BY: Joe Negron - LogicWizards",
+    "updated": "261214 BY: Joe Negron - LogicWizards",
+    "version": "0.4.x",
+    "architect": "Joe Negron",
+    "techlead": "Joe Negron",
+    "stage": "DRAFT"
+  },
   "_purpose": "IPv4 first-two-octet masking for reviewed public documentation only. Use redactor --no-base-config --plain-text. This is not a full privacy or secret scan.",
   "_scope": "Preserve first-octet-zero versions, loopback, documentation ranges and the historical 1.2.3.4 spoofing example. Never apply to executable configuration or fixtures.",
   "patterns": [

@@ -2,11 +2,11 @@
 
 ```text
 # ABSTRACT: Public-safe SBAR, Mac handoff, TDD/review loop and visual brief.
-# CREATED: 261213 BY: Copilot-SDK.VSCode::SwagWAF
-# UPDATED: 261213 BY: Copilot-SDK.VSCode::SwagWAF
+# CREATED: 261213 BY: Joe Negron - LogicWizards
+# UPDATED: 261214 BY: Joe Negron - LogicWizards
 # ARCHITECT: Joe Negron - LogicWizards
 # TECHLEAD: Joe Negron - LogicWizards
-# VERSION: v0.1.0
+# VERSION: v0.4.x
 # STAGE: DESIGN-REVIEW
 ```
 
@@ -142,3 +142,10 @@ This changes public display identifiers, not historical conclusions.
 No source/fixture/device changes, complete privacy scrub or history rewrite.
 The [protocol](../../PROTOCOL.md#public-documentation-redaction) now records the
 owner-approved exception and wrap procedure. No automatic hook was installed.
+
+On 261214 the owner approved consistent synthetic aliases in STATE and four
+historical session publication copies, plus synthetic examples in the README,
+testing guide, curl guide and barrage-script usage. Script target-selection
+logic was not changed. The owner chose to retain the feature commits and defer
+squashing until release. Existing public history remains unchanged; a future
+squash alone cannot erase identifiers already present in that history.

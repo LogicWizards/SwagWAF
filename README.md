@@ -8,7 +8,9 @@
 #     limitations, roadmap, and release history for SwagWAF.
 # CREATED:  260310 BY: JN
 # UPDATED:  260804 BY: Sol(GPT5.6)::Copilot:MAC-00
-# VERSION:  0.3.8.1
+# UPDATED:  261214 BY: Joe Negron - LogicWizards
+# VERSION:  0.4.x
+# STAGE:    DRAFT
 # ARCHITECT: JN
 # TECHLEAD: JN
 # --------------------------------------------------------------------------
@@ -19,11 +21,17 @@
 
 SwagWAF is a lightweight F5 iRule designed to protect modern web traffic, REST APIs, SLM/LLM endpoints, and Retrieval-Augmented Generation (RAG) workloads from abuse, injection attacks, and rapid-fire automation. It offloads practical DevSecOps security hardening best practices to BIG-IP while adding AI-aware Layer 7 protections that smaller teams can deploy quickly without the cost and complexity of an enterprise-tier WAF. Validate it on the exact target TMOS release and traffic profile before production promotion.
 
+Contributions are welcome: see [CONTRIBUTING](CONTRIBUTING.md), the
+[code of conduct](CODE_OF_CONDUCT.md), and [security reporting](SECURITY.md).
+
 ```bash
 SwagWAF/
 ├── README.md
 ├── FAQ.md
 ├── LICENSE
+├── CONTRIBUTING.md
+├── CODE_OF_CONDUCT.md
+├── SECURITY.md
 ├── .gitignore
 ├── src/
 │   └── iRule-SwagWAF.tcl   <-- ALL OF THE HEAVY LIFTING HAPPENS HERE!
@@ -38,6 +46,7 @@ SwagWAF/
 │   ├── curl/
 │   │   ├── test-commands.md
 │   │   └── test-swagwaf.sh     <-- automated assertion test script
+│   ├── redaction/             <-- synthetic contributor privacy examples
 │   └── data-groups/
 │       ├── README.md
 │       ├── dg_swagwaf_jailbreak_patterns.conf
@@ -254,7 +263,7 @@ These are design constraints, not bugs. An inference-layer solution addresses se
 
 > Set your VIP URL first — all commands below use `$VIP`:
 > ```bash
-> VIP="https://claimqa.erp.fordham.edu"   # full URL including https://
+> VIP="https://qa-app-1.example.test"   # replace with your authorized target
 > ```
 
 ```bash

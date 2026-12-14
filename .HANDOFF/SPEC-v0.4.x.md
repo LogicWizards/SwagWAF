@@ -2,11 +2,11 @@
 
 ```text
 # ABSTRACT: Public-safe design checkpoint; accepted choices and pending criteria.
-# CREATED: 261213 BY: Copilot-SDK.VSCode::SwagWAF
-# UPDATED: 261213 BY: Copilot-SDK.VSCode::SwagWAF
+# CREATED: 261213 BY: Joe Negron - LogicWizards
+# UPDATED: 261214 BY: Joe Negron - LogicWizards
 # ARCHITECT: Joe Negron - LogicWizards
 # TECHLEAD: Joe Negron - LogicWizards
-# VERSION: v0.1.0
+# VERSION: v0.4.x
 # STAGE: DESIGN-REVIEW
 ```
 

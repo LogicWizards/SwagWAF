@@ -8,7 +8,7 @@
 #     Every request carries an A2M8-SWAGWAF--TEST marker in URI/UA/prompt.
 #
 # USAGE:    ./tests/swagwaf-barrage.sh <fqdn>
-#     e.g.  ./tests/swagwaf-barrage.sh claimqa.erp.fordham.edu
+#     e.g.  ./tests/swagwaf-barrage.sh qa-app-1.example.test
 #
 # ENV:      SWAGWAF_TEST_USER   marker suffix (default: $USER)
 #           SWAGWAF_TEST_WAIT   seconds to pause between labeled requests (default 0)
@@ -23,14 +23,16 @@
 #
 # CREATED:  260804 BY: Sol(GPT5.6)::Copilot:MAC-00
 # UPDATED:  260804 BY: Sol(GPT5.6)::Copilot:MAC-00
+# UPDATED:  261214 BY: Joe Negron - LogicWizards
 # VERSION:  0.3.8.1
+# TARGET:   SwagWAF v0.4.x (draft)
 # --------------------------------------------------------------------------
 
 set -u
 
 FQDN="${1:-}"
 if [ -z "$FQDN" ]; then
-    echo "Usage: $0 <fqdn>   e.g. $0 claimqa.erp.fordham.edu" >&2
+    echo "Usage: $0 <fqdn>   e.g. $0 qa-app-1.example.test" >&2
     exit 2
 fi
 

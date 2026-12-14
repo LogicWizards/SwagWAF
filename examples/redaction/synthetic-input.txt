@@ -1,0 +1,12 @@
+# NOTES: synthetic-input.txt / synthetic-expected.txt
+# ABSTRACT: Paired synthetic redaction input and expected output.
+# CREATED: 261214 BY: Joe Negron - LogicWizards
+# UPDATED: 261214 BY: Joe Negron - LogicWizards
+# VERSION: 0.4.x
+# ARCHITECT: Joe Negron
+# TECHLEAD: Joe Negron
+# STAGE: DRAFT
+
+host=qa-app.example.test vip=QA-APP-VIP
+client=10.23.45.67 monitor=203.0.113.17
+contact=operator@example.test version=v0.3.8.1

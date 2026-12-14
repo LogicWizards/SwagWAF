@@ -7,7 +7,7 @@
 # ABSTRACT: Immutable SBAR record of the v0.3.8.1 dev work — per-event policy
 #     verdicts, config-derived retry_after, the full-enforcement barrage
 #     script, trusted-proxies data group, doc updates, and the 260804 live
-#     SIEM-validated barrage against the CLAIMQA QA VIP.
+#     SIEM-validated barrage against the QA-APP-1 QA VIP.
 # CREATED:  260805 BY: Sol(Opus4.8)::Copilot:MAC-00
 # UPDATED:  260805 BY: Sol(Opus4.8)::Copilot:MAC-00
 # VERSION:  0.3.8.1
@@ -29,7 +29,7 @@ release-quality checkpoint of the `dev` hardening line.
 unification (canonical `$swag_ctx`, optional `dg_swagwaf_trusted_proxies` for XFF-based
 `true_client` derivation, seconds-based table timeouts, XFF/URI sanitation). The
 operator needed evidence that SwagWAF blocks and that its logs are ISA-parseable
-regardless of the event that fired, ahead of Fordham ISA prod-readiness review.
+regardless of the event that fired, ahead of customer ISA prod-readiness review.
 
 **Assessment:**
 - The `src` concern was a misread, not a bug: `src` is the verified L4 TCP peer. The
@@ -73,7 +73,7 @@ regardless of the event that fired, ahead of Fordham ISA prod-readiness review.
 
 ## Validation Evidence
 
-- `260804` barrage against `claimqa.erp.fordham.edu` from an untrusted egress:
+- `260804` barrage against `qa-app-1.example.test` from an untrusted egress:
   baseline pass (`404`), injection escalation `400 -> 403 -> 429`
   (`INJECTION_ATTEMPT -> BLOCKED -> BLOCKED_REPEAT`), a 140-request burst fully rejected
   while the IP block was active, a clean post-burst request returning `429` (IP-wide
@@ -82,8 +82,8 @@ regardless of the event that fired, ahead of Fordham ISA prod-readiness review.
   `BLOCKED policy="Malicious Payload; Threat Level: HIGH; blocked 600 secs"`, and
   `BLOCKED_REPEAT policy="Active block; retry after 600 secs"`, with the 429 body
   returning `retry_after: 600`.
-- Enforcement events logged `src=A.B.244.17` on `vip=CLAIMQA-F5_ERP_FORDHAM_EDU_443_FE_VIP`,
-  the operator's real VPN client, distinct from the shared `A.B.4.66` monitor seen
+- Enforcement events logged `src=CLIENT-1` on `vip=QA-APP-1-VIP`,
+  the operator's real VPN client, distinct from the shared `MONITOR-1` monitor seen
   on `TRUSTED_SOURCE` traffic.
 - `info complete` confirmed the iRule is brace/bracket/quote balanced. Markdown headers
   and `git diff --check` passed on all committed docs.

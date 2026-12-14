@@ -9,7 +9,9 @@
 # CREATED:  260518 BY: JN
 # UPDATED:  260730 BY: JN
 # UPDATED:  261213 BY: Copilot-SDK.VSCode::SwagWAF - public-document redaction
+# UPDATED:  261214 BY: Joe Negron - LogicWizards
 # VERSION:  0.3.8
+# TARGET:   SwagWAF v0.4.x (draft)
 # ARCHITECT: JN
 # TECHLEAD: JN
 # --------------------------------------------------------------------------
