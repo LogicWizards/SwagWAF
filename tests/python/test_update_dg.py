@@ -21,6 +21,9 @@ PATTERNS_PATH = (
 TRUSTED_PATH = (
     REPO_ROOT / "examples" / "data-groups" / "dg_swagwaf_trusted_sources.conf"
 )
+SOURCE_EXCEPTION_PATH = (
+    REPO_ROOT / "examples" / "data-groups" / "example-vip_sources_DG.conf"
+)
 
 spec = importlib.util.spec_from_file_location("update_dg", UPDATER_PATH)
 update_dg = importlib.util.module_from_spec(spec)
@@ -47,6 +50,24 @@ class DataGroupParserTests(unittest.TestCase):
                     "data": (
                         "owner=EXAMPLE;service=SYNTHETIC;ticket=CHG0123456;"
                         "expires=2026-12-31"
+                    ),
+                }
+            ],
+        )
+
+    def test_source_exception_timestamp_and_metadata_are_preserved(self):
+        self.assertEqual(
+            update_dg.parse_dg_meta(SOURCE_EXCEPTION_PATH),
+            ("Common", "example-vip_sources_DG", "ip"),
+        )
+        self.assertEqual(
+            update_dg.parse_conf(SOURCE_EXCEPTION_PATH),
+            [
+                {
+                    "name": "192.0.2.0/24",
+                    "data": (
+                        "mode=rate-observe;owner=SYNTHETIC;reason=shared-egress;"
+                        "expires=2027-01-15T12:00:00Z"
                     ),
                 }
             ],

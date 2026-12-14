@@ -168,3 +168,18 @@ Per-VIP settings data groups contain only overrides and inherit other
 supported settings from shared defaults. Source-specific exceptions use an
 optional separate per-VIP IP data group containing only exception records.
 Its exact name, record schema, precedence, and refresh behavior remain open.
+
+## D-23: Per-VIP Source-Exception Data-Group Name
+
+The optional source-exception data group is named
+`<full VIP path>_sources_DG`. Its record schema, precedence, and refresh
+behavior remain pending owner approval. This resolves the naming question
+left open in D-22.
+
+## D-24: Source-Exception Record Format
+
+Source-exception records use an IP or CIDR key and a semicolon-separated
+metadata value with explicit `mode`, `owner`, `reason`, and `expires` fields.
+The approved initial mode is `rate-observe`; expiry is an absolute ISO 8601 UTC
+timestamp. Invalid-record handling, additional modes, precedence, and refresh
+behavior remain pending owner approval.

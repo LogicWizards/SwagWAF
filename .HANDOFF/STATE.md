@@ -39,6 +39,10 @@ feature remains incomplete. See the
 [acceptance evidence matrix](ACCEPTANCE-v0.4.x.md). Atomicity, device behavior,
 and performance remain unverified.
 
+The per-VIP source-exception group name and metadata format are approved and
+have a synthetic example. The iRule does not yet consume it. Exception
+precedence, invalid-record behavior, and policy freshness remain unresolved.
+
 Checkpoint `72ffed3` has an incorrect co-author trailer address. Its history
 was not rewritten; subsequent commits must use the required trailer.
 

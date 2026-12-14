@@ -23,7 +23,7 @@ prove BIG-IP compilation, table semantics, timing, concurrency, or HA behavior.
 | Acceptance-Criterion-02 [AC-02] (settings inheritance) | None | Pending |
 | Acceptance-Criterion-03 [AC-03] (VIP isolation) | [VIP isolation tests](../tests/python/test_irule_vip_isolation.py) | Partial: local stubs only; device partition identity, concurrency, and HA unverified |
 | Acceptance-Criterion-04 [AC-04] (source modes) | None | Pending |
-| Acceptance-Criterion-05 [AC-05] (shared egress) | None | Pending |
+| Acceptance-Criterion-05 [AC-05] (shared egress) | Synthetic exception example parses | Partial: runtime policy is not implemented |
 | Acceptance-Criterion-06 [AC-06] (trusted identity) | None | Pending |
 | Acceptance-Criterion-07 [AC-07] (backend aliases) | None | Pending |
 | Acceptance-Criterion-08 [AC-08] (scoped unblock) | None | Pending |
@@ -46,3 +46,6 @@ local stubs pass, but device behavior and performance are unverified. Known
 risks include the non-atomic count-then-increment sequence, renewing violation
 windows, and block-creation paths that can replace an existing block.
 Shared-egress observe behavior is approved in design but not yet implemented.
+The existing example `update-dg.py` disables TLS verification and performs
+replacement without preview or backup; it does not satisfy the approved
+deployment-control contract.

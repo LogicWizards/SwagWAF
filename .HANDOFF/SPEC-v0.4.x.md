@@ -47,6 +47,8 @@ No generic purge of LTM session or persistence state.
 | Decision-3b (shared-egress expiry) | Expired exceptions stop applying automatically; normal applicable policy resumes |
 | Decision-3c (shared-egress expiry format) | Absolute ISO 8601 UTC timestamp |
 | Decision-3d (source-exception storage) | Optional separate per-VIP IP DG; per-VIP settings remain sparse overrides |
+| Decision-3e (source-exception DG name) | `<full VIP path>_sources_DG` |
+| Decision-3f (source-exception record) | IP/CIDR key; semicolon-separated `mode`, `owner`, `reason`, and `expires` metadata |
 | Decision-5 (rollout) | Version-named deployed candidate, dark launch then one-VIP QA and PROD canaries; stable source filename |
 | Decision-6 (bot deterrence) | Configurable low-threshold short throttling; no honeypot routing or blocking waits in TMM |
 
@@ -57,8 +59,11 @@ Decision-4 (block expiry) remains proposed, not accepted.
 - Additional setting keys, numeric maximums, source-policy representation and
   refresh timing remain open.
 - Per-VIP settings records contain only overrides; missing supported settings
-  inherit. Source exceptions use a separate optional per-VIP IP DG. Its exact
-  name, record schema, and precedence remain open.
+  inherit. Source exceptions use the optional per-VIP IP DG named
+  `<full VIP path>_sources_DG`. Records have IP/CIDR keys and semicolon-separated
+  `mode`, `owner`, `reason`, and `expires` metadata; the initial mode is
+  `rate-observe`. Additional modes, invalid-record handling, and precedence
+  remain open.
 - The `max_requests` upper bound is deferred pending authorized traffic and
   performance measurements; no speculative ceiling is approved.
 - Rate-window response conversion remains open; sub-second precision and
