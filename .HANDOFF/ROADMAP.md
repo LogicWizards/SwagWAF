@@ -83,3 +83,10 @@ flowchart TD
 - Publish SIEM parsing examples that aggregate by hour, iRule, event, source, policy,
   reason, and threat without event-specific fallback expressions.
 - Add schema assertions to post-deploy tests before changing the production log contract.
+
+## Future Backlog: macOS Credential Integration
+
+- Investigate an explicitly approved macOS Keychain integration for future
+  appliance tooling. Do not expose credentials in chat, logs, or command
+  arguments. This is not a prerequisite for the current Windows-agent handoff;
+  local `tclsh` itself does not authenticate to BIG-IP.

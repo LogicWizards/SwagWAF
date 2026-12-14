@@ -183,3 +183,32 @@ metadata value with explicit `mode`, `owner`, `reason`, and `expires` fields.
 The approved initial mode is `rate-observe`; expiry is an absolute ISO 8601 UTC
 timestamp. Invalid-record handling, additional modes, precedence, and refresh
 behavior remain pending owner approval.
+
+## D-25: VIP Observe Precedence over Trusted-Source Bypass
+
+A valid per-VIP `rate-observe` source exception takes precedence over a
+matching global trusted-source rate bypass on that VIP. This does not decide
+invalid or expired record behavior beyond the separately approved expiry rule,
+other source modes, or proxy identity.
+
+## D-26: Invalid Matching Source Exception
+
+A malformed matching source exception is not applied. Emit a bounded
+diagnostic and enforce the normal per-source rate policy on that VIP, even if
+the source also matches the global trusted-source rate bypass. This may
+throttle users behind shared egress until the record is corrected.
+
+## D-27: Connection-Local Source-Policy Cache
+
+Cache the source-policy decision per connection for the VIP and verified peer
+IP. Check the exception's absolute expiry on every request and do not extend
+it past expiry. The cache interval is not yet approved; policy changes can
+remain stale for that interval. BIG-IP connection and HTTP/2 behavior require
+device validation.
+
+## D-28: Source-Policy Cache Interval
+
+The initial connection-local source-policy cache interval is 1,000 ms.
+Exception expiry is still checked on every request. Load and stress testing
+are deferred by the owner; the interval is a starting point, not a measured
+performance guarantee. This resolves the interval left open in D-27.

@@ -16,6 +16,8 @@
 The [v0.4.x spec](SPEC-v0.4.x.md) is authoritative. This is a partial
 development checkpoint, not a QA or release approval. Local Tcl stubs do not
 prove BIG-IP compilation, table semantics, timing, concurrency, or HA behavior.
+See the [device test handoff](../docs/testing-v04-device.md) for prospective
+test procedures and pass/fail evidence.
 
 | Criterion | Current test/evidence | Status |
 |---|---|---|
@@ -33,7 +35,7 @@ prove BIG-IP compilation, table semantics, timing, concurrency, or HA behavior.
 | Acceptance-Criterion-12 [AC-12] (policy freshness) | None | Pending |
 | Acceptance-Criterion-13 [AC-13] (event provenance) | None for the new contract | Pending |
 | Acceptance-Criterion-14 [AC-14] (device validation) | None | Pending: compile, expiry, HA, mirroring, and rollback |
-| Acceptance-Criterion-15 [AC-15] (performance budget) | None | Pending: numerical budget and measurement |
+| Acceptance-Criterion-15 [AC-15] (performance budget) | None | Deferred by owner: numerical budget and load/stress measurement remain required before completion |
 | Acceptance-Criterion-16 [AC-16] (complete PyST suite) | Offline PyST run | Incomplete: device tests were skipped |
 | Acceptance-Criterion-17 [AC-17] (visual and runbook) | None | Pending |
 | Acceptance-Criterion-18 [AC-18] (timer behavior) | None for approved behavior | Pending: timer policy and concurrency evidence |

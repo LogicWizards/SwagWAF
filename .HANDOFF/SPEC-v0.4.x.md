@@ -49,6 +49,10 @@ No generic purge of LTM session or persistence state.
 | Decision-3d (source-exception storage) | Optional separate per-VIP IP DG; per-VIP settings remain sparse overrides |
 | Decision-3e (source-exception DG name) | `<full VIP path>_sources_DG` |
 | Decision-3f (source-exception record) | IP/CIDR key; semicolon-separated `mode`, `owner`, `reason`, and `expires` metadata |
+| Decision-3g (VIP observe precedence) | A valid per-VIP rate-observe exception overrides the matching global trusted-source bypass on that VIP |
+| Decision-3h (invalid source exception) | Emit a bounded diagnostic and enforce per-source rate policy, even when the global trusted-source bypass matches |
+| Decision-3i (source-policy refresh) | Connection-local VIP/peer cache; check absolute exception expiry on every request |
+| Decision-3j (source-policy cache interval) | Initial maximum age 1,000 ms |
 | Decision-5 (rollout) | Version-named deployed candidate, dark launch then one-VIP QA and PROD canaries; stable source filename |
 | Decision-6 (bot deterrence) | Configurable low-threshold short throttling; no honeypot routing or blocking waits in TMM |
 
@@ -62,8 +66,14 @@ Decision-4 (block expiry) remains proposed, not accepted.
   inherit. Source exceptions use the optional per-VIP IP DG named
   `<full VIP path>_sources_DG`. Records have IP/CIDR keys and semicolon-separated
   `mode`, `owner`, `reason`, and `expires` metadata; the initial mode is
-  `rate-observe`. Additional modes, invalid-record handling, and precedence
-  remain open.
+  `rate-observe`. Additional modes and other precedence rules remain open.
+- A malformed matching source exception is not applied: emit a bounded
+  diagnostic and enforce per-source rate policy on that VIP, even for a
+  source also matching the global trusted-source bypass.
+- Source-policy decisions use a connection-local VIP/verified-peer cache.
+  Exception expiry is checked on every request. The initial maximum cache age
+  is 1,000 ms; configuration changes may remain stale for that duration after
+  the device applies them.
 - The `max_requests` upper bound is deferred pending authorized traffic and
   performance measurements; no speculative ceiling is approved.
 - Rate-window response conversion remains open; sub-second precision and

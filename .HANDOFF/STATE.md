@@ -41,7 +41,10 @@ and performance remain unverified.
 
 The per-VIP source-exception group name and metadata format are approved and
 have a synthetic example. The iRule does not yet consume it. Exception
-precedence, invalid-record behavior, and policy freshness remain unresolved.
+precedence over the global bypass, invalid-record enforcement, and a 1,000 ms
+connection-local cache have since been approved but not implemented. See the
+[device test handoff](../docs/testing-v04-device.md) for prospective pass/fail
+criteria. Load and stress testing are deferred, not waived.
 
 Checkpoint `72ffed3` has an incorrect co-author trailer address. Its history
 was not rewritten; subsequent commits must use the required trailer.
