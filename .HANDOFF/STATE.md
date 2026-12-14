@@ -18,7 +18,20 @@
 # --------------------------------------------------------------------------
 ```
 
-## Current Phase: v0.4.x design review
+## Current Phase: v0.4.x Mac implementation preparation
+
+The local feature branch is based on `b46b5b3`; accepted policy decisions are
+recorded in [DESIGN](DESIGN.md) and the [v0.4.x spec](SPEC-v0.4.x.md).
+The owner reports v0.3.8 is deployed in QA and PROD; the exact deployed
+source has not been independently verified in this session. No iRule source,
+device, or policy changes have been made here.
+
+Offline baseline: Python 3.14.3 and PyST 0.1.4 discovered 10 tests; five
+parser tests passed and five device tests were skipped without authorization.
+Exit status was 0. This is not device or completion evidence. The exact local
+command and test IDs are retained in the session workspace.
+
+## Prior Phase: v0.4.x design review
 
 Local branch `feature/v0.4-policy-control` starts at 961442e. This is a
 documentation-only review checkpoint, not a push, implementation or release.

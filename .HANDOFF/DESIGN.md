@@ -85,3 +85,72 @@ These are design decisions, not implemented capabilities. See
 for their scope and the separately pending timer, control-path and notification
 choices. Existing architectural decisions are not silently superseded;
 any necessary reversal requires explicit approval and a new decision.
+
+## D-10: Shared Defaults Data-Group Name
+
+The shared defaults data group is `/Common/dg_swagwaf_defaults`.
+
+## D-11: Shared Defaults Record Format
+
+The shared defaults data group is an internal string data group with one
+setting per record: the record name is the setting key and its value is a
+scalar. Additional keys, bounds, source-policy representation, and refresh
+behavior remain pending owner approval.
+
+## D-12: Per-VIP Settings Record Format
+
+Each `<full VIP path>_DG` is an internal string data group and uses one setting
+per record, with the setting key as the record name and a scalar value.
+Source-policy representation remains pending owner approval.
+
+## D-13: Rate-Window Unit
+
+The canonical configurable rate-window unit is integer milliseconds, preserving
+the existing 2,000 ms fallback. Response conversion, numeric bounds, and
+target-device precision remain open.
+
+## D-14: Rate-Timestamp Table Timeout Conversion
+
+Convert a positive rate window in milliseconds to a table timeout in whole
+seconds by rounding up. Timestamp-based filtering determines the rate window;
+the timeout may retain stale entries longer. Bounds, response semantics, and
+target-device timing validation remain open. This does not decide block expiry.
+
+## D-15: Baseline Numeric Setting Keys
+
+The shared-defaults and per-VIP settings use the existing source names and
+fallbacks: `max_requests=100`, `window_ms=2000`, `violation_threshold=5`,
+`violation_window_seconds=30`, and `block_seconds=600`. Bounds, violation-state
+separation, block expiry, and response behavior remain open. Additional
+bot-deterrence and source-policy settings are not determined by this decision.
+
+## D-16: Baseline Numeric Setting Minimums
+
+The five baseline numeric settings require positive integers. Zero and negative
+values are invalid, not disable switches. Maximum bounds and the exact response
+to invalid policy remain pending owner approval.
+
+## D-17: Defer Maximum Request Ceiling
+
+The `max_requests` upper bound is deferred until authorized traffic and
+performance measurements. Do not treat a speculative ceiling as approved.
+
+## D-18: Shared-Egress Injection Escalation
+
+For an explicitly designated, temporary shared-egress exception on a VIP,
+retain payload inspection and rejection of offending requests. Emit a
+would-block event instead of creating an injection-triggered source-wide
+block. Other sources retain normal enforcement. This decision does not
+identify individual users behind a shared address, establish SIEM receipt,
+or determine migration of existing blocks.
+
+## D-19: Shared-Egress Exception Expiry
+
+An expired shared-egress exception stops applying automatically; the source
+returns to its normal applicable policy. Policy precedence, freshness bounds,
+and handling of existing blocks remain pending owner approval.
+
+## D-20: Shared-Egress Exception Expiry Format
+
+Shared-egress exception expiry uses an absolute ISO 8601 UTC timestamp.
+Maximum duration and invalid-timestamp behavior remain pending owner approval.

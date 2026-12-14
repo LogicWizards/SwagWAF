@@ -33,8 +33,18 @@ No generic purge of LTM session or persistence state.
 | Decision | Accepted scope |
 |---|---|
 | Decision-1 (settings layers) | Hardcoded fallback -> shared defaults DG -> full VIP path plus `_DG` overrides |
+| Decision-1a (shared defaults name) | `/Common/dg_swagwaf_defaults` |
+| Decision-1b (shared defaults format) | Internal string DG; one setting per record, with a setting key and scalar value |
+| Decision-1c (per-VIP settings format) | Internal string `<full VIP path>_DG`; one setting per record, with a setting key and scalar value |
+| Decision-1d (rate-window unit) | Integer milliseconds; existing fallback remains 2,000 ms |
+| Decision-1e (rate-timestamp timeout) | Convert a positive millisecond window to whole seconds by rounding up |
+| Decision-1f (baseline numeric keys) | `max_requests=100`, `window_ms=2000`, `violation_threshold=5`, `violation_window_seconds=30`, `block_seconds=600` |
+| Decision-1g (baseline numeric minimums) | Each of the five settings must be a positive integer; zero and negatives are invalid |
 | Decision-2 (state isolation) | Counters, violations and blocks isolated per VIP; no shared-scope opt-in approved |
 | Decision-3 (shared egress) | Temporary per-VIP rate-observe for identified shared egress; retain payload inspection and request rejection |
+| Decision-3a (shared-egress injection escalation) | Reject offending requests and emit would-block events rather than creating injection-triggered source-wide blocks for the exception |
+| Decision-3b (shared-egress expiry) | Expired exceptions stop applying automatically; normal applicable policy resumes |
+| Decision-3c (shared-egress expiry format) | Absolute ISO 8601 UTC timestamp |
 | Decision-5 (rollout) | Version-named deployed candidate, dark launch then one-VIP QA and PROD canaries; stable source filename |
 | Decision-6 (bot deterrence) | Configurable low-threshold short throttling; no honeypot routing or blocking waits in TMM |
 
@@ -42,7 +52,12 @@ Decision-4 (block expiry) remains proposed, not accepted.
 
 ### Settings and source policy
 
-- Shared defaults DG name, schema, numeric bounds and refresh timing remain open.
+- Additional setting keys, numeric maximums, source-policy representation and
+  refresh timing remain open.
+- The `max_requests` upper bound is deferred pending authorized traffic and
+  performance measurements; no speculative ceiling is approved.
+- Rate-window response conversion remains open; sub-second precision and
+  table timing require target-device validation.
 - Missing settings inherit. Malformed configured policy must produce an explicit,
   bounded diagnostic without silently weakening controls.
 - No runtime writes to shared static defaults.
@@ -51,12 +66,15 @@ Decision-4 (block expiry) remains proposed, not accepted.
 - Proposed modes: enforce, rate-observe, rate-bypass and explicit deny.
   Deny must outrank bypass. Full schema/precedence still requires approval.
 - Greylist is a temporary rate policy, not trusted/allow-all.
-  Require owner, reason and expiry; specify expired-entry behavior.
+  Require owner, reason and expiry. Shared-egress expiry is an absolute ISO 8601
+  UTC timestamp. Expired exceptions stop applying automatically; maximum
+  duration, policy precedence and freshness bounds remain open.
 - Known shared egress starts rate-observe, logging would-throttle/would-block;
   others retain normal enforcement. Measure before choosing higher enforced limits.
 - Admins may change policy based on existing SIEM alerts. Automatic changes need
   a separately approved authenticated integration.
-- Payload-triggered source-wide block escalation for shared egress is unresolved.
+- For designated shared egress, payload-triggered source-wide blocks are
+  observed rather than created; offending requests are still rejected.
   If rate/injection escalation differs, their violation state must be separate.
 - Per-VIP state does not distinguish users behind one aVDI/NAT source within a VIP.
   Specify migration of legacy shared state explicitly.
@@ -143,7 +161,7 @@ Tests must reproduce old defects before implementing the related fixes.
 | AC-02 | Inheritance, partial overrides, missing/deleted DGs, invalid values and diagnostics behave as specified |
 | AC-03 | Same client on two VIPs has isolated counters/violations/blocks; migration tested |
 | AC-04 | Source modes and host/CIDR precedence work; deny outranks bypass; other controls remain active |
-| AC-05 | Shared-egress aggregate behavior and separately approved injection escalation are tested |
+| AC-05 | Shared-egress aggregate behavior and approved injection escalation are tested |
 | AC-06 | Direct spoofing fails; authenticated proxy identity, IPv6, duplicate/missing/malformed headers and multi-hop cases pass |
 | AC-07 | Output aliases agree; inbound duplicates replaced; Forwarded formatting and injection rejection pass |
 | AC-08 | Selected-client/VIP unblock clears only requested state; control clients/VIPs remain unchanged |
@@ -186,8 +204,8 @@ No silent release split to evade accepted criteria.
 
 Before implementation, resolve:
 
-1. DG names/schema, thresholds/bounds and refresh timing.
-2. Legacy-state migration; greylist expiry; injection escalation and precedence.
+1. DG setting keys and remaining schema, thresholds/bounds and refresh timing.
+2. Legacy-state migration; greylist duration; source-policy precedence.
 3. Block expiry, violation windows and short-throttle behavior.
 4. Authenticated proxy topology, malformed-input policy and output aliases.
 5. Secure runtime bridge, reset semantics and SMTP architecture/trigger.
