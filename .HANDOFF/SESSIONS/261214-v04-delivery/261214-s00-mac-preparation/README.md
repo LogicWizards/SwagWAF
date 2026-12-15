@@ -7,7 +7,8 @@
 # ABSTRACT: Local branch, accepted decisions, and offline baseline checkpoint.
 # CREATED:  261214 BY: Joe Negron - LogicWizards
 # UPDATED:  261214 BY: Joe Negron - LogicWizards
-# VERSION:  0.1.0
+# VERSION:  0.4.0.1
+# TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: Joe Negron - LogicWizards
 # TECHLEAD: Joe Negron - LogicWizards
 # --------------------------------------------------------------------------
@@ -32,7 +33,7 @@ or compared with the repository. No iRule or device policy was changed.
 ## Assessment
 
 Accepted data-group, timing, shared-egress, and expiry decisions were recorded
-in [DESIGN](../../DESIGN.md) and [SPEC-v0.4.x](../../SPEC-v0.4.x.md).
+in [DESIGN](../../../DESIGN.md) and [SPEC-v0.4.x](../../../SPEC-v0.4.x.md).
 The `max_requests` ceiling remains deferred pending authorized measurements.
 Source-policy representation, legacy-state migration, freshness, block expiry,
 identity trust, and other specification choices remain unresolved.

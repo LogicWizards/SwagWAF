@@ -7,7 +7,9 @@
 # ABSTRACT: Run authorized, SIEM-marked SwagWAF checks after a QA deployment.
 # CREATED:  260731 BY: Sol(GPT5.6)::Copilot:MAC-00
 # UPDATED:  260804 BY: Sol(GPT5.6)::Copilot:MAC-00
-# VERSION:  0.3.8.1
+# UPDATED:  261215 BY: Joe Negron - LogicWizards
+# VERSION:  0.4.0.1
+# TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: JN
 # TECHLEAD: JN
 # --------------------------------------------------------------------------
@@ -113,7 +115,9 @@ after the target, source, test window, and security authorization are confirmed.
 
 The offline `test_irule_vip_isolation.py` tests execute selected request and
 payload logic with synthetic Tcl stubs. They cover VIP-isolated rate, violation,
-and block state, legacy-state cold start, and same-millisecond request counts.
+and block state, legacy-state cold start, same-millisecond request counts, and
+selected shared-egress exception, cache, payload, XFF forwarding, and
+client-address logging cases.
 They do not prove BIG-IP compilation, concurrency, actual table timing, HA
 behavior, or safe deployment.
 

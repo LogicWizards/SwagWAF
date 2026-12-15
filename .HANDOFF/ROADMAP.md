@@ -8,7 +8,9 @@
 #     application-owner self-service workflow with approval and reconciliation.
 # CREATED:  260730 BY: JN
 # UPDATED:  260731 BY: Sol(GPT5.6)::Copilot:MAC-00
-# VERSION:  0.3.8
+# UPDATED:  261215 BY: Joe Negron - LogicWizards
+# VERSION:  0.4.0.1
+# TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: JN
 # TECHLEAD: JN
 # --------------------------------------------------------------------------

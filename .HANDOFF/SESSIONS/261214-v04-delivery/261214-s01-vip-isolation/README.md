@@ -7,7 +7,8 @@
 # ABSTRACT: Offline VIP-isolation slice, test evidence, and remaining gates.
 # CREATED:  261214 BY: Joe Negron - LogicWizards
 # UPDATED:  261214 BY: Joe Negron - LogicWizards
-# VERSION:  0.1.0
+# VERSION:  0.4.0.1
+# TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: Joe Negron - LogicWizards
 # TECHLEAD: Joe Negron - LogicWizards
 # --------------------------------------------------------------------------
@@ -40,7 +41,7 @@ workspace. The offline stubs do not prove BIG-IP compilation, partition naming,
 actual table behavior, expiry, concurrency, or HA. No independent review or
 device test has been completed.
 
-The [acceptance matrix](../../ACCEPTANCE-v0.4.x.md) records remaining work.
+The [acceptance matrix](../../../ACCEPTANCE-v0.4.x.md) records remaining work.
 In particular, shared-egress observation, policy settings, proxy identity,
 operational controls, timers, and bot throttling are not complete. Same-millisecond
 timestamp-key collisions remain a documented source-level risk.

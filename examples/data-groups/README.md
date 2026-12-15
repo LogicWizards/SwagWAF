@@ -8,7 +8,9 @@
 #     SwagWAF jailbreak-pattern and trusted-source BIG-IP data groups.
 # CREATED:  260518 BY: JN
 # UPDATED:  260730 BY: JN
-# VERSION:  0.3.8
+# UPDATED:  261215 BY: Joe Negron - LogicWizards
+# VERSION:  0.4.0.1
+# TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: JN
 # TECHLEAD: JN
 # --------------------------------------------------------------------------
@@ -18,8 +20,8 @@ This directory contains reference material and examples for the BIG-IP data grou
 that extend SwagWAF's intelligence without requiring iRule edits.
 
 The [synthetic per-VIP source-exception example](example-vip_sources_DG.conf)
-documents the proposed v0.4.x record format only. The current iRule does not
-consume it; do not deploy it as a working exception. The existing updater
+documents the proposed v0.4.x record format. The development iRule includes
+unverified support; do not deploy the example as a working exception. The existing updater
 disables TLS verification and replaces groups without preview or backup, so it
 does not satisfy the v0.4.x deployment-control contract.
 

@@ -7,7 +7,8 @@
 # ABSTRACT: Approved exception record format and synthetic parser fixture.
 # CREATED:  261214 BY: Joe Negron - LogicWizards
 # UPDATED:  261214 BY: Joe Negron - LogicWizards
-# VERSION:  0.1.0
+# VERSION:  0.4.0.1
+# TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: Joe Negron - LogicWizards
 # TECHLEAD: Joe Negron - LogicWizards
 # --------------------------------------------------------------------------
@@ -27,7 +28,7 @@ Source records contain an IP or CIDR and semicolon-separated `mode`, `owner`,
 
 ## Assessment
 
-A [synthetic example](../../../examples/data-groups/example-vip_sources_DG.conf)
+A [synthetic example](../../../../examples/data-groups/example-vip_sources_DG.conf)
 and parser test were added. The test initially failed because the example did
 not exist, then passed with the example. This establishes fixture compatibility
 with the existing parser, not a runtime behavior fix.

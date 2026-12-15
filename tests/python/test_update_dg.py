@@ -5,7 +5,9 @@
 # ABSTRACT: Verify complete, fail-closed parsing before destructive DG updates.
 # CREATED:  260731 BY: Sol(GPT5.6)::Copilot:MAC-00
 # UPDATED:  260731 BY: Sol(GPT5.6)::Copilot:MAC-00
-# VERSION:  0.3.8
+# UPDATED:  261215 BY: Joe Negron - LogicWizards
+# VERSION:  0.4.0.1
+# TARGET:   SwagWAF v0.4.1 (draft)
 # --------------------------------------------------------------------------
 
 import importlib.util

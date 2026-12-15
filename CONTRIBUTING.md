@@ -4,7 +4,7 @@
 # NOTES: CONTRIBUTING.md
 # ABSTRACT: Contribution, review, testing and privacy guidance.
 # CREATED: 261214 BY: Joe Negron - LogicWizards
-# UPDATED: 261214 BY: Joe Negron - LogicWizards
+# UPDATED: 261215 BY: Joe Negron - LogicWizards
 # VERSION: 0.4.x
 # ARCHITECT: Joe Negron
 # TECHLEAD: Joe Negron
@@ -32,4 +32,5 @@ The owner reviews contributions and decides what to accept.
    any remaining risks. Be responsive to review.
 
 Participation is subject to the [code of conduct](CODE_OF_CONDUCT.md). Existing
-licensing is described in [LICENSE](LICENSE).
+development-branch licensing is [GPL version 3 only](LICENSE) (GPL-3.0-only).
+Previously published versions retain the licenses granted with those versions.

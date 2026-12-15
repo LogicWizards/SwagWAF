@@ -7,7 +7,8 @@
 # ABSTRACT: Local same-millisecond counting fix and exception-policy decision.
 # CREATED:  261214 BY: Joe Negron - LogicWizards
 # UPDATED:  261214 BY: Joe Negron - LogicWizards
-# VERSION:  0.1.0
+# VERSION:  0.4.0.1
+# TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: Joe Negron - LogicWizards
 # TECHLEAD: Joe Negron - LogicWizards
 # --------------------------------------------------------------------------
@@ -38,7 +39,7 @@ discovered, 11 passed, zero failed or errored, five device tests skipped,
 exit status 0. The exact local command and test IDs are retained in the session
 workspace. No appliance was queried and no independent review was completed.
 
-The [acceptance matrix](../../ACCEPTANCE-v0.4.x.md) records the remaining work.
+The [acceptance matrix](../../../ACCEPTANCE-v0.4.x.md) records the remaining work.
 This checkpoint is not code-complete, QA-validated, or approved for deployment.
 
 ## Recommendation

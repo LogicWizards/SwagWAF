@@ -1,19 +1,20 @@
-# Spec: SwagWAF v0.4.x policy, identity and operational control
+# Spec: SwagWAF v0.4.1 policy, identity and operational control
 
 ```text
 # ABSTRACT: Public-safe design checkpoint; accepted choices and pending criteria.
 # CREATED: 261213 BY: Joe Negron - LogicWizards
-# UPDATED: 261214 BY: Joe Negron - LogicWizards
+# UPDATED: 261215 BY: Joe Negron - LogicWizards
 # ARCHITECT: Joe Negron - LogicWizards
 # TECHLEAD: Joe Negron - LogicWizards
-# VERSION: v0.4.x
+# VERSION: 0.4.0.1
+# TARGET: SwagWAF v0.4.1 (draft)
 # STAGE: DESIGN-REVIEW
 ```
 
 ## Topic-1: Status and boundaries
 
-This is not a completed or validated v0.4 release. Offline development has
-started from source baseline 961442e, header v0.3.8.1. No diagram or device
+This is not a completed or validated v0.4.1 release. Offline development has
+started from source baseline 961442e, whose header was v0.3.8.1. No diagram or device
 changes are included. Existing source defaults are hardcoded in RULE_INIT.
 Deployment-specific tuning must not silently become a new product default.
 
@@ -36,6 +37,7 @@ No generic purge of LTM session or persistence state.
 | Decision-1a (shared defaults name) | `/Common/dg_swagwaf_defaults` |
 | Decision-1b (shared defaults format) | Internal string DG; one setting per record, with a setting key and scalar value |
 | Decision-1c (per-VIP settings format) | Internal string `<full VIP path>_DG`; one setting per record, with a setting key and scalar value |
+| Decision-1h (optional sparse overrides) | A VIP settings group is needed only for overrides; missing supported settings inherit shared defaults |
 | Decision-1d (rate-window unit) | Integer milliseconds; existing fallback remains 2,000 ms |
 | Decision-1e (rate-timestamp timeout) | Convert a positive millisecond window to whole seconds by rounding up |
 | Decision-1f (baseline numeric keys) | `max_requests=100`, `window_ms=2000`, `violation_threshold=5`, `violation_window_seconds=30`, `block_seconds=600` |
@@ -53,6 +55,11 @@ No generic purge of LTM session or persistence state.
 | Decision-3h (invalid source exception) | Emit a bounded diagnostic and enforce per-source rate policy, even when the global trusted-source bypass matches |
 | Decision-3i (source-policy refresh) | Connection-local VIP/peer cache; check absolute exception expiry on every request |
 | Decision-3j (source-policy cache interval) | Initial maximum age 1,000 ms |
+| Decision-3k (exception duration) | Explicit expiry required; no hard maximum for now |
+| Decision-3l (invalid-exception diagnostics) | At most one diagnostic per VIP/source per 60 seconds; enforce every affected request |
+| Decision-3m (overlapping exceptions) | Consider only the most-specific match; expiry falls back to normal applicable policy |
+| Decision-3n (existing block on observe activation) | Honor an existing per-VIP source block until it expires |
+| Decision-3o (client address for logging and forwarding) | Use a forwarded client address when present, otherwise the peer; log and forward the same selected address without changing peer-based rate enforcement |
 | Decision-5 (rollout) | Version-named deployed candidate, dark launch then one-VIP QA and PROD canaries; stable source filename |
 | Decision-6 (bot deterrence) | Configurable low-threshold short throttling; no honeypot routing or blocking waits in TMM |
 
@@ -69,7 +76,8 @@ Decision-4 (block expiry) remains proposed, not accepted.
   `rate-observe`. Additional modes and other precedence rules remain open.
 - A malformed matching source exception is not applied: emit a bounded
   diagnostic and enforce per-source rate policy on that VIP, even for a
-  source also matching the global trusted-source bypass.
+  source also matching the global trusted-source bypass. Emit at most one
+  such diagnostic per VIP/source per 60 seconds; enforce every request.
 - Source-policy decisions use a connection-local VIP/verified-peer cache.
   Exception expiry is checked on every request. The initial maximum cache age
   is 1,000 ms; configuration changes may remain stale for that duration after
@@ -81,16 +89,19 @@ Decision-4 (block expiry) remains proposed, not accepted.
 - Missing settings inherit. Malformed configured policy must produce an explicit,
   bounded diagnostic without silently weakening controls.
 - No runtime writes to shared static defaults.
-- Proposed source precedence: exact host -> longest matching CIDR -> VIP/default.
-  Reject conflicting records before mutation.
+- Use only the most-specific matching source exception; an expired match
+  falls back to normal applicable policy, not a broader exception. Reject
+  conflicting records before mutation.
 - Proposed modes: enforce, rate-observe, rate-bypass and explicit deny.
   Deny must outrank bypass. Full schema/precedence still requires approval.
 - Greylist is a temporary rate policy, not trusted/allow-all.
   Require owner, reason and expiry. Shared-egress expiry is an absolute ISO 8601
-  UTC timestamp. Expired exceptions stop applying automatically; maximum
-  duration, policy precedence and freshness bounds remain open.
+  UTC timestamp with no hard maximum duration for now. Expired exceptions stop
+  applying automatically; other policy precedence rules remain open.
 - Known shared egress starts rate-observe, logging would-throttle/would-block;
   others retain normal enforcement. Measure before choosing higher enforced limits.
+- When observe mode becomes active, an existing per-VIP source block remains
+  effective until it expires; subsequent escalation follows observe policy.
 - Admins may change policy based on existing SIEM alerts. Automatic changes need
   a separately approved authenticated integration.
 - For designated shared egress, payload-triggered source-wide blocks are
@@ -123,12 +134,17 @@ Short-throttle durations, responses, recovery and escalation also remain open.
 ## Topic-3: Client identity and backend headers
 
 - Separate transport peer, effective client and identity provenance.
-- Direct traffic uses verified TCP peer, not supplied forwarded headers.
-- Cloudflare path: validate a single CF-Connecting-IP only on an approved
-  authenticated origin connection. Shared Cloudflare IP ranges alone do not
-  identify the owner's zone. Confirm Workers, Pseudo IPv4 and intermediaries.
-- Other trusted XFF paths: parse right-to-left through approved proxy hops.
-  Never blindly trust the leftmost entry.
+- For logging and backend forwarding, owner requested use of a forwarded client
+  address when present, otherwise the TCP peer. Forwarded values are unverified
+  claims, including on direct traffic; they must not be used as authenticated
+  identities or as the rate-enforcement key. This revises the earlier direct
+  logging/forwarding behavior but does not approve forwarded-IP enforcement.
+- Cloudflare path: an authenticated identity requires an approved origin
+  trust contract; shared Cloudflare IP ranges alone do not identify the
+  owner's zone. Confirm the injected header, Workers, Pseudo IPv4 and
+  intermediaries. `True-Client-IP` handling and header precedence remain open.
+- Do not treat the leftmost XFF entry as authenticated. Trusted XFF identity
+  requires an approved proxy-chain contract.
 - Validate IPv4/IPv6, duplicates, malformed/missing headers and chain bounds.
   Reject/fallback behavior must be explicit; fallback must not accidentally
   treat all users as one trusted proxy identity.
@@ -232,7 +248,7 @@ No silent release split to evade accepted criteria.
 Before implementation, resolve:
 
 1. DG setting keys and remaining schema, thresholds/bounds and refresh timing.
-2. Greylist duration; source-policy precedence.
+2. Source-policy precedence beyond the approved VIP observe and overlap cases.
 3. Block expiry, violation windows and short-throttle behavior.
 4. Authenticated proxy topology, malformed-input policy and output aliases.
 5. Secure runtime bridge, reset semantics and SMTP architecture/trigger.

@@ -1,13 +1,14 @@
-# SwagWAF v0.4.x Acceptance Evidence
+# SwagWAF v0.4.1 Acceptance Evidence
 
 ```text
 # --------------------------------------------------------------------------
 # NOTES:    ACCEPTANCE-v0.4.x.md
 # --------------------------------------------------------------------------
-# ABSTRACT: Current acceptance-to-test and evidence status for v0.4.x.
+# ABSTRACT: Current acceptance-to-test and evidence status for v0.4.1.
 # CREATED:  261214 BY: Joe Negron - LogicWizards
-# UPDATED:  261214 BY: Joe Negron - LogicWizards
-# VERSION:  0.1.0
+# UPDATED:  261215 BY: Joe Negron - LogicWizards
+# VERSION:  0.4.0.1
+# TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: Joe Negron - LogicWizards
 # TECHLEAD: Joe Negron - LogicWizards
 # --------------------------------------------------------------------------
@@ -24,15 +25,15 @@ test procedures and pass/fail evidence.
 | Acceptance-Criterion-01 [AC-01] (baseline and migration) | `test_legacy_blocks_are_not_migrated_or_deleted` | Partial: remaining baseline cases and device migration are unverified |
 | Acceptance-Criterion-02 [AC-02] (settings inheritance) | None | Pending |
 | Acceptance-Criterion-03 [AC-03] (VIP isolation) | [VIP isolation tests](../tests/python/test_irule_vip_isolation.py) | Partial: local stubs only; device partition identity, concurrency, and HA unverified |
-| Acceptance-Criterion-04 [AC-04] (source modes) | None | Pending |
-| Acceptance-Criterion-05 [AC-05] (shared egress) | Synthetic exception example parses | Partial: runtime policy is not implemented |
-| Acceptance-Criterion-06 [AC-06] (trusted identity) | None | Pending |
-| Acceptance-Criterion-07 [AC-07] (backend aliases) | None | Pending |
+| Acceptance-Criterion-04 [AC-04] (source modes) | [Local exception tests](../tests/python/test_irule_vip_isolation.py) | Partial: rate-observe only; device semantics unverified |
+| Acceptance-Criterion-05 [AC-05] (shared egress) | Synthetic parser and local observe/payload/precedence/invalid/block tests | Partial: stubs only; overlap, diagnostic timing and device behavior unverified |
+| Acceptance-Criterion-06 [AC-06] (trusted identity) | Local forwarded-XFF and peer-fallback stubs | Partial: forwarded claims are explicitly unverified; authenticated proxy identity remains pending |
+| Acceptance-Criterion-07 [AC-07] (backend aliases) | Local XFF/X-Custom-XFF matching and duplicate-header stubs | Partial: device/backend capture and other header precedence remain pending |
 | Acceptance-Criterion-08 [AC-08] (scoped unblock) | None | Pending |
 | Acceptance-Criterion-09 [AC-09] (scoped reset) | None | Pending |
 | Acceptance-Criterion-10 [AC-10] (control security) | None | Pending |
 | Acceptance-Criterion-11 [AC-11] (data-group operations) | Existing parser tests only | Partial: snapshot, copy, readback, and transport behavior unverified |
-| Acceptance-Criterion-12 [AC-12] (policy freshness) | None | Pending |
+| Acceptance-Criterion-12 [AC-12] (policy freshness) | Local exception expiry and cache refresh tests | Partial: actual propagation, keep-alive and HTTP/2 unverified |
 | Acceptance-Criterion-13 [AC-13] (event provenance) | None for the new contract | Pending |
 | Acceptance-Criterion-14 [AC-14] (device validation) | None | Pending: compile, expiry, HA, mirroring, and rollback |
 | Acceptance-Criterion-15 [AC-15] (performance budget) | None | Deferred by owner: numerical budget and load/stress measurement remain required before completion |
@@ -47,7 +48,15 @@ The candidate counts same-millisecond requests rather than overwriting them;
 local stubs pass, but device behavior and performance are unverified. Known
 risks include the non-atomic count-then-increment sequence, renewing violation
 windows, and block-creation paths that can replace an existing block.
-Shared-egress observe behavior is approved in design but not yet implemented.
+Shared-egress observe behavior is implemented in the candidate
+and tested with local stubs only; BIG-IP compile and runtime behavior remain
+unverified.
 The existing example `update-dg.py` disables TLS verification and performs
 replacement without preview or backup; it does not satisfy the approved
 deployment-control contract.
+
+**Known issue: `True-Client-IP` input is not implemented.** The owner requested
+tracking it for initial QA/feedback rather than delaying that handoff. The
+candidate selects XFF or the peer instead; cases requiring `True-Client-IP`
+are BLOCKED, and the cloud-team discussion must establish pilot impact.
+Acceptance and production approval are not waived.

@@ -24,6 +24,10 @@ SwagWAF is a lightweight F5 iRule designed to protect modern web traffic, REST A
 Contributions are welcome: see [CONTRIBUTING](CONTRIBUTING.md), the
 [code of conduct](CODE_OF_CONDUCT.md), and [security reporting](SECURITY.md).
 
+This development branch is licensed under the [GNU General Public License
+version 3 only](LICENSE) (GPL-3.0-only). Previously published versions remain
+available under the licenses granted with those versions.
+
 ```bash
 SwagWAF/
 ├── README.md

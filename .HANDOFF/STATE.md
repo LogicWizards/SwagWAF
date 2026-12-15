@@ -10,18 +10,21 @@
 # UPDATED:  261213 BY: Copilot-SDK.VSCode::SwagWAF - local v0.4 design checkpoint
 # UPDATED:  261213 BY: Copilot-SDK.VSCode::SwagWAF - publication IPv4 masking
 # UPDATED:  261214 BY: Joe Negron - LogicWizards
-# VERSION:  0.3.8.1
-# TARGET:   SwagWAF v0.4.x (draft)
+# UPDATED:  261215 BY: Joe Negron - LogicWizards
+# VERSION:  0.4.0.1
+# TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: JN
 # TECHLEAD: JN
 # STAGE:    POST-RELEASE-DEVELOPMENT
 # --------------------------------------------------------------------------
 ```
 
-## Current Phase: v0.4.x Mac implementation
+## Current Phase: v0.4.1 Mac implementation
 
 The local feature branch is based on `b46b5b3`; accepted policy decisions are
 recorded in [DESIGN](DESIGN.md) and the [v0.4.x spec](SPEC-v0.4.x.md).
+The owner selected v0.4.1 as the target; existing branch and document
+filenames remain unchanged. This does not constitute a release or tag.
 The owner reports v0.3.8 is deployed in QA and PROD; the exact deployed
 source has not been independently verified in this session. No device or
 deployed policy changes have been made here.
@@ -39,15 +42,69 @@ feature remains incomplete. See the
 [acceptance evidence matrix](ACCEPTANCE-v0.4.x.md). Atomicity, device behavior,
 and performance remain unverified.
 
-The per-VIP source-exception group name and metadata format are approved and
-have a synthetic example. The iRule does not yet consume it. Exception
-precedence over the global bypass, invalid-record enforcement, and a 1,000 ms
-connection-local cache have since been approved but not implemented. See the
-[device test handoff](../docs/testing-v04-device.md) for prospective pass/fail
-criteria. Load and stress testing are deferred, not waived.
+The candidate source-exception implementation has local Tcl-stub tests for
+observe, trusted-source precedence, malformed records, existing blocks, and
+cache expiry and refresh. It has not been independently reviewed or compiled
+on BIG-IP; clock parsing and data-group behavior require target verification.
+It is not a deployable or code-complete candidate. The owner reaffirmed
+optional sparse per-VIP settings overrides; this does not approve additional
+schema details. See the [device test handoff](../docs/testing-v04-device.md)
+for prospective pass/fail criteria. Load and stress testing are deferred, not
+waived.
 
-Checkpoint `72ffed3` has an incorrect co-author trailer address. Its history
-was not rewritten; subsequent commits must use the required trailer.
+Latest full offline run, before the handback checkpoint: Python 3.14.3,
+PyST 0.1.4, `env -u SWAGWAF_VIP -u SWAGWAF_RUN_SECURITY_TESTS -u PYST_MODE
+PYTHONDONTWRITEBYTECODE=1 python3 /path/to/ipscan/pyst.py
+-v --no-spinner`. It discovered 33 tests: 28 passed, five device tests skipped,
+zero failures/errors, exit 0. The local runner path and discovered test IDs are
+retained in the restricted session workspace. Skips are not integration evidence.
+
+The development branch is moving to GPL-3.0-only. The historical v0.3.8
+snapshot retains its original MIT notice as historical evidence; previously
+published versions retain their granted licenses.
+
+The owner approved rewriting five unpublished checkpoints to correct Git
+identity metadata and the VIP-isolation checkpoint's co-author trailer.
+The original history remains on a local backup branch; the rewritten
+checkpoints preserve their file trees.
+
+## Cloudflare discovery: tester handoff
+
+The owner reported a Cloudflare WAF workaround and requested accelerated
+validation. Tagged v0.3.8 and the candidate were inspected locally; the
+deployed source and traffic path were not verified. Tagged v0.3.8 does not log
+`true_client` and rewrites outbound XFF to the connection peer. The owner
+subsequently requested the same forwarded address in logs and backend headers,
+or the peer when no address is forwarded.
+
+The candidate selects the first incoming XFF address, or the
+peer if absent or invalid; it normalizes XFF and X-Custom-XFF to that address,
+logs its source and trust status on each request, and keeps rate enforcement
+keyed to the peer. Local stubs pass; BIG-IP and backend behavior are unverified.
+Forwarded XFF is explicitly unverified and can be spoofed, including by a
+direct client. Downstream security decisions must not treat it as authenticated.
+Per-request log volume is unmeasured. `True-Client-IP` input and its precedence
+are not implemented; the owner expects Cloudflare to inject that header.
+
+**Known issue: `True-Client-IP` is ignored.** On 261215 the owner requested
+tracking this issue rather than delaying the initial QA/feedback handoff.
+If that header is present, the candidate still selects XFF or the connection
+peer; it does not select the value from `True-Client-IP`. The QA/UAT agent
+should confirm the actual Cloudflare header and traffic path with the cloud
+team and record the impact on the pilot. Tests requiring this input remain
+BLOCKED; this is not a waiver of acceptance criteria or production approval.
+
+Adding Cloudflare ranges to v0.3.8's shared trusted-source group would bypass
+rate limiting and clear matching source block/violation state across VIPs; it
+is not a per-VIP observe exception. No live group was changed. See the
+[Cloudflare discovery and device criteria](../docs/testing-v04-device.md#cloudflare-and-client-address-discovery)
+before any authorized testing or policy change.
+
+At the S04 checkpoint, the source and tests described above included later
+uncommitted changes. The next agent must verify the actual feature-branch HEAD
+and obtain the reviewed candidate commit or approved transfer, rather than
+assuming the S04 checkpoint contains the subsequent work. No deployment or
+security test was authorized for the Mac agent.
 
 ## Prior Phase: v0.4.x design review
 

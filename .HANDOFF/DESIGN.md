@@ -10,8 +10,9 @@
 # UPDATED:  260730 BY: JN
 # UPDATED:  261213 BY: Copilot-SDK.VSCode::SwagWAF - accepted v0.4 design scope
 # UPDATED:  261214 BY: Joe Negron - LogicWizards
-# VERSION:  0.3.8
-# TARGET:   SwagWAF v0.4.x (draft)
+# UPDATED:  261215 BY: Joe Negron - LogicWizards
+# VERSION:  0.4.0.1
+# TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: JN
 # TECHLEAD: JN
 # --------------------------------------------------------------------------
@@ -212,3 +213,59 @@ The initial connection-local source-policy cache interval is 1,000 ms.
 Exception expiry is still checked on every request. Load and stress testing
 are deferred by the owner; the interval is a starting point, not a measured
 performance guarantee. This resolves the interval left open in D-27.
+
+## D-29: Shared-Egress Exception Duration
+
+Each shared-egress exception requires an explicit absolute expiry. There is
+no hard maximum duration for now; long-lived records require governance.
+
+## D-30: Invalid-Exception Diagnostic Limit
+
+Emit at most one malformed-exception diagnostic per VIP and source IP in
+60 seconds. Suppression affects diagnostics only; enforcement still applies
+to every affected request.
+
+## D-31: Overlapping Source Exceptions
+
+Only the most-specific matching source-exception record is considered. If it
+is expired, use normal applicable policy rather than falling back to a broader
+exception. Malformed matching records follow D-26.
+
+## D-32: Existing Blocks on Observe Activation
+
+When a shared-egress observe exception becomes active, honor an existing
+per-VIP source block until it expires. Do not silently bypass the block merely
+because the exception was enabled. New escalation follows the approved
+observe policy after the existing block no longer applies.
+
+## D-33: Optional Sparse VIP Settings
+
+The owner reaffirmed the direction of an optional per-VIP settings group,
+created only where overrides are needed. It contains only differences from
+shared defaults; supported settings absent from it inherit the shared value.
+New shared settings therefore do not require duplicate records for every VIP.
+This confirmation does not approve additional names, keys, or schema details.
+
+## D-34: Forwarded Client Address and Logging
+
+The owner requested that a forwarded client address be used when present;
+otherwise use the connection peer, and put the same selected address in the
+backend header and the log. This is for logging and forwarding, not a change
+to the peer-based rate-enforcement key. A forwarded address is a claim, not
+proof of an authenticated user or original client.
+
+The current local slice handles incoming XFF by selecting its first address,
+otherwise the peer, and normalizes the existing XFF and X-Custom-XFF aliases.
+It emits a per-request identity event and records provenance. Invalid XFF
+falls back to the peer with a diagnostic. Logged XFF-chain and URI values are
+capped at 256 characters each. These implementation details and their device
+behavior require review; the per-request event volume is unmeasured. Handling
+and precedence of other inbound headers, including `True-Client-IP`, remain
+open. No result here establishes authentication or authorizes downstream
+security decisions based on an unverified claim.
+
+## D-35: Target Release Version
+
+The owner selected v0.4.1 as the target release for the current feature.
+Existing `v0.4.x` filenames and the feature-branch name are unchanged. This
+does not declare a release, approve deployment, or create a tag.

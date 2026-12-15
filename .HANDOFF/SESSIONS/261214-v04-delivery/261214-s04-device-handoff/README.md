@@ -7,7 +7,8 @@
 # ABSTRACT: Approved exception-cache decisions and device-test handoff.
 # CREATED:  261214 BY: Joe Negron - LogicWizards
 # UPDATED:  261214 BY: Joe Negron - LogicWizards
-# VERSION:  0.1.0
+# VERSION:  0.4.0.1
+# TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: Joe Negron - LogicWizards
 # TECHLEAD: Joe Negron - LogicWizards
 # --------------------------------------------------------------------------
@@ -28,7 +29,7 @@ Exception expiry must still be checked on every request.
 
 ## Assessment
 
-A [device test handoff](../../../docs/testing-v04-device.md) defines
+A [device test handoff](../../../../docs/testing-v04-device.md) defines
 prerequisites and prospective pass/fail evidence. The source-exception runtime
 and cache are not yet implemented. Earlier offline results remain 12 passed and
 five device tests skipped; no tests were rerun for this documentation-only
