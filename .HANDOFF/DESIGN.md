@@ -298,3 +298,27 @@ Required output compatibility includes `X-Forwarded-For`, legacy
 `X-Forward-For`, and preservation of the existing `X-Custom-XFF` contract.
 Additional aliases need their own format contract. Future admin selection
 and AVD endpoint discovery are not prerequisites for this implementation.
+
+## Decision-37: Invalid Settings and Inheritance
+
+The owner selected rejection of affected requests with a bounded diagnostic
+when configured settings are malformed. Missing groups, keys, or empty values
+inherit from the next lower layer. Maximum numeric bounds remain undecided.
+The local candidate responds with HTTP 503; device behavior is unverified.
+
+## Decision-38: Settings Refresh and Existing State
+
+The owner selected `settings_cache_ms` as a positive-integer setting with a
+1,000 ms fallback, configurable in shared defaults and overridable per VIP.
+Connection-local settings refresh on a subsequent request after the cached
+interval; an interval change takes effect at that refresh. Existing rate,
+violation, and block state is retained across settings changes.
+Increasing a rate window cannot reconstruct already expired timestamp entries.
+Propagation, timing and concurrent HTTP/2 behavior require device verification.
+
+## Decision-39: Trusted-Proxy Configuration Errors
+
+The owner selected rejection of affected requests with a bounded diagnostic
+when the configured trusted-proxy group has the wrong type or cannot be read.
+An absent optional group uses the peer. The local implementation returns 503;
+post-change tests and device behavior remain unverified.

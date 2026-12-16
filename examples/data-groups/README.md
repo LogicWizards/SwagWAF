@@ -2,28 +2,49 @@
 
 ```
 # --------------------------------------------------------------------------
-# NOTES:    README.md
+# NOTES:  examples/data-groups/README.md
 # --------------------------------------------------------------------------
 # ABSTRACT: Deployment, governance, and automation guidance for optional
 #     SwagWAF jailbreak-pattern and trusted-source BIG-IP data groups.
 # CREATED:  260518 BY: JN
 # UPDATED:  260730 BY: JN
 # UPDATED:  261215 BY: Joe Negron - LogicWizards
-# VERSION:  0.4.0.1
+# UPDATED:  261216 BY: Joe Negron - LogicWizards
+# VERSION:  0.4.0.2
 # TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: JN
 # TECHLEAD: JN
 # --------------------------------------------------------------------------
 ```
 
-This directory contains reference material and examples for the BIG-IP data groups
-that extend SwagWAF's intelligence without requiring iRule edits.
+This directory contains reference material and examples for the BIG-IP data groups that extend SwagWAF's intelligence without requiring iRule edits.
 
-The [synthetic per-VIP source-exception example](example-vip_sources_DG.conf)
-documents the proposed v0.4.x record format. The development iRule includes
-unverified support; do not deploy the example as a working exception. The existing updater
-disables TLS verification and replaces groups without preview or backup, so it
-does not satisfy the v0.4.x deployment-control contract.
+The [synthetic per-VIP source-exception example](example-vip_sources_DG.conf) documents the proposed v0.4.x record format. The development iRule includes unverified support; do not deploy the example as a working exception. The existing updater disables TLS verification and replaces groups without preview or backup, so it does not satisfy the v0.4.x deployment-control contract.
+
+## v0.4.1 settings examples
+
+These synthetic examples illustrate the candidate schema, not approved deployment settings. The shared group overrides hardcoded fallbacks; an optional VIP group contains only that VIP's overrides. Unspecified or empty values inherit. The candidate and deployment workflow still require device verification.
+
+```text
+ltm data-group internal /Common/dg_swagwaf_defaults {
+    records {
+        "window_ms" { data "2000" }
+        "settings_cache_ms" { data "1000" }
+    }
+    type string
+}
+```
+
+```text
+ltm data-group internal /Common/example-vip_DG {
+    records {
+        "max_requests" { data "200" }
+    }
+    type string
+}
+```
+
+The VIP value is illustrative, not a recommended threshold. Supported keys are `max_requests`, `window_ms`, `violation_threshold`, `violation_window_seconds`, `block_seconds`, and `settings_cache_ms`; configured values must be positive integers. See the [settings contract](../../.HANDOFF/SPEC-v0.4.x.md#settings-and-source-policy).
 
 ---
 
@@ -75,10 +96,7 @@ curl -sk -X POST https://<vip>/api/v1/chat/completions \
 ### The data group is optional
 
 SwagWAF ships with a built-in static fallback list and works out of the box with no data group deployed. 
-> The DG functionality is the **upgrade path**, not a prerequisite.
-> -- use it when you want the rules to be managed by InfoSec or a RedTeam 
-> -- or need to be updated by someone who shouldn't be messing with iRules
->  -- or where you have a QA process that requires a (human in the loop) gate...  
+> The DG functionality is the **upgrade path**, not a prerequisite. -- use it when you want the rules to be managed by InfoSec or a RedTeam  -- or need to be updated by someone who shouldn't be messing with iRules -- or where you have a QA process that requires a (human in the loop) gate...
 
 | State | What happens |
 |---|---|
@@ -93,8 +111,7 @@ Confirm in `/var/log/ltm`: `SwagWAF: dg_swagwaf_jailbreak_patterns loaded OK`
 
 ### Why use the data group (the governance story)
 
-The DG separates **enforcement logic** (the iRule — owned by networking/ops) from
-**detection intelligence** (the conf file — owned by InfoSec or SIEM teams).
+The DG separates **enforcement logic** (the iRule — owned by networking/ops) from **detection intelligence** (the conf file — owned by InfoSec or SIEM teams).
 
 - InfoSec can add, remove, or retune patterns without touching the iRule
 - Pattern changes go through Git, code review, and CI/CD like any other policy change
@@ -120,13 +137,9 @@ This is the same governance model that enterprise WAF platforms charge for.
 
 ## dg_swagwaf_jailbreak_patterns — Threat Levels
 
-Each record key is a **literal substring** matched against the **lowercased** request payload.
-The value is the threat level that controls the iRule's response:
+Each record key is a **literal substring** matched against the **lowercased** request payload. The value is the threat level that controls the iRule's response:
 
-> **BIG-IP v17.x compatibility note:** The `matches_regex` operator was removed from
-> `class match` in v17.x. SwagWAF now uses `contains` (literal substring matching).
-> Keys must be plain lowercase phrases — PCRE metacharacters (`(`, `)`, `|`, `.`, `*`, etc.)
-> are not interpreted and will be matched literally, likely producing no results.
+> **BIG-IP v17.x compatibility note:** The `matches_regex` operator was removed from `class match` in v17.x. SwagWAF now uses `contains` (literal substring matching). Keys must be plain lowercase phrases — PCRE metacharacters (`(`, `)`, `|`, `.`, `*`, etc.) are not interpreted and will be matched literally, likely producing no results.
 
 | Value | HTTP Response | Violation Points | Effect |
 |---|---|---|---|
@@ -156,16 +169,13 @@ ltm data-group internal /Common/dg_swagwaf_jailbreak_patterns {
 }
 ```
 
-The canonical file is [`dg_swagwaf_jailbreak_patterns.conf`](dg_swagwaf_jailbreak_patterns.conf).
-**Edit only that file** — `update-dg.py` reads it as the single source of truth.
+The canonical file is [`dg_swagwaf_jailbreak_patterns.conf`](dg_swagwaf_jailbreak_patterns.conf). **Edit only that file** — `update-dg.py` reads it as the single source of truth.
 
 ---
 
 ## dg_swagwaf_trusted_sources — Rate-Limit Exceptions
 
-The full SwagWAF rule consumes one canonical internal `type ip` data group. Do not
-maintain inline IP lists or per-rule exception groups. A record may be a host or CIDR;
-its value is policy metadata included in the ISA event.
+The full SwagWAF rule consumes one canonical internal `type ip` data group. Do not maintain inline IP lists or per-rule exception groups. A record may be a host or CIDR; its value is policy metadata included in the ISA event.
 
 ```text
 ltm data-group internal /Common/dg_swagwaf_trusted_sources {
@@ -178,8 +188,7 @@ ltm data-group internal /Common/dg_swagwaf_trusted_sources {
 }
 ```
 
-Required metadata fields for governed use are `owner`, `service`, `ticket`, and
-`expires`. Do not put secrets, pipes, quotes, or newlines in record values.
+Required metadata fields for governed use are `owner`, `service`, `ticket`, and `expires`. Do not put secrets, pipes, quotes, or newlines in record values.
 
 Deploy the POC artifact and verify readback:
 
@@ -196,8 +205,7 @@ grep 'dg_swagwaf_trusted_sources loaded OK' /var/log/ltm | tail
 grep 'SWAGWAF|TRUSTED_SOURCE' /var/log/ltm | tail
 ```
 
-The bypass applies only to rate limiting. TLS enforcement, XFF sanitation, payload
-inspection, response hardening, and structured ISA logging remain active.
+The bypass applies only to rate limiting. TLS enforcement, XFF sanitation, payload inspection, response hardening, and structured ISA logging remain active.
 
 ---
 

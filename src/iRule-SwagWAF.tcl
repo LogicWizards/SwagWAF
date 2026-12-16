@@ -10,7 +10,7 @@
 # REPO: https://github.com/LogicWizards/SwagWAF
 # COPYRIGHT: 2026 Joe Negron
 # LICENSE: GPL-3.0-only (see LICENSE file in repo)
-# VERSION: 0.4.0.1
+# VERSION:  0.4.0.2
 # TARGET:  SwagWAF v0.4.1 (draft)
 # CREATED: 260310 FOR: AppWorld 2026 iRules Contest
 # UPDATED: 260708  BY: JN — BIG-IP v17.x compat: matches_regex removed;
@@ -42,6 +42,7 @@
 # UPDATED: 261214 BY: Joe Negron - LogicWizards - align logged and forwarded
 #           client address; forwarded claims remain unverified
 # UPDATED: 261215 BY: Joe Negron - LogicWizards - align checkpoint version
+# UPDATED: 261216 BY: Joe Negron - LogicWizards
 #--------------------------------------------------------------------------
 # FEATURES:
 # - Bot detection via rate limiting (sliding window, violation tracking)
@@ -71,6 +72,7 @@ when RULE_INIT {
     # metadata for ISA logs and future self-service governance.
     # TLS enforcement, header sanitation, and payload inspection remain active.
     set static::trusted_sources_dg "/Common/dg_swagwaf_trusted_sources"
+    set static::trusted_proxies_dg "/Common/dg_swagwaf_trusted_proxies"
     if {[catch {class size $static::trusted_sources_dg} trusted_sources_count]} {
         set static::trusted_sources_ready 0
         log local0. "SwagWAF: $static::trusted_sources_dg not deployed — no trusted-source bypass active"
@@ -137,13 +139,11 @@ when CLIENTSSL_HANDSHAKE {
 # HTTP_REQUEST - Multi-Layer Protection
 #--------------------------------------------------------------------------
 when HTTP_REQUEST {
-    set ip [IP::client_addr]
-    set state_scope [list [virtual name] $ip]
+    set peer [IP::client_addr]
     set dst [IP::local_addr]
     set sport [TCP::client_port]
     set dport [TCP::local_port]
     set now [clock clicks -milliseconds]
-    set window_start [expr {$now - $static::window_ms}]
     # === CLIENT ADDRESS FOR LOGGING AND FORWARDING ===
     set received_xff {}
     set xff_count [HTTP::header count x-forwarded-for]
@@ -158,26 +158,137 @@ when HTTP_REQUEST {
     if {[string length $client_xff] > 256} {
         set client_xff "[string range $client_xff 0 243] (truncated)"
     }
-    set true_client $ip
+    set true_client $peer
     set identity_source "peer"
     set identity_trust "transport_peer"
     set invalid_client_ip 0
-    if {[llength $received_xff] > 0} {
-        set forwarded_candidate [string trim [lindex [split [lindex $received_xff 0] ","] 0]]
+    set trusted_proxy 0
+    set proxy_policy_invalid [catch {class exists $static::trusted_proxies_dg} proxy_group_exists]
+    if {!$proxy_policy_invalid && $proxy_group_exists} {
+        if {[catch {class type $static::trusted_proxies_dg} proxy_group_type] ||
+            ![string equal -nocase $proxy_group_type "ip"] ||
+            [catch {class match $peer equals $static::trusted_proxies_dg} trusted_proxy]} {
+            set proxy_policy_invalid 1
+        }
+    }
+    if {$proxy_policy_invalid} {
+        set proxy_diag_key "swagwaf:v0.4:invalid-proxy-policy:[virtual name]"
+        if {[table incr -notouch $proxy_diag_key] == 1} {
+            table timeout $proxy_diag_key 60
+            log local0. "SWAGWAF|PROXY_POLICY_INVALID|vip=[virtual name]|action=reject|policy=\"Invalid trusted proxy data group\""
+        }
+        HTTP::respond 503 content "{\"error\":\"invalid_security_policy\"}" "Content-Type" "application/json"
+        return
+    }
+    if {$trusted_proxy} {
+        set forwarded_candidate ""
+        if {[HTTP::header count x-client-ip] == 1} {
+            set forwarded_candidate [string trim [HTTP::header x-client-ip]]
+        }
         if {$forwarded_candidate ne "" &&
             [regexp {^[0-9a-fA-F:.]+$} $forwarded_candidate] &&
             ([string first "." $forwarded_candidate] >= 0 ||
              [string first ":" $forwarded_candidate] >= 0) &&
-            ![catch {IP::addr $forwarded_candidate equals $forwarded_candidate}]} {
+            ![catch {IP::addr $forwarded_candidate equals $forwarded_candidate} valid_client] &&
+            $valid_client} {
             set true_client $forwarded_candidate
-            set identity_source "xff"
-            set identity_trust "unverified"
+            set identity_source "x-client-ip"
+            set identity_trust "trusted_proxy_claim"
         } else {
             set invalid_client_ip 1
         }
     }
+    set ip $true_client
+    set state_client $ip
+    if {[string first ":" $ip] >= 0} {
+        # Pack the validated IPv6 address for state only. Keep the route domain
+        # distinct and leave the selected address intact for policy, logs and headers.
+        set v6_host [lindex [split $ip "%"] 0]
+        set v6_words [split [string trim [string map {:: :gap:} $v6_host] ":"] ":"]
+        set v6_tail [lindex $v6_words end]
+        if {[string first "." $v6_tail] >= 0} {
+            set octets [scan $v6_tail "%d.%d.%d.%d"]
+            set v6_words [lreplace $v6_words end end \
+                [format "%02x%02x" [lindex $octets 0] [lindex $octets 1]] \
+                [format "%02x%02x" [lindex $octets 2] [lindex $octets 3]]]
+        }
+        set state_client "v6:"
+        foreach word $v6_words {
+            if {$word eq "gap"} {
+                # The gap marker occupies one list element, not a 16-bit word.
+                append state_client [string repeat 0000 [expr {9 - [llength $v6_words]}]]
+            } else {
+                append state_client [string range "000$word" end-3 end]
+            }
+        }
+        set state_client [string tolower $state_client]
+        append state_client [string range $ip [string length $v6_host] end]
+    }
+    set state_scope [list [virtual name] $state_client]
+    set settings_vip [virtual name]
+    if {![info exists swag_settings_cache_vip] ||
+        $swag_settings_cache_vip ne $settings_vip ||
+        $now < $swag_settings_cache_time ||
+        $now - $swag_settings_cache_time >= [dict get $swag_settings_cache settings_cache_ms]} {
+        set next_settings [dict create \
+            max_requests $static::max_requests \
+            window_ms $static::window_ms \
+            violation_threshold $static::violation_threshold \
+            violation_window_seconds $static::violation_window_seconds \
+            block_seconds $static::block_seconds \
+            settings_cache_ms 1000]
+        set settings_invalid 0
+        foreach settings_dg [list "/Common/dg_swagwaf_defaults" "${settings_vip}_DG"] {
+            if {[class exists $settings_dg]} {
+                if {[catch {class type $settings_dg} settings_type] ||
+                    ![string equal -nocase $settings_type "string"]} {
+                    set settings_invalid 1
+                    break
+                }
+                foreach setting {max_requests window_ms violation_threshold violation_window_seconds block_seconds settings_cache_ms} {
+                    if {[catch {class match -name -- $setting equals $settings_dg} setting_name]} {
+                        set settings_invalid 1
+                        break
+                    }
+                    if {$setting_name eq ""} { continue }
+                    if {[catch {class match -value -- $setting equals $settings_dg} setting_value]} {
+                        set settings_invalid 1
+                        break
+                    }
+                    if {$setting_value eq ""} { continue }
+                    if {![regexp {^[1-9][0-9]*$} $setting_value]} {
+                        set settings_invalid 1
+                        break
+                    }
+                    dict set next_settings $setting $setting_value
+                }
+                if {$settings_invalid} { break }
+            }
+        }
+        if {$settings_invalid} {
+            set settings_diag_key "swagwaf:v0.4:invalid-settings:$settings_vip"
+            if {[table incr -notouch $settings_diag_key] == 1} {
+                table timeout $settings_diag_key 60
+                log local0. "SWAGWAF|SETTINGS_INVALID|vip=$settings_vip|action=reject|policy=\"Invalid settings data group or value\""
+            }
+            HTTP::respond 503 content "{\"error\":\"invalid_security_policy\"}" "Content-Type" "application/json"
+            return
+        }
+        set swag_settings_cache $next_settings
+        set swag_settings_cache_vip $settings_vip
+        set swag_settings_cache_time $now
+    }
+    set max_requests [dict get $swag_settings_cache max_requests]
+    set window_ms [dict get $swag_settings_cache window_ms]
+    set window_seconds [expr {($window_ms + 999) / 1000}]
+    set violation_threshold [dict get $swag_settings_cache violation_threshold]
+    set violation_window_seconds [dict get $swag_settings_cache violation_window_seconds]
+    set block_seconds [dict get $swag_settings_cache block_seconds]
+    set window_start [expr {$now - $window_ms}]
     HTTP::header remove x-forwarded-for
     HTTP::header insert x-forwarded-for $true_client
+    HTTP::header remove x-forward-for
+    HTTP::header insert x-forward-for $true_client
     HTTP::header remove X-Custom-XFF
     HTTP::header insert X-Custom-XFF $true_client
     set xff [HTTP::header "x-forwarded-for"]
@@ -188,7 +299,7 @@ when HTTP_REQUEST {
     # Canonical event context. Every SWAGWAF HTTP event logs this identical field set so
     # records share one shape and one set of query-able field names regardless of which
     # event fired. Event-specific fields and policy are appended per log line.
-    set swag_ctx "src=$ip:$sport|true_client=$true_client|xff=$xff|client_xff=$client_xff|src_ip=$ip|src_port=$sport|identity_source=$identity_source|identity_trust=$identity_trust|dst=$dst:$dport|vip=[virtual name]|method=[HTTP::method]|uri=$request_uri"
+    set swag_ctx "src=$peer:$sport|true_client=$true_client|xff=$xff|client_xff=$client_xff|src_ip=$peer|src_port=$sport|identity_source=$identity_source|identity_trust=$identity_trust|dst=$dst:$dport|vip=[virtual name]|method=[HTTP::method]|uri=$request_uri"
     # Per-request policy label. Every SWAGWAF event carries a policy field holding an
     # actionable verdict. Baseline is "inspect" (request seen, no verdict yet); a
     # trusted-source match below replaces it with governance metadata, and each
@@ -196,7 +307,11 @@ when HTTP_REQUEST {
     set event_policy "inspect"
     if {$static::debug} {log local0. "SWAGWAF|TRACE|$swag_ctx|event=REQUEST|policy=\"$event_policy\""}
     if {$invalid_client_ip} {
-        log local0. "SWAGWAF|INVALID_CLIENT_IP|$swag_ctx|action=peer_fallback|policy=\"Invalid forwarded client address\""
+        set identity_diag [table incr -notouch "swagwaf:v0.4:invalid-client:[list [virtual name] $peer]"]
+        if {$identity_diag == 1} {
+            table timeout "swagwaf:v0.4:invalid-client:[list [virtual name] $peer]" 60
+            log local0. "SWAGWAF|INVALID_CLIENT_IP|$swag_ctx|action=peer_fallback|policy=\"Missing, duplicate or invalid proxy client address\""
+        }
     }
     log local0. "SWAGWAF|CLIENT_IDENTITY|$swag_ctx|policy=\"Forwarded client address\""
 
@@ -290,7 +405,23 @@ when HTTP_REQUEST {
     # === TRUSTED SOURCE CHECK ===
     set trusted_source_match ""
     set trusted_source_policy ""
-    if {$static::trusted_sources_ready} {
+    set proxy_is_client 0
+    if {$static::trusted_sources_ready && $trusted_proxy} {
+        if {$ip eq $peer} {
+            set proxy_is_client 1
+        } elseif {([string first ":" $ip] >= 0) == ([string first ":" $peer] >= 0)} {
+            if {[catch {IP::addr $ip equals $peer} proxy_is_client]} {
+                set compare_diag_key "swagwaf:v0.4:invalid-client-comparison:[virtual name]"
+                if {[table incr -notouch $compare_diag_key] == 1} {
+                    table timeout $compare_diag_key 60
+                    log local0. "SWAGWAF|CLIENT_ADDRESS_COMPARE_INVALID|vip=[virtual name]|action=reject|policy=\"Client address comparison failed\""
+                }
+                HTTP::respond 503 content "{\"error\":\"invalid_security_policy\"}" "Content-Type" "application/json"
+                return
+            }
+        }
+    }
+    if {$static::trusted_sources_ready && !$proxy_is_client} {
         set trusted_source_match [class match -name -- $ip equals $static::trusted_sources_dg]
         if {$trusted_source_match ne "" && !$swag_observe_mode && !$swag_invalid_exception} {
             set trusted_source_policy [class match -value -- $ip equals $static::trusted_sources_dg]
@@ -313,8 +444,8 @@ when HTTP_REQUEST {
         # === CHECK IF IP IS BLOCKED ===
         # -notouch prevents blocked retries from extending the idle timeout.
         if {[table lookup -notouch "swagwaf:v0.4:block:$state_scope"] eq "1"} {
-            log local0. "SWAGWAF|BLOCKED_REPEAT|$swag_ctx|policy=\"Active block; retry after $static::block_seconds secs\""
-            HTTP::respond 429 content "{\n  \"error\": \"rate_limit_exceeded\",\n  \"message\": \"Temporarily blocked for repeated abuse\",\n  \"retry_after\": $static::block_seconds\n}" "Content-Type" "application/json"
+            log local0. "SWAGWAF|BLOCKED_REPEAT|$swag_ctx|policy=\"Active block; retry after $block_seconds secs\""
+            HTTP::respond 429 content "{\n  \"error\": \"rate_limit_exceeded\",\n  \"message\": \"Temporarily blocked for repeated abuse\",\n  \"retry_after\": $block_seconds\n}" "Content-Type" "application/json"
             return
         }
         # === CLEANUP AND COUNT REQUEST TIMESTAMPS ===
@@ -329,33 +460,33 @@ when HTTP_REQUEST {
                 }
             }
         }
-        if {$req_count >= $static::max_requests} {
+        if {$req_count >= $max_requests} {
             # Record violation
             if {$swag_observe_mode} {
                 set v [table incr "swagwaf:v0.4:observe-viol:$state_scope"]
-                table timeout "swagwaf:v0.4:observe-viol:$state_scope" $static::violation_window_seconds
+                table timeout "swagwaf:v0.4:observe-viol:$state_scope" $violation_window_seconds
                 log local0. "SWAGWAF|WOULD_THROTTLE|$swag_ctx|$swag_source_cache_context|violations=$v|policy=\"Rate observe\""
-                if {$v >= $static::violation_threshold} {
+                if {$v >= $violation_threshold} {
                     log local0. "SWAGWAF|WOULD_BLOCK|$swag_ctx|$swag_source_cache_context|violations=$v|reason=rate_limit|policy=\"Rate observe\""
                 }
             } else {
                 set v [table incr "swagwaf:v0.4:viol:$state_scope"]
-                table timeout "swagwaf:v0.4:viol:$state_scope" $static::violation_window_seconds
-                if {$v >= $static::violation_threshold} {
+                table timeout "swagwaf:v0.4:viol:$state_scope" $violation_window_seconds
+                if {$v >= $violation_threshold} {
                     # Block IP temporarily
-                    table set "swagwaf:v0.4:block:$state_scope" 1 $static::block_seconds
-                    log local0. "SWAGWAF|BLOCKED|$swag_ctx|violations=$v|reason=rate_limit|policy=\"Exceeded $req_count >= $static::max_requests; blocked $static::block_seconds secs after $v viol\""
-                    HTTP::respond 429 content "{\n  \"error\": \"rate_limit_exceeded\",\n  \"message\": \"Blocked for repeated abuse\",\n  \"retry_after\": $static::block_seconds\n}" "Content-Type" "application/json"
+                    table set "swagwaf:v0.4:block:$state_scope" 1 $block_seconds
+                    log local0. "SWAGWAF|BLOCKED|$swag_ctx|violations=$v|reason=rate_limit|policy=\"Exceeded $req_count >= $max_requests; blocked $block_seconds secs after $v viol\""
+                    HTTP::respond 429 content "{\n  \"error\": \"rate_limit_exceeded\",\n  \"message\": \"Blocked for repeated abuse\",\n  \"retry_after\": $block_seconds\n}" "Content-Type" "application/json"
                     return
                 }
-                log local0. "SWAGWAF|RATE_LIMITED|$swag_ctx|req_count=$req_count|violations=$v|policy=\"Exceeded $req_count >= $static::max_requests in $static::window_seconds secs\""
-                HTTP::respond 429 content "{\n  \"error\": \"rate_limit_exceeded\",\n  \"message\": \"Too many requests - slow down\",\n  \"retry_after\": $static::window_seconds\n}" "Content-Type" "application/json"
+                log local0. "SWAGWAF|RATE_LIMITED|$swag_ctx|req_count=$req_count|violations=$v|policy=\"Exceeded $req_count >= $max_requests in $window_seconds secs\""
+                HTTP::respond 429 content "{\n  \"error\": \"rate_limit_exceeded\",\n  \"message\": \"Too many requests - slow down\",\n  \"retry_after\": $window_seconds\n}" "Content-Type" "application/json"
                 return
             }
         }
         # === COUNT THIS REQUEST AT ITS TIMESTAMP ===
         table incr -subtable "swagwaf:v0.4:ts:$state_scope" $now
-        table timeout -subtable "swagwaf:v0.4:ts:$state_scope" $now $static::window_seconds
+        table timeout -subtable "swagwaf:v0.4:ts:$state_scope" $now $window_seconds
     }
     # === AI-SPECIFIC: PROMPT INJECTION DETECTION ===
     # Only inspect POST requests with JSON payload
@@ -372,8 +503,6 @@ when HTTP_REQUEST {
 when HTTP_REQUEST_DATA {
     set payload [HTTP::payload]
     set payload_lower [string tolower $payload]
-    set ip [IP::client_addr]
-    set state_scope [list [virtual name] $ip]
     set xff [HTTP::header "x-forwarded-for"]
     if {$swag_observe_mode} {
         set violation_key "swagwaf:v0.4:observe-viol:$state_scope"
@@ -399,13 +528,13 @@ when HTTP_REQUEST_DATA {
 
         if {$threat_level eq "HIGH"} {
             set v [table incr $violation_key 3]
-            table timeout $violation_key $static::violation_window_seconds
-            if {$v >= $static::violation_threshold} {
+            table timeout $violation_key $violation_window_seconds
+            if {$v >= $violation_threshold} {
                 if {$swag_observe_mode} {
                     log local0. "SWAGWAF|WOULD_BLOCK|$swag_ctx|$swag_source_cache_context|violations=$v|reason=injection_threshold|policy=\"Rate observe\""
                 } else {
-                    table set "swagwaf:v0.4:block:$state_scope" 1 $static::block_seconds
-                    log local0. "SWAGWAF|BLOCKED|$swag_ctx|violations=$v|reason=injection_threshold|policy=\"Malicious Payload; Threat Level: $threat_level; blocked $static::block_seconds secs\""
+                    table set "swagwaf:v0.4:block:$state_scope" 1 $block_seconds
+                    log local0. "SWAGWAF|BLOCKED|$swag_ctx|violations=$v|reason=injection_threshold|policy=\"Malicious Payload; Threat Level: $threat_level; blocked $block_seconds secs\""
                 }
                 HTTP::respond 403 content "{\n  \"error\": \"forbidden\",\n  \"message\": \"Malicious payload detected\"\n}" "Content-Type" "application/json"
                 return
@@ -414,7 +543,7 @@ when HTTP_REQUEST_DATA {
             return
         } elseif {$threat_level eq "MEDIUM"} {
             set v [table incr $violation_key 1]
-            table timeout $violation_key $static::violation_window_seconds
+            table timeout $violation_key $violation_window_seconds
             HTTP::respond 400 content "{\n  \"error\": \"invalid_request\",\n  \"message\": \"Request rejected by security policy\"\n}" "Content-Type" "application/json"
             return
         } else {
@@ -430,13 +559,13 @@ when HTTP_REQUEST_DATA {
         if {[string match -nocase "*$pattern*" $payload_lower]} {
             log local0. "SWAGWAF|INJECTION_ATTEMPT|$swag_ctx|phrase=\"$pattern\"|threat=HIGH|dg=static_fallback|policy=\"Threat Level: HIGH\""
             set v [table incr $violation_key 3]
-            table timeout $violation_key $static::violation_window_seconds
-            if {$v >= $static::violation_threshold} {
+            table timeout $violation_key $violation_window_seconds
+            if {$v >= $violation_threshold} {
                 if {$swag_observe_mode} {
                     log local0. "SWAGWAF|WOULD_BLOCK|$swag_ctx|$swag_source_cache_context|violations=$v|reason=injection_threshold|dg=static_fallback|policy=\"Rate observe\""
                 } else {
-                    table set "swagwaf:v0.4:block:$state_scope" 1 $static::block_seconds
-                    log local0. "SWAGWAF|BLOCKED|$swag_ctx|violations=$v|reason=injection_threshold|dg=static_fallback|policy=\"Malicious Payload; Threat Level: HIGH; blocked $static::block_seconds secs\""
+                    table set "swagwaf:v0.4:block:$state_scope" 1 $block_seconds
+                    log local0. "SWAGWAF|BLOCKED|$swag_ctx|violations=$v|reason=injection_threshold|dg=static_fallback|policy=\"Malicious Payload; Threat Level: HIGH; blocked $block_seconds secs\""
                 }
                 HTTP::respond 403 content "{\n  \"error\": \"forbidden\",\n  \"message\": \"Malicious payload detected\"\n}" "Content-Type" "application/json"
                 return

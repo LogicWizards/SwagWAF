@@ -1,78 +1,46 @@
 # WAF Comparison: Cloudflare vs. AWS vs. Azure vs. F5
 
-```text
+```
 # --------------------------------------------------------------------------
-# NOTES:    CompetitiveAnalysis.md
+# NOTES:    docs/CompetitiveAnalysis.md
 # --------------------------------------------------------------------------
 # ABSTRACT: Budgetary and operational comparison of WAF options, including
 #     F5 BIG-IP and the open-source SwagWAF evaluation layer.
 # CREATED:  261211 BY: Joe Negron - LogicWizards
 # UPDATED:  261215 BY: Joe Negron - LogicWizards
-# VERSION:  0.4.0.1
+# UPDATED:  261216 BY: Joe Negron - LogicWizards
+# VERSION:  0.4.0.2
 # TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: Joe Negron - LogicWizards
 # TECHLEAD: Joe Negron - LogicWizards
 # --------------------------------------------------------------------------
 ```
 
-To choose between **Cloudflare WAF, AWS WAF, Azure WAF, and F5 WAF**, align the
-selection with your infrastructure footprint, capabilities, operating model,
-and total cost. Cloudflare offers edge services with published plans; AWS and
-Azure offer cloud-native options; and F5 provides granular control across
-supported deployment models. **F5 BIG-IP Virtual Edition (VE) can be the
-stronger fit for an enterprise that already has F5 expertise, infrastructure,
-and vendor support**, especially when application delivery and security can
-share the same platform. This is a workload-specific recommendation, not a
-claim that F5 is always cheaper or that the products are interchangeable.
+To choose between **Cloudflare, AWS, Azure, and F5 WAF Platforms**, the most prudent approach is to align the selection with your infrastructure footprint, internal capabilities, operating model, corporate culture and factor all of those int total cost of ownership or TCO.
 
-**SwagWAF is in a separate class:** free and open-source software that runs on
-BIG-IP LTM, not a commercial WAF service or a replacement for one. It can
-provide an initial protection and visibility layer and help teams collect
-evidence for evaluating a higher-priced option.
+- Cloudflare offers edge services with published plans;
+- AWS and Azure offer cloud-native options, but the hidden costs will add up - with additional consumption costs hidden behind OpEx line-items can cryptic SKUs;
+- F5 provides granular control across supported deployment models.
+
+>**F5 BIG-IP Virtual Edition (VE) can be the stronger fit for an enterprise that already has F5 expertise, virtualization infrastructure, and vendor support**. This is especially true when application delivery and security can share the same platform. This is a workload-specific observation, neither a claim that F5 is always less expensive, nor that the products are interchangeable.
+
+**SwagWAF is in a separate class:** free and open-source software that runs on BIG-IP LTM, not a commercial WAF service or a replacement for one. It can provide an initial protection and visibility layer and help teams collect the evidence they need for evaluating the need to investigate higher-priced options.
 
 ### Executive perspective: reuse skills, then invest where evidence warrants
 
-The decision is not simply “free rule or commercial WAF.” An organization
-with BIG-IP expertise can evaluate SwagWAF on existing capacity, measure
-where its limited controls help, and use the evidence to decide whether to
-extend BIG-IP VE, add licensed F5 security, adopt F5 Distributed Cloud (XC),
-or augment the origin with Cloudflare or a cloud-native service. An edge
-service and BIG-IP can also coexist: edge DDoS mitigation and local
-application-delivery controls address different parts of the path.
+The decision is not simply a choice between a “FREE iRule or Commercial WAF.” Any organization with BIG-IP expertise can evaluate SwagWAF on existing capacity, measure where its limited controls help, and use the evidence to decide whether to extend BIG-IP VE, add licensed F5 security, adopt F5 Distributed Cloud (XC), and/or augment the origin with Cloudflare or a cloud-native service. An edge service and BIG-IP can also coexist: edge DDoS mitigation and local application-delivery controls address different parts of the path.
 
-The strategic hypothesis is that fewer independently operated platforms,
-reusable automation, and consistent evidence may reduce duplicated skills,
-incident-response effort, and platform-specific “snowflakes.” That could
-return architect time to modernization and continuous improvement. It is
-not a guarantee: a shared vendor does not eliminate cloud networking,
-product-specific training, support, or testing. BIG-IP VE can reuse some
-existing BIG-IP configurations after compatibility validation; XC is a
-distinct SaaS control plane with its own APIs and operating model.
+The strategic hypothesis is that fewer independently operated platforms, reusable automation, and consistent evidence may reduce duplicated skills, incident-response efforts, and platform-specific “snowflakes.” That could return solutions architects the requisite time to focus on modernization and continuous improvement efforts. There is no guarantee with the increasing threat landscapes and AI-assisted attacks: a shared vendor does not eliminate the myriad complexities of hybrid-cloud networking, product-specific training, support, or testing. BIG-IP VE can reuse some existing BIG-IP configurations after compatibility validation; F5-XC provides a distinct SaaS control plane with its own APIs and operating model capable of extending nodes wherever your workloads exist.
 
-SwagWAF is one component of an ecosystem, not the toolkit or dashboard itself.
-Existing F5 automation and read-only portal tools can support investigation;
-governed SwagWAF administration, EZ-VIP portal integration, and other
-cross-tool workflows remain separate work. An NGINX edition is a future goal,
-not shipped parity or a unified F5/NGINX management plane.
+SwagWAF is merely one component of an ecosystem, comprised of an expansive array of additional toolkits and dashboards available through (and maintained by) the f5-DevCentral community. Existing F5 automation and read-only portal tools can facilitate investigation; governed SwagWAF administration, EZ-VIP portal integration, and other cross-tool workflows remain separate modules extending other FOSS tools like BigIP-Reports for quick drilldowns into F5-AST to provide graphana visualizations, open-telemetry tools and Prometheus. An NGINX edition is a future goal for integration, not yet shipped with feature parity parity or a unified F5/NGINX management plane - just another module to provide deeper visibility into the components that enterprises rely on for site reliability engineering and automated HA fail-overs between clusters, data centers or other clouds within a distributed mesh.
 
-**Measure before claiming savings:** establish a baseline and compare
-equivalent application coverage, traffic, availability and support. Track
-license and infrastructure costs; hours spent on onboarding, policy tuning
-and incident response; false positives and unresolved coverage gaps; and
-time available for planned improvements. Compare actual outcomes and staff
-capacity over a defined period; do not infer savings or avoided hires from
-tool count alone.
+**Measure before claiming savings:** establish a baseline and compare equivalent application coverage, traffic, availability and support. Track license and infrastructure costs; hours spent on onboarding, policy tuning and incident response; false positives and unresolved coverage gaps; and time available for planned improvements. Compare actual outcomes and staff capacity over a defined period; do not infer savings or avoided hires from tool count alone.
 
 ---
 
 ### Relative Budgetary Comparison (S / M / L Web Apps)
 
-Pricing models vary drastically across these vendors—from domain subscriptions
-to metered request inspection and gateway capacity.[^1] **The scenarios below
-are sizing inputs, not verified quotes or equivalent feature bundles.** Obtain
-current, region- and contract-specific prices for the same coverage, HA,
-support, and traffic before making a budget decision. The originating AI
-draft's dollar estimates were not supported by itemized quotes.
+Pricing models vary drastically across these vendors—from domain subscriptions to metered request inspection and gateway capacity.[^1] **The scenarios below are sizing inputs, not verified quotes or equivalent feature bundles.** Obtain current, region- and contract-specific prices for the same coverage, HA, support, and traffic before making a budget decision. The originating AI draft's dollar estimates were not supported by itemized quotes.
 
 **Assumptions for Monthly Estimates:**
 * **Small (S):** ~5M requests/mo, 1 domain/app, standard OWASP rules, basic bot protection.
@@ -87,11 +55,7 @@ draft's dollar estimates were not supported by itemized quotes.
 | **[F5 WAF][f5-pricing]** | BIG-IP VE, appliances, and Distributed Cloud have distinct licensing, infrastructure, and support models.[^5] | Compare incremental licensed capacity on existing BIG-IP with a new VE or appliance. | Include HA, required modules, operations, and any existing entitlements. | Quote capacity, redundancy, modules, support, and multi-site requirements. |
 | **[SwagWAF](../README.md)** *(separate class)* | GPLv3-licensed software: **$0 SwagWAF license fee**. BIG-IP LTM/VE, infrastructure, support, engineering, logging, and operations are not free by implication. | Evaluate on existing licensed capacity where appropriate. | Size traffic, logging, and operations; validate isolation and HA. | Assess scalability, staffing, resilience, and commercial WAF gaps. |
 
-For an existing F5 estate, compare both **incremental spend** and fully
-allocated total cost of ownership (TCO): available capacity and entitlements,
-additional WAF/module licensing, VE compute, support, automation, security
-operations, and redundancy. Existing investment may improve F5 economics, but
-does not make the underlying platform or licensed features free.
+For an existing F5 estate, compare both **incremental spend** and fully allocated total cost of ownership (TCO): available capacity and entitlements, additional WAF/module licensing, VE compute, support, automation, security operations, and redundancy. Existing investment may improve F5 economics, but does not make the underlying platform or licensed features free.
 
 ---
 
@@ -107,8 +71,7 @@ does not make the underlying platform or licensed features free.
 | **False Positive Tuning** | Rule overrides and plan-dependent scoring | Rule exclusions and WAF capacity management[^8] | Per-rule exclusions and custom priority rules | Policy and signature tuning; learning capabilities vary by product |
 | **Zero-Day / Virtual Patching** | Managed rules and edge updates | AWS Managed Rules updates | Microsoft-managed rules and threat intelligence | Managed signatures and policy tuning; verify product coverage |
 
-Capabilities, licenses, and support vary by product, tier, and configuration;
-validate the selected SKUs rather than assuming parity within a vendor.
+Capabilities, licenses, and support vary by product, tier, and configuration; validate the selected SKUs rather than assuming parity within a vendor.
 
 ### SwagWAF: a separate open-source evaluation layer
 
@@ -120,8 +83,7 @@ validate the selected SKUs rather than assuming parity within a vendor.
 | **Operations and support** | Teams own policy, validation, and support for SwagWAF; F5 platform support does not imply vendor support for the custom rule. Validate on the target version before deployment. |
 | **NGINX future** | An NGINX Open Source edition is envisioned, with feature parity as a goal. It is not available or validated as equivalent, and no release date is committed. |
 
-SwagWAF v0.4.1 remains a development candidate; device validation and
-acceptance gates are incomplete. See the [device-test handoff](testing-v04-device.md).
+SwagWAF v0.4.1 remains a development candidate; device validation and acceptance gates are incomplete. See the [device-test handoff](testing-v04-device.md).
 
 ---
 
@@ -159,44 +121,19 @@ acceptance gates are incomplete. See the [device-test handoff](testing-v04-devic
 
 ### F5 operating model: delivery, security, and visibility
 
-For an enterprise already operating F5, BIG-IP VE can combine licensed WAF
-capabilities with LTM and BIG-IP DNS. With correctly designed, configured,
-licensed, and tested HA, health monitoring, and DNS behavior, these components
-can support automated local and cross-site failover; no configuration guarantees
-hands-free recovery in every failure scenario.[^5]
+For an enterprise already operating F5, BIG-IP VE can combine licensed WAF capabilities with LTM and BIG-IP DNS. With correctly designed, configured, licensed, and tested HA, health monitoring, and DNS behavior, these components can support automated local and cross-site failover; no configuration guarantees hands-free recovery in every failure scenario.[^5]
 
-Existing F5 subject-matter experts (SMEs) can manage the platform and approved
-policies, while application owners can participate through a governed
-self-service workflow with appropriate access, approvals, and audit. A FOSS
-F5 toolkit can be evaluated to reuse automation; confirm its availability,
-license, feature maturity, and suitability for the environment. These
-self-service and toolkit capabilities are an integration direction, not a
-claim that SwagWAF already delivers them.
+Existing F5 subject-matter experts (SMEs) can manage the platform and approved policies, while application owners can participate through a governed self-service workflow with appropriate access, approvals, and audit. A FOSS F5 toolkit can be evaluated to reuse automation; confirm its availability, license, feature maturity, and suitability for the environment. These self-service and toolkit capabilities are an integration direction, not a claim that SwagWAF already delivers them.
 
-Forward F5 and SwagWAF syslog events to the organization's chosen security
-information and event management (SIEM) platform or syslog aggregator for a
-potential **single pane of glass** for security teams. This requires configured
-collection, parsing, access, dashboards, and verified event receipt; syslog
-emission alone does not establish an integrated dashboard or alerting.
+Forward F5 and SwagWAF syslog events to the organization's chosen security information and event management (SIEM) platform or syslog aggregator for a potential **single pane of glass** for security teams. This requires configured collection, parsing, access, dashboards, and verified event receipt; syslog emission alone does not establish an integrated dashboard or alerting.
 
 ---
 
 ### Summary Recommendation
-* **Evaluate Cloudflare** for edge CDN, DDoS mitigation and WAF, including
-  alongside BIG-IP where defense in depth and origin protection justify it.
-  Compare the contracted features, origin requirements and total costs.
-* **Evaluate AWS or Azure WAF** for native integration and infrastructure as
-  code. CloudFront and Front Door can also front external origins; assess
-  routing, compliance, operations and the relevant service plan.
-* **Favor F5 BIG-IP/VE for evaluation** when an enterprise already has F5
-  infrastructure, in-house expertise, and support, and values bringing WAF,
-  LTM, DNS, and operations together. Compare incremental and full lifecycle
-  costs against the alternatives and verify the required licensed features.
-* **Consider SwagWAF alongside the comparison** when an existing BIG-IP team
-  wants a free, open-source starting point for limited controls and security
-  metrics before deciding whether to explore a commercial WAF. It is
-  complementary, not equivalent; an NGINX port is a future goal. Validate
-  version-specific behavior and acceptance before any production rollout.
+* **Evaluate Cloudflare** for edge CDN, DDoS mitigation and WAF, including alongside BIG-IP where defense in depth and origin protection justify it. Compare the contracted features, origin requirements and total costs.
+* **Evaluate AWS or Azure WAF** for native integration and infrastructure as code. CloudFront and Front Door can also front external origins; assess routing, compliance, operations and the relevant service plan.
+* **Favor F5 BIG-IP/VE for evaluation** when an enterprise already has F5 infrastructure, in-house expertise, and support, and values bringing WAF, LTM, DNS, and operations together. Compare incremental and full lifecycle costs against the alternatives and verify the required licensed features.
+* **Consider SwagWAF alongside the comparison** when an existing BIG-IP team wants a free, open-source starting point for limited controls and security metrics before deciding whether to explore a commercial WAF. It is complementary, not equivalent; an NGINX port is a future goal. Validate version-specific behavior and acceptance before any production rollout.
 
 ---
 
@@ -222,73 +159,37 @@ emission alone does not establish an integrated dashboard or alerting.
 
 ## Appendix: Enterprise Pricing Models, Consumption Costs & CapEx vs. OpEx
 
-Compare fixed commitments, consumption, infrastructure, personnel and risk
-using actual proposals. Capital versus operating expense treatment depends on
-the contract and applicable accounting rules; finance should make that
-determination. The models below are planning prompts, not quotes.
+Compare fixed commitments, consumption, infrastructure, personnel and risk using actual proposals. Capital versus operating expense treatment depends on the contract and applicable accounting rules; finance should make that determination. The models below are planning prompts, not quotes.
 
 ---
 
 ### A1. Cloudflare: edge plans and contract options
 
-Cloudflare publishes per-domain plans with unmetered DDoS protection, CDN
-and differing WAF and bot features; contract plans and add-ons vary.[^2]
-Review the actual order form for domains, traffic, support, service limits,
-overages, logging and optional services such as Workers or Argo. Unmetered
-edge mitigation does not make downstream origin, logging or all other costs
-zero. Check origin access and the identity-header trust boundary.
+Cloudflare publishes per-domain plans with unmetered DDoS protection, CDN and differing WAF and bot features; contract plans and add-ons vary.[^2] Review the actual order form for domains, traffic, support, service limits, overages, logging and optional services such as Workers or Argo. Unmetered edge mitigation does not make downstream origin, logging or all other costs zero. Check origin access and the identity-header trust boundary.
 
 ---
 
 ### A2. AWS WAF: pay as you go or CloudFront plans
 
-Through **January 31, 2027**, pay-as-you-go pricing includes web access
-control list (ACL), rule and request charges, with additional capacity,
-inspection and premium-feature meters. Targeted Bot Control and Account
-Takeover Prevention have different rates; do not model both with one generic
-per-million price. From **February 1, 2027**, AWS describes protected
-resource, request and premium-request charges instead. CloudFront flat-rate
-plans also include WAF; compare plan terms and actual usage.[^3]
+Through **January 31, 2027**, pay-as-you-go pricing includes web access control list (ACL), rule and request charges, with additional capacity, inspection and premium-feature meters. Targeted Bot Control and Account Takeover Prevention have different rates; do not model both with one generic per-million price. From **February 1, 2027**, AWS describes protected resource, request and premium-request charges instead. CloudFront flat-rate plans also include WAF; compare plan terms and actual usage.[^3]
 
-Account for CloudFront or other protected resources, egress, logging, and
-any Shield Advanced subscription. Review the specific DDoS cost-protection
-terms; do not assume every attack-related charge is waived.[^6]
+Account for CloudFront or other protected resources, egress, logging, and any Shield Advanced subscription. Review the specific DDoS cost-protection terms; do not assume every attack-related charge is waived.[^6]
 
 ---
 
 ### A3. Azure WAF: gateway and edge options
 
-Application Gateway WAF v2 has a gateway-hour charge and capacity charges;
-outbound data transfer is separate. Azure's pricing page states that WAF
-pricing is included with Front Door Premium, while its separate policy and
-rule pricing describes Front Door Classic. Service limits are not
-automatically overage pricing.[^4] Price the chosen region, SKU, data,
-availability and any separate Azure DDoS Protection tier.[^7]
+Application Gateway WAF v2 has a gateway-hour charge and capacity charges; outbound data transfer is separate. Azure's pricing page states that WAF pricing is included with Front Door Premium, while its separate policy and rule pricing describes Front Door Classic. Service limits are not automatically overage pricing.[^4] Price the chosen region, SKU, data, availability and any separate Azure DDoS Protection tier.[^7]
 
 ---
 
 ### A4. F5: BIG-IP VE and Distributed Cloud
 
-F5 offers distinct tracks: self-managed **BIG-IP VE** and SaaS-delivered
-**F5 Distributed Cloud (XC)**.[^5] [^app-7]
+F5 offers distinct tracks: self-managed **BIG-IP VE** and SaaS-delivered **F5 Distributed Cloud (XC)**.[^5] [^app-7]
 
-* **BIG-IP VE:** compare available perpetual, subscription and consumption
-  licensing with the actual modules, capacity, support and HA required.
-  Existing AS3 declarations, iRules, Terraform/Ansible automation and
-  runbooks may be reusable after compatibility testing—not automatically
-  portable unchanged. Include VM, cross-zone networking, egress, logging and
-  engineering costs. Check F5's current licensing and lifecycle terms.[^app-8] [^app-9]
-* **XC:** evaluate its separate SaaS control plane for multi-cloud and
-  on-premises workloads. Confirm packages, customer-edge deployment,
-  request allowances, add-ons, support, marketplace offers and commitment
-  eligibility in the actual proposal.[^app-10] [^app-11] Centralization
-  may reduce duplicate policy work but does not guarantee all other WAF
-  policies or cloud networking can be eliminated.
-* **Adjacent AI governance:** F5 AI Gateway and partner offerings may be
-  relevant to AI traffic, but are separate from SwagWAF and must be compared
-  with each vendor's AI controls and the selected SKU. Validate guardrails,
-  integrations and token savings against the workload rather than assuming
-  a published percentage applies.[^app-13] [^app-14] [^app-15]
+* **BIG-IP VE:** compare available perpetual, subscription and consumption licensing with the actual modules, capacity, support and HA required. Existing AS3 declarations, iRules, Terraform/Ansible automation and runbooks may be reusable after compatibility testing—not automatically portable unchanged. Include VM, cross-zone networking, egress, logging and engineering costs. Check F5's current licensing and lifecycle terms.[^app-8] [^app-9]
+* **XC:** evaluate its separate SaaS control plane for multi-cloud and on-premises workloads. Confirm packages, customer-edge deployment, request allowances, add-ons, support, marketplace offers and commitment eligibility in the actual proposal.[^app-10] [^app-11] Centralization may reduce duplicate policy work but does not guarantee all other WAF policies or cloud networking can be eliminated.
+* **Adjacent AI governance:** F5 AI Gateway and partner offerings may be relevant to AI traffic, but are separate from SwagWAF and must be compared with each vendor's AI controls and the selected SKU. Validate guardrails, integrations and token savings against the workload rather than assuming a published percentage applies.[^app-13] [^app-14] [^app-15]
 
 ---
 
@@ -303,35 +204,21 @@ F5 offers distinct tracks: self-managed **BIG-IP VE** and SaaS-delivered
 
 ### A6. Total cost: operational leverage and human capital
 
-A full total cost of ownership (TCO) comparison includes the value of
-reusing existing F5 skills and automation as well as added platform,
-training, support, infrastructure and engineering costs. Test the hypothesis
-against the organization's actual workloads rather than assuming a winner.
+A full total cost of ownership (TCO) comparison includes the value of reusing existing F5 skills and automation as well as added platform, training, support, infrastructure and engineering costs. Test the hypothesis against the organization's actual workloads rather than assuming a winner.
 
 #### 1. High Opportunity Cost of Cloud SMEs ("Architects vs. Firefighters")
 * **Multi-Cloud Complexity Tax:** AWS (ALB, CloudFront, AWS WAF, Route 53) and Azure (Application Gateway, Front Door, Azure WAF, Azure DNS) rely on fundamentally different L4–L7 architectures, rule languages, and scaling behaviors.
 * **Protecting High-Value Talent:** Senior cloud architects capable of mastering L4–L7 nuances across both AWS and Azure are scarce and expensive. Assigning them to day-to-day WAF rule tuning, false-positive triage, and multi-cloud incident firefighting diverts them from strategic cloud architecture and application modernization.
 
 #### 2. Reusing Established F5 DevSecOps & LTM/GTM Muscle Memory
-* **Control & Automation Reuse:** Organizations with mature F5 LTM and
-  GTM/DNS practices can assess their existing AS3 declarations,
-  Terraform/Ansible pipelines, iRules and policies for reuse on BIG-IP VE.
-  Validate compatibility, licensing and cloud-specific networking.
-* **Shared Runbooks:** SecOps and NetOps can standardize telemetry,
-  troubleshooting and change processes where products and deployments allow.
-  XC and an additional edge provider still have distinct workflows.
+* **Control & Automation Reuse:** Organizations with mature F5 LTM and GTM/DNS practices can assess their existing AS3 declarations, Terraform/Ansible pipelines, iRules and policies for reuse on BIG-IP VE. Validate compatibility, licensing and cloud-specific networking.
+* **Shared Runbooks:** SecOps and NetOps can standardize telemetry, troubleshooting and change processes where products and deployments allow. XC and an additional edge provider still have distinct workflows.
 
 #### 3. Insulating Budgets from Buried Cloud Consumption Meters
 * **Native Cloud Meter Sprawl:** Native cloud L4–L7 stacks bury recurring OpEx inside interlocking consumption meters—including TLS handshake compute, persistent connection counts, Load Balancer/Application Gateway Capacity Units (LCUs/CUs), Web ACL Capacity Units (WCUs), cross-AZ traffic processing, and data egress fees.
-* **Consolidated L4–L7 Footprint:** A properly licensed and designed BIG-IP
-  deployment may consolidate load balancing, DNS failover and WAF functions.
-  Verify each entitlement and include the remaining cloud meters, HA and
-  operational cost; fixed software pricing does not imply fixed total cost.
+* **Consolidated L4–L7 Footprint:** A properly licensed and designed BIG-IP deployment may consolidate load balancing, DNS failover and WAF functions. Verify each entitlement and include the remaining cloud meters, HA and operational cost; fixed software pricing does not imply fixed total cost.
 
-Use the same measurements for every option: hours per change and incident,
-training and on-call coverage, policy deployment and recovery time, licensing
-and consumption, and improvements delivered. Include the effort to operate
-any combination of edge and origin tools.
+Use the same measurements for every option: hours per change and incident, training and on-call coverage, policy deployment and recovery time, licensing and consumption, and improvements delivered. Include the effort to operate any combination of edge and origin tools.
 
 ---
 
