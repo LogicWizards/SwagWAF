@@ -55,8 +55,26 @@ The existing example `update-dg.py` disables TLS verification and performs
 replacement without preview or backup; it does not satisfy the approved
 deployment-control contract.
 
-**Known issue: `True-Client-IP` input is not implemented.** The owner requested
-tracking it for initial QA/feedback rather than delaying that handoff. The
-candidate selects XFF or the peer instead; cases requiring `True-Client-IP`
-are BLOCKED, and the cloud-team discussion must establish pilot impact.
-Acceptance and production approval are not waived.
+**261215 correction:** the confirmed Cloudflare input is `X-Client-IP`, not
+the earlier presumed `True-Client-IP`. At reviewed commit `4683fb2`, the
+candidate selects XFF or the peer and keeps peer-keyed enforcement. It does
+not implement the confirmed input or resolved-client enforcement. The owner's
+Decision-36 in [DESIGN](DESIGN.md#decision-36-trusted-proxy-client-resolution-supersedes-d-34-in-part)
+supersedes the earlier direction: trusted proxies supply the configured input;
+throttle the resolved client, not the proxy collectively. Direct/untrusted
+traffic uses the peer. Proxy membership is not a blanket bypass.
+
+Independent reproduction at `4683fb2`: 28 passed, five device tests skipped.
+Eight additional offline probes yielded six passes and two expected failures
+(missing settings inheritance and the then-presumed True-Client-IP input).
+The historical header probe is not a new X-Client-IP runtime test. No device,
+backend or SIEM integration evidence was obtained.
+
+For Acceptance-Criterion-06 [AC-06] (trusted client identity) and
+Acceptance-Criterion-07 [AC-07] (backend aliases), add tests for the confirmed
+input, direct spoof rejection for selection, duplicate/malformed/missing peer
+fallback, changing clients on one proxy connection, and consistent backend
+aliases/logging/enforcement. Verify independent client rate/block state behind
+one proxy, no inherited proxy-wide bypass, and no cross-VIP state leakage.
+Acceptance and production approval are not waived. Independent device and
+end-to-end testing returns to the acceptance agent after implementation.

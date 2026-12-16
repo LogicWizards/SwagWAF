@@ -59,7 +59,7 @@ No generic purge of LTM session or persistence state.
 | Decision-3l (invalid-exception diagnostics) | At most one diagnostic per VIP/source per 60 seconds; enforce every affected request |
 | Decision-3m (overlapping exceptions) | Consider only the most-specific match; expiry falls back to normal applicable policy |
 | Decision-3n (existing block on observe activation) | Honor an existing per-VIP source block until it expires |
-| Decision-3o (client address for logging and forwarding) | Use a forwarded client address when present, otherwise the peer; log and forward the same selected address without changing peer-based rate enforcement |
+| Decision-3o (client address for logging and forwarding) | Superseded in part by Decision-36 and Topic-3: direct requests use the peer; trusted proxy input resolves the client for forwarding, logs and enforcement. Cloudflare input is `X-Client-IP`. |
 | Decision-5 (rollout) | Version-named deployed candidate, dark launch then one-VIP QA and PROD canaries; stable source filename |
 | Decision-6 (bot deterrence) | Configurable low-threshold short throttling; no honeypot routing or blocking waits in TMM |
 
@@ -133,16 +133,49 @@ Short-throttle durations, responses, recovery and escalation also remain open.
 
 ## Topic-3: Client identity and backend headers
 
+- **261215 owner clarification, superseding earlier forwarded-XFF direction:**
+  for direct traffic, preserve the established backend behavior using the
+  connection peer, rather than accepting a caller's XFF as the selected address.
+  The owner confirmed with Cloud and AppSec that the Cloudflare path supplies
+  `X-Client-IP`; use its validated value only for the approved proxy path.
+  Missing, duplicate or invalid required proxy input falls back to the peer
+  with a bounded diagnostic and normal configured rate policy. The owner
+  reports conditional pilot approval; this is not implementation, acceptance,
+  or authorization for device changes.
+- Preserve the selected address consistently in the applicable backend
+  headers and identity log fields while keeping transport peer and claimed
+  address distinguishable. Confirm the baseline backend behavior after all
+  rules and profiles. The owner needs both `X-Forwarded-For` and legacy
+  `X-Forward-For` compatibility; inventory any other required aliases and their
+  formats before implementation. The inspected rule already writes
+  `X-Custom-XFF`; do not assume all header names have interchangeable syntax.
+- **261215 enforcement decision:** membership in the configured trusted-proxy
+  DG permits use of that proxy's configured client-address input. Resolve once
+  per HTTP request and reuse the selected client for forwarding, identity logs,
+  rate counters and resulting violation/block state. For the Cloudflare path,
+  that input is `X-Client-IP`. Direct or untrusted peers use the transport peer
+  and normal configured throttling; caller headers do not grant trust.
+  Proxy membership is not a rate bypass: do not inherit an exemption for all
+  clients merely because their proxy peer also matches a trusted-source subnet.
+  Preserve logging and other protections. Validate the related source-policy,
+  payload escalation and reset paths against the same enforcement identity;
+  do not change only the rate-counter key. Peer trust may be cached with defined
+  freshness, but never reuse a previous request's forwarded client identity.
+- The existing `src=IP:port` format and full output-alias contract remain
+  open. Future admin-tool header selection is an idea,
+  not a committed v0.4.1 deliverable.
+- Test direct spoofing, trusted-path valid/missing/duplicate/malformed input,
+  IPv4/IPv6, output aliases, peer fallback, enforcement behavior, and
+  correlated BIG-IP, backend and SIEM values. Verify trust and edge overwrite;
+  Cloudflare IP ranges alone do not authenticate a particular zone.
+- The candidate at `4683fb2` does not implement this confirmed Cloudflare
+  input. Its first-XFF behavior is not this direct-traffic contract.
+
 - Separate transport peer, effective client and identity provenance.
-- For logging and backend forwarding, owner requested use of a forwarded client
-  address when present, otherwise the TCP peer. Forwarded values are unverified
-  claims, including on direct traffic; they must not be used as authenticated
-  identities or as the rate-enforcement key. This revises the earlier direct
-  logging/forwarding behavior but does not approve forwarded-IP enforcement.
 - Cloudflare path: an authenticated identity requires an approved origin
   trust contract; shared Cloudflare IP ranges alone do not identify the
   owner's zone. Confirm the injected header, Workers, Pseudo IPv4 and
-  intermediaries. `True-Client-IP` handling and header precedence remain open.
+  intermediaries. Do not silently substitute `True-Client-IP`.
 - Do not treat the leftmost XFF entry as authenticated. Trusted XFF identity
   requires an approved proxy-chain contract.
 - Validate IPv4/IPv6, duplicates, malformed/missing headers and chain bounds.

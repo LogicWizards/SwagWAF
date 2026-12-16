@@ -269,3 +269,32 @@ security decisions based on an unverified claim.
 The owner selected v0.4.1 as the target release for the current feature.
 Existing `v0.4.x` filenames and the feature-branch name are unchanged. This
 does not declare a release, approve deployment, or create a tag.
+
+## Decision-36: Trusted Proxy Client Resolution (supersedes D-34 in part)
+
+On 261215 the owner confirmed `X-Client-IP` as the configured Cloudflare
+input, and selected resolved-client enforcement. Membership in the existing
+configured trusted-proxy DG permits that proxy's configured client-IP input;
+it does not grant a blanket rate bypass. Do not create a second DG merely
+because the owner used the shorthand `dg_trusted_proxies`.
+
+Resolve once per HTTP request. Reuse the selected client for backend aliases,
+identity logging, rate counters and resulting violation/block state. Direct
+or untrusted peers use the connection peer, ignoring caller identity claims.
+Missing, duplicate or invalid required proxy input falls back to the peer
+with a bounded diagnostic and normal configured rate policy. Preserve other
+protections and logging. Keep the transport peer separately observable.
+Do not inherit a proxy peer's trusted-source bypass for all resolved clients.
+
+Peer classification may be cached with defined freshness, but a client
+identity must not be reused across requests on a proxy connection. Reconcile
+source-policy matching, payload escalation, resets and state migration with
+the resolved enforcement identity; changing only the counter key is incomplete.
+Cloudflare ranges are shared and do not authenticate a particular zone:
+record the actual origin/edge overwrite configuration during authorized
+validation without treating a claimed header as an authenticated user.
+
+Required output compatibility includes `X-Forwarded-For`, legacy
+`X-Forward-For`, and preservation of the existing `X-Custom-XFF` contract.
+Additional aliases need their own format contract. Future admin selection
+and AVD endpoint discovery are not prerequisites for this implementation.

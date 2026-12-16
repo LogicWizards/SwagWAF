@@ -21,6 +21,15 @@
 
 ## Current Phase: v0.4.1 Mac implementation
 
+**Current handback, 261215:** resume implementation, not deployment.
+Start with the [independent review wrap and delivery direction](SESSIONS/261215-independent-review-handback/README.md)
+and Decision-36 in DESIGN. Reviewed source baseline is `4683fb2`; this wrap
+changes documentation only. The owner closed the proxy-rate decision:
+trusted proxy input selects the resolved client for throttling, not the proxy
+collectively. Earlier pending-rate-key and True-Client-IP notes are historical.
+Device and end-to-end acceptance returns to the independent tester after
+delivery; no new device authorization is implied.
+
 The local feature branch is based on `b46b5b3`; accepted policy decisions are
 recorded in [DESIGN](DESIGN.md) and the [v0.4.x spec](SPEC-v0.4.x.md).
 The owner selected v0.4.1 as the target; existing branch and document
@@ -70,6 +79,30 @@ checkpoints preserve their file trees.
 
 ## Cloudflare discovery: tester handoff
 
+**261215 owner clarification, current direction:** Cloud and AppSec confirmed
+that the approved Cloudflare path injects `X-Client-IP`, not the previously
+presumed `True-Client-IP`. Direct traffic uses the connection peer for the
+established backend address; approved Cloudflare traffic uses a validated
+`X-Client-IP`. Invalid, missing or duplicate required proxy input falls back
+to the peer with a bounded diagnostic and normal configured rate policy.
+**Enforcement confirmed 261215:** trusted-proxy DG membership permits the
+configured client-address input; throttle the resolved client, not the proxy
+collectively. Untrusted/direct peers retain peer-based throttling. Resolve
+once per request and reuse for forwarding, identity logs and enforcement;
+proxy membership must not confer a blanket rate bypass. Logging and other
+protections remain active. See the spec for consistent violation/block state.
+The `src` format remains open. Output compatibility must
+cover `X-Forwarded-For` and the owner's legacy `X-Forward-For`; inventory and
+formats for other aliases remain open. See [Topic-3 of the spec](SPEC-v0.4.x.md#topic-3-client-identity-and-backend-headers)
+for trust and test boundaries. The reviewed candidate does not implement
+this input contract; the historical notes below do not supersede it.
+
+**Incident follow-up:** one blocked-request event showed an empty `xff` and
+`client_xff=(none)`. Its root cause and the backend header on allowed
+requests are not established. Correlate ingress, raw events, SIEM parsing
+and backend receipt during authorized testing; a later collector snapshot
+does not prove the exact incident-time source or profile behavior.
+
 The owner reported a Cloudflare WAF workaround and requested accelerated
 validation. Tagged v0.3.8 and the candidate were inspected locally; the
 deployed source and traffic path were not verified. Tagged v0.3.8 does not log
@@ -86,7 +119,7 @@ direct client. Downstream security decisions must not treat it as authenticated.
 Per-request log volume is unmeasured. `True-Client-IP` input and its precedence
 are not implemented; the owner expects Cloudflare to inject that header.
 
-**Known issue: `True-Client-IP` is ignored.** On 261215 the owner requested
+**Historical issue, superseded header assumption: `True-Client-IP` is ignored.** On 261215 the owner requested
 tracking this issue rather than delaying the initial QA/feedback handoff.
 If that header is present, the candidate still selects XFF or the connection
 peer; it does not select the value from `True-Client-IP`. The QA/UAT agent
