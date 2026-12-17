@@ -13,12 +13,12 @@
 # VERSION:  0.4.0.2
 # TARGET:  SwagWAF v0.4.1 (draft)
 # CREATED: 260310 FOR: AppWorld 2026 iRules Contest
-# UPDATED: 260708  BY: JN — BIG-IP v17.x compat: matches_regex removed;
+# UPDATED: 260708  BY: JN - BIG-IP v17.x compat: matches_regex removed;
 #           - switched to class match contains (literal substring keys in DG);
 #           - fixed class match -element -> -name; structured ISA security logging with XFF;
 #           - removed DG auto-detect probe (01070151 unfixable from Tcl); DG mode is now opt-in flag;
 #           - reverted: variable DG name bypasses link-time validation; auto-detect restored via catch
-# UPDATED: 260709  BY: JN — structured SWAGWAF|TRACE| logging (replaced <DEBUG> positional format);
+# UPDATED: 260709  BY: JN - structured SWAGWAF|TRACE| logging (replaced <DEBUG> positional format);
 #           - v0.3.6: added dst=[IP::local_addr] to all log lines;
 #           - v0.3.6: added client_xff= (pre-sanitization XFF); src!=client_xff = spoofing indicator
 #           - v0.3.7: added src=IP:PORT and dst=IP:PORT format per ISA feedback
@@ -30,12 +30,12 @@
 #           - every HTTP event now logs one canonical field set via $swag_ctx
 #             (src/true_client/xff/client_xff/dst/vip/method/uri) plus policy;
 #           - added optional dg_swagwaf_trusted_proxies: when the L4 peer is a vetted
-#             proxy, the left-most XFF entry is logged as true_client (LOGGING ONLY —
+#             proxy, the left-most XFF entry is logged as true_client (LOGGING ONLY -
 #             rate-limit enforcement still keys on the verified L4 peer);
 #           - added method/uri to the two injection BLOCKED events (were missing);
 #           - TRACE remains debug-gated behind static::debug (unchanged)
 # UPDATED: 260804  BY: JN (dev) - v0.3.8.1: policy field now carries an actionable
-#           verdict on EVERY event instead of an "N/A" fall-through — TLS version,
+#           verdict on EVERY event instead of an "N/A" fall-through - TLS version,
 #           rate-limit math, threat level, malicious-payload, and hardening stage;
 #           - retry_after values in 429 payloads derive from static::block_seconds
 #             and static::window_seconds instead of hardcoded literals
@@ -43,6 +43,7 @@
 #           client address; forwarded claims remain unverified
 # UPDATED: 261215 BY: Joe Negron - LogicWizards - align checkpoint version
 # UPDATED: 261216 BY: Joe Negron - LogicWizards
+# UPDATED: 261217 BY: Joe Negron - LogicWizards - Tcl compatibility
 #--------------------------------------------------------------------------
 # FEATURES:
 # - Bot detection via rate limiting (sliding window, violation tracking)
@@ -75,7 +76,7 @@ when RULE_INIT {
     set static::trusted_proxies_dg "/Common/dg_swagwaf_trusted_proxies"
     if {[catch {class size $static::trusted_sources_dg} trusted_sources_count]} {
         set static::trusted_sources_ready 0
-        log local0. "SwagWAF: $static::trusted_sources_dg not deployed — no trusted-source bypass active"
+        log local0. "SwagWAF: $static::trusted_sources_dg not deployed - no trusted-source bypass active"
     } else {
         set static::trusted_sources_ready 1
         log local0. "SwagWAF: $static::trusted_sources_dg loaded OK ($trusted_sources_count records)"
@@ -83,7 +84,7 @@ when RULE_INIT {
 
     # === AI-SPECIFIC PROTECTION ===
     # Primary injection detection uses the dg_swagwaf_jailbreak_patterns data group (threat-level aware).
-    # See examples/data-groups/dg_swagwaf_jailbreak_patterns.conf — that file is the ONLY place to
+    # See examples/data-groups/dg_swagwaf_jailbreak_patterns.conf - that file is the ONLY place to
     # add/remove/re-tier phrases. Do NOT duplicate the full list here.
     #
     # The static list below is a minimal last-resort fallback for environments where the
@@ -106,14 +107,14 @@ when RULE_INIT {
     }
 
     # === DATA GROUP AUTO-DETECTION ===
-    # DG name stored in a variable — BIG-IP only validates *literal* data group names at
+    # DG name stored in a variable - BIG-IP only validates *literal* data group names at
     # VIP-assignment time. A variable reference bypasses that check, so the iRule applies
     # to a VIP with no DG deployed. Detection falls back to the static list automatically.
     # When the DG is deployed, re-trigger RULE_INIT:  tmsh modify ltm rule SwagWAF { }
     set static::dg_name "dg_swagwaf_jailbreak_patterns"
     if {[catch {class size $static::dg_name} dg_count]} {
         set static::dg_jailbreak_ready 0
-        log local0. "SwagWAF: $static::dg_name not deployed — static fallback active (13 patterns)"
+        log local0. "SwagWAF: $static::dg_name not deployed - static fallback active (13 patterns)"
     } else {
         set static::dg_jailbreak_ready 1
         log local0. "SwagWAF: $static::dg_name loaded OK ($dg_count patterns)"
@@ -226,11 +227,15 @@ when HTTP_REQUEST {
     }
     set state_scope [list [virtual name] $state_client]
     set settings_vip [virtual name]
+    if {[info exists swag_settings_cache_vip] &&
+        $swag_settings_cache_vip eq $settings_vip} {
+        array set swag_settings_values_v041 $swag_settings_cache
+    }
     if {![info exists swag_settings_cache_vip] ||
         $swag_settings_cache_vip ne $settings_vip ||
         $now < $swag_settings_cache_time ||
-        $now - $swag_settings_cache_time >= [dict get $swag_settings_cache settings_cache_ms]} {
-        set next_settings [dict create \
+        $now - $swag_settings_cache_time >= $swag_settings_values_v041(settings_cache_ms)} {
+        array set swag_settings_next_v041 [list \
             max_requests $static::max_requests \
             window_ms $static::window_ms \
             violation_threshold $static::violation_threshold \
@@ -260,7 +265,7 @@ when HTTP_REQUEST {
                         set settings_invalid 1
                         break
                     }
-                    dict set next_settings $setting $setting_value
+                    set swag_settings_next_v041($setting) $setting_value
                 }
                 if {$settings_invalid} { break }
             }
@@ -274,16 +279,17 @@ when HTTP_REQUEST {
             HTTP::respond 503 content "{\"error\":\"invalid_security_policy\"}" "Content-Type" "application/json"
             return
         }
-        set swag_settings_cache $next_settings
+        set swag_settings_cache [array get swag_settings_next_v041]
         set swag_settings_cache_vip $settings_vip
         set swag_settings_cache_time $now
     }
-    set max_requests [dict get $swag_settings_cache max_requests]
-    set window_ms [dict get $swag_settings_cache window_ms]
+    array set swag_settings_values_v041 $swag_settings_cache
+    set max_requests $swag_settings_values_v041(max_requests)
+    set window_ms $swag_settings_values_v041(window_ms)
     set window_seconds [expr {($window_ms + 999) / 1000}]
-    set violation_threshold [dict get $swag_settings_cache violation_threshold]
-    set violation_window_seconds [dict get $swag_settings_cache violation_window_seconds]
-    set block_seconds [dict get $swag_settings_cache block_seconds]
+    set violation_threshold $swag_settings_values_v041(violation_threshold)
+    set violation_window_seconds $swag_settings_values_v041(violation_window_seconds)
+    set block_seconds $swag_settings_values_v041(block_seconds)
     set window_start [expr {$now - $window_ms}]
     HTTP::header remove x-forwarded-for
     HTTP::header insert x-forwarded-for $true_client
@@ -513,7 +519,7 @@ when HTTP_REQUEST_DATA {
     # === PRIMARY: Data Group-Based Injection Detection ===
     # DG name referenced via variable to bypass BIG-IP link-time validation.
     # class match -name returns the matched key; -value returns the threat level.
-    # dg_jailbreak_ready confirmed at RULE_INIT — no catch needed here.
+    # dg_jailbreak_ready confirmed at RULE_INIT - no catch needed here.
     if {$static::dg_jailbreak_ready} {
         set matched_phrase [class match -name -- $payload_lower contains $static::dg_name]
     } else {
@@ -547,7 +553,7 @@ when HTTP_REQUEST_DATA {
             HTTP::respond 400 content "{\n  \"error\": \"invalid_request\",\n  \"message\": \"Request rejected by security policy\"\n}" "Content-Type" "application/json"
             return
         } else {
-            # LOW: always log — ISA wants visibility on all security signals regardless of debug mode
+            # LOW: always log - ISA wants visibility on all security signals regardless of debug mode
             log local0. "SWAGWAF|LOW_RISK|$swag_ctx|phrase=\"$matched_phrase\"|policy=\"Threat Level: LOW\""
             return
         }
