@@ -4,22 +4,22 @@
 # --------------------------------------------------------------------------
 # NOTES:  .HANDOFF/SESSIONS/261216-v041-delivery-continuation/README.md
 # --------------------------------------------------------------------------
-# ABSTRACT: Active delivery checkpoint, local evidence and remaining gates.
+# ABSTRACT: Delivery review checkpoint, local evidence and remaining gates.
 # CREATED:  261216 BY: Joe Negron - LogicWizards
 # UPDATED:  261216 BY: Joe Negron - LogicWizards
 # VERSION:  0.4.0.2
 # TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: Joe Negron - LogicWizards
 # TECHLEAD: Joe Negron - LogicWizards
-# STAGE:    ACTIVE
+# STAGE:    REVIEW
 # --------------------------------------------------------------------------
 ```
 
-This is the active session record. Update it at material checkpoints; preserve it as an immutable SBAR once the session is closed.
+**Prepared for owner review, not closed.** See the [session test record](TESTING.md) and [delivery agent toolchain](../../PROTOCOL.md#delivery-agent-toolchain). Preserve this record when the session closes.
 
 ## Situation
 
-Delivery continues on `feature/v0.4-policy-control` from commit `ebe23b22b7ac84dd7ff46aae91f63ddf914563a5`. Source, tests, examples and documentation are uncommitted. The candidate is not code-complete, independently approved, compiled on BIG-IP, or authorized for deployment.
+Delivery continues on `feature/v0.4-policy-control`. The published checkpoint is `9a02e6e`; the data-group updater, tests and documentation since then are uncommitted. The owner will review the complete working tree in GitKraken or GitLens before commit. Push remains on hold. Earlier status notes below describe their own checkpoints. The candidate is not code-complete, independently approved, compiled on BIG-IP, or authorized for deployment.
 
 The owner needs a code-complete handback for a separate QA agent. Device, backend, SIEM, HA, rollback and performance evidence follow that handback under separate authorization. This Mac agent is not authorized to perform device work.
 
@@ -34,7 +34,7 @@ Recovered the original multi-day delivery request and subsequent decisions from 
 - The independent preliminary review's separate IPv6 state-key finding was reproduced and corrected locally. See the [before/after evidence](#261216-ipv6-state-identity). Target behavior and independent confirmation remain open.
 - The reviewer also identified a potential HTTP/2 interleaving risk: request context used by payload inspection may be overwritten by another stream. Stream-variable semantics and an interleaved reproduction need verification.
 - Synthetic settings examples were added and the trusted-proxy example's obsolete XFF-only description was corrected. No examples were deployed.
-- The owner uses the existing visible `DELIVER` terminal. The named bridge executed tests, but did not return output before its 60-second timeout; results were captured in a restricted session file. Reduced approval prompts and reliable output capture have not been established.
+- The [data-group updater](../../../examples/data-groups/update-dg.py) has local parsing and mocked reconciliation coverage, not device acceptance.
 
 ## Validation evidence
 
@@ -59,11 +59,9 @@ This identifies uncommitted source, not a compiled or deployed iRule. The test r
 
 The continuation updated STATE and test evidence but did not create an active session SBAR until the owner raised the omission. Record material decisions, tests, reviews and blockers here as work proceeds rather than waiting for wrap.
 
-## AI-Labs protocol re-entry, 261216
+## Handoff protocol re-entry, 261216
 
-At the owner's request, the agent reviewed the workspace anchor, AI-Labs 5-Star handoff and bootstrap guidance, cross-session learning and rabbit-hole guidance, and the toolkit transport protocol. Apply the local SwagWAF protocol and its recorded v0.5 adaptation; the separately reviewed upstream 5-Star document identifies itself as v1.1. Do not silently upgrade the project's protocol.
-
-Keep STATE as the live roll-up, append session evidence as material work occurs, preserve closed records, and reconcile before handback. Resolve decisions and validation from the spec and source evidence rather than assuming previous chat calibration carried forward. The AI-Labs orientation itself warns that some referenced files may be partially corrupted; do not treat that warning as proof that any specific decision was lost or restored.
+Apply the [local protocol](../../PROTOCOL.md) and its recorded v0.5 adaptation. Keep STATE current, append material evidence, preserve closed records and reconcile before handback. Resolve decisions from the specification and source evidence rather than relying on chat continuity.
 
 ## 261216: Acceptance-to-implementation readback
 
@@ -98,7 +96,7 @@ The [iRule](../../../src/iRule-SwagWAF.tcl) now normalizes only the state identi
 307fcfd837819534a92a0cb2cf38c21b3675ecf0f55fd58cf8b82df03a5282e5
 ```
 
-The local source matched that digest on readback. The named terminal's 60-second output timeout was not a test failure; the saved result includes test IDs, skips and exit status. No approval reduction was established. The nine SwagWAF files modified in this session share checkpoint `0.4.0.2`; the six Markdown headers passed the owner-supplied validator and a separate repository-relative `NOTES:` path check. The release target remains v0.4.1.
+The local source matched that digest on readback. The saved result includes test IDs, skips and exit status. The nine SwagWAF files modified at that checkpoint share version `0.4.0.2`; the six Markdown headers passed the owner-supplied validator and a separate repository-relative `NOTES:` path check. The release target remains v0.4.1.
 
 ## 261216: Evidence and tester preparation
 
@@ -114,13 +112,13 @@ The [block-timer explanation](../../../FAQ.md#why-can-a-blocked-client-receive-a
 
 The owner wants to see the inventory before wrapping and explicitly placed the **remote push on hold**. This remains an active checkpoint: no QA handback, commit, independent final review or release is implied. Other acceptance, visual-approval and later device-evidence gates remain unchanged.
 
-The existing named `DELIVER` terminal was used for the Markdown header validator on the FAQ, STATE and this session record. The bridge again released the call after 60 seconds with no captured output and without interrupting the underlying command. The validator result and any approval reduction are **unverified**; do not describe this invocation as a pass. A separate Pylance snippet intended to check the metadata, six key names and reference definitions also timed out without results. The header and reference checks remain open.
+The initial header and reference checks did not return results and were not counted as passes.
 
 ## 261216: Competitive inventory refinement
 
 The owner requested separate vendor columns, including distinct F5 BIG-IP ASM/Advanced WAF and Distributed Cloud, for an at-a-glance roadmap comparison. The [FAQ inventory](../../../FAQ.md#what-can-i-configure-in-the-v041-candidate) now keeps `?` for unverified equivalents and uses ❌ only for a specifically documented unsupported capability. For example, Cloudflare and AWS both have rate windows but their documented supported windows do not include the candidate's two-second default. The table cites official documentation and labels related controls that are not equivalent. Azure's primary comparison is Application Gateway, not Front Door.
 
-This is documentation and research, not a feature decision or acceptance. The remote push remains on hold; the delivery and QA gates above are unchanged. The supplied Markdown header validator subsequently reported `OK` for FAQ, STATE and this record, exit 0. This separate shell invocation does not demonstrate that the named-terminal bridge reduced approval prompts.
+This is documentation and research, not a feature decision or acceptance. The remote push remains on hold; the delivery and QA gates above are unchanged. The supplied Markdown header validator subsequently reported `OK` for FAQ, STATE and this record, exit 0.
 
 ## 261216: Comparison preview styling
 
@@ -160,6 +158,18 @@ This is a low-confidence rough-order estimate of aggregate active bot effort, no
 
 Two independent read-only investigations began in parallel: reusable safe data-group operations and a bounded HTTP/2 stream-isolation test. Neither is authorized to change the shared tree or query a device. Subsequent implementation slices must have disjoint file ownership or isolated worktrees, explicit integration and tests; share source or test files only sequentially. Owner decisions, final exact-candidate testing and independent review, tester receipt, AS-BUILT execution, approved visuals, and later device, backend, SIEM, HA, rollback and performance evidence remain open.
 
-At the owner's request the staged generated FAQ PDF was removed rather than published. A fresh toolkit initialization found `DELIVER` with shell integration, but an exact-name benign output probe returned no output within 60 seconds; the tool released the call without interrupting the underlying command. Terminal execution and prompt reduction are therefore not proven by this probe.
+At the owner's request the staged generated FAQ PDF was removed rather than published.
 
 The local source digest still matches the recorded offline test. Before this checkpoint, the project redactor's public-document rules reported zero replacements in all seven changed handoff documents; the nine delivery Markdown headers and staged whitespace check passed. A separate staged-file check found no private-key or common credential patterns; these checks are not a complete privacy audit. The checkpoint remains a development snapshot, not the independently reviewed final candidate.
+
+Both read-only investigations were cancelled without findings. The data-group work continued directly; HTTP/2 stream isolation remains device Test-07a. Neither investigation counts as independent review.
+
+## 261216: Safe data-group operations (AC-11)
+
+[`update-dg.py`](../../../examples/data-groups/update-dg.py) implements part of the Topic-4 data-group change contract in the [specification](../../SPEC-v0.4.x.md). See [TESTING.md](TESTING.md) for the mock boundary, test results and remaining verification.
+
+**Flow (`--apply`):** validate the input before prompting, read the live group, diff and stop if equal. Snapshot an existing group before one PUT; if the initial read returned 404, issue one POST without a snapshot. Read back, compare and check HA sync status. The default run is preview only. See the [operator guide](../../../examples/data-groups/README.md#automation--update-dgpy) for outcomes.
+
+**Safety rules:** TLS verification defaults on. The updater requests 0700 for a new snapshot directory and creates files exclusively with mode 0600. Verify existing directory permissions separately. A transport failure or HTTP 5xx on a mutation is ambiguous: no retry and no PUT-to-POST fallback. IP records are canonicalized before comparison; route-domain suffixes, control characters, duplicates after normalization, unsafe partition or group names and a live group of a different type are refused.
+
+**Evidence:** the offline suite rose from 47 to 60 passes, with the same five device skips. Acceptance-Criterion-11 [AC-11] moved from 25% to 50% in the [matrix](../../ACCEPTANCE-v0.4.x.md); this is local implementation and mock evidence only. Live transport, sync-status shape, device repeatability and `copy-dg` remain open. See the [FAQ](../../../FAQ.md#how-is-a-data-group-deployed) and [tester handoff](../../../docs/testing-v04-device.md#status-and-authorization). No device work is authorized here.

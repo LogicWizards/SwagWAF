@@ -87,6 +87,8 @@ The `post deploy` terms fuzzy-match `tests/python/test_post_deploy.py`. Keep the
 
 The offline `test_irule_vip_isolation.py` tests execute selected request and payload logic with synthetic Tcl stubs. They cover VIP-isolated rate, violation, and block state, legacy-state cold start, same-millisecond request counts, and selected shared-egress exception, settings inheritance/cache, payload, trusted-proxy client selection, backend aliases, and identity logging cases. The synthetic IP and data-group stubs do not implement full address validation, CIDR matching, or concurrent HTTP/2 streams. They do not prove BIG-IP compilation, concurrency, actual table timing, HA behavior, or safe deployment.
 
+The offline `test_update_dg.py` tests cover conf parsing and the preview, snapshot, apply, readback and HA-sync flow of `examples/data-groups/update-dg.py` against a mocked BIG-IP (`FakeBigIP`). They check that a preview mutates nothing, that an ambiguous outcome is never retried, and that invalid input exits before any prompt or network call. They do not exercise the real `rest` transport, a device's response shapes, or `cm/sync-status` on a live HA pair.
+
 ## Pytest
 
 Pytest can discover the same `unittest` suite when it is already available. A virtual environment is recommended for installing it, but no venv path is committed because those paths are OS- and workstation-specific.

@@ -22,7 +22,7 @@ The owner cannot authorize the Mac agent to execute code on F5 appliances. The s
 
 Before any mutation, agree on the exact candidate source and its SHA-256, version-named iRule, isolated QA VIP and pool, control VIP, approved source addresses, rollback owner, test data, and stop conditions. Record existing attachments and effective settings. Prepare and verify rollback first. Do not co-attach two enforcing rules or change shared policy used by legacy VIPs. Never put credentials, customer addresses, hostnames, or raw logs in this repository or chat. Store operational evidence in an approved restricted location.
 
-The existing example `update-dg.py` disables TLS verification and performs replacement without preview or backup; do not treat it as the approved deployment workflow. For data-group operations use supported, approved interfaces and verify results. An ambiguous mutation must not be repeated through another transport. Do not invent a stock REST or tmsh interface for arbitrary iRule `table` state.
+The example `update-dg.py` was rewritten in the candidate (preview by default, TLS verification on, snapshot before apply, one mutation, readback and HA sync check), but it has been verified against local mocks only and has **never been run on a BIG-IP**. Treat it as the candidate under Test-11, not as the approved deployment workflow, until the tester records a verdict. Run it in preview mode first; do not use `--apply` without the approvals above. For other data-group operations use supported, approved interfaces and verify results. An ambiguous mutation (exit code 2) must not be repeated through another transport. Do not invent a stock REST or tmsh interface for arbitrary iRule `table` state.
 
 ## AS-BUILT checklist
 

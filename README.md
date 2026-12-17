@@ -9,7 +9,8 @@
 # CREATED:  260310 BY: JN
 # UPDATED:  260804 BY: Sol(GPT5.6)::Copilot:MAC-00
 # UPDATED:  261214 BY: Joe Negron - LogicWizards
-# VERSION:  0.4.x
+# UPDATED:  261216 BY: Joe Negron - LogicWizards
+# VERSION:  0.4.0.2
 # STAGE:    DRAFT
 # ARCHITECT: JN
 # TECHLEAD: JN
@@ -361,7 +362,7 @@ curl -sk --tlsv1.1 --tls-max 1.1 $VIP/ -w "\nHTTP %{http_code}\n"
 * **Token budget enforcement** — proxy-layer token estimation with per-client quotas; addresses financial DoS via large high-cost payloads
 * **Conversation fingerprinting** — detect slow-roll multi-turn jailbreaks by correlating session state across requests
 * **Automated pattern feeds** — pipeline integration to pull updated signatures into `dg_swagwaf_*` groups from threat intelligence sources
-* **`update-dg.py` dry-run mode** — validate and diff patterns locally before pushing to BIG-IP; safe for CI/CD pipelines
+* **Data-group automation** — the [candidate updater](examples/data-groups/README.md#automation--update-dgpy) previews by default against a live destination, not offline. Device verification, copy support and approval for automated deployment remain open.
 
 ---
 

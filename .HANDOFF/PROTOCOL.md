@@ -2,7 +2,7 @@
 
 ```
 # --------------------------------------------------------------------------
-# CONFIG:   PROTOCOL.md
+# CONFIG:   .HANDOFF/PROTOCOL.md
 # --------------------------------------------------------------------------
 # ABSTRACT: Project-local 5-Star handoff rules for SwagWAF, version-pinned
 #     to the upstream protocol with documented local adaptations.
@@ -10,8 +10,9 @@
 # UPDATED:  260730 BY: JN
 # UPDATED:  261213 BY: Copilot-SDK.VSCode::SwagWAF - public-document redaction
 # UPDATED:  261214 BY: Joe Negron - LogicWizards
-# VERSION:  0.3.8
-# TARGET:   SwagWAF v0.4.x (draft)
+# UPDATED:  261216 BY: Joe Negron - LogicWizards
+# VERSION:  0.4.0.2
+# TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: JN
 # TECHLEAD: JN
 # --------------------------------------------------------------------------
@@ -35,6 +36,7 @@ Read these files at the start of substantive work:
 | `ROADMAP.md` | Sequenced future delivery | Material reprioritization |
 | `STATE.md` | Current branch, version, blockers, and next actions | Every handoff |
 | `SESSIONS/*/README.md` | Immutable SBAR evidence | Once per session |
+| `SESSIONS/*/TESTING.md` | Commands, results, skips, evidence limits and blocked checks | Each session, before review |
 
 ## Local Adaptations
 
@@ -44,6 +46,22 @@ Read these files at the start of substantive work:
    multiple releases and ownership boundaries.
 3. The existing flat `STATE.md` path is retained to avoid a migration during active QA.
 4. Session records use `SESSIONS/YYMMDD-<slug>/README.md` for GitHub preview.
+
+## Delivery workflow
+
+- Keep this handoff specific to SwagWAF. Search [SwagWAF issues](https://github.com/LogicWizards/SwagWAF/issues) before opening a sanitized issue. Follow [private reporting](../SECURITY.md) for sensitive findings. File tool issues in the owning remote; do not copy tool development history here.
+- Only pivot to a fix when a finding blocks delivery and the owner (Wizard) explicitly approves. Use a dedicated `bugfix/<issue>-<slug>` branch, never `main`, `dev`, `qa` or `uat`. An issue is not fix authorization.
+- Present the complete local changes, including untracked files and session tests, in GitKraken or GitLens for owner review **before commit**. Wait separately for push approval. Merge only by pull request. Deployment and tester authorization remain separate.
+
+## Delivery agent toolchain
+
+| Tool | Use |
+|---|---|
+| [AI Labs Toolkit](https://github.com/wwwizards/ai-labs-toolkit) | Prefer `ai_labs_run` for shell commands both participants can watch. Call `ai_labs_init`, confirm the exact idle terminal with the owner, probe it and reuse it. On failure stop, reinitialize and reconcile the original command before proceeding. No silent fallback. |
+| [Git](https://github.com/git/git) and [GitHub CLI](https://github.com/cli/cli) | Use `git --no-pager` and, in bash, `GH_PAGER=cat gh` to avoid interactive waits. Preserve exit status when piping output. |
+| [PyST](https://github.com/wwwizards/pyst) | Standalone promotion repository, not the validated runtime. Use the registered working `ipscan/pyst.py` from the repository root; see [tests](../tests/README.md). Keep device switches unset for offline runs. |
+| [Redactor](https://github.com/wwwizards/redactor) | Dry-run the public-document rules below on complete changed handoff files, including new session records. |
+| [Markdown reflow check](https://github.com/wwwizards/ai-labs/blob/main/hooks/Check-MarkdownReflow.ps1) | Check only; inspect differences before applying any formatting. |
 
 ## Rules
 

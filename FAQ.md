@@ -172,14 +172,14 @@ The v0.3.8 POC changes only `/Common/ADMIN-SwagWAF`. The independently created `
 
 ## How is a data group deployed?
 
-The reference artifacts can be merged with tmsh on BIG-IP or pushed with the Python iControl REST helper:
+The reference artifacts can be merged with tmsh on BIG-IP or pushed with the Python iControl REST helper. The helper previews by default and changes nothing until you add `--apply`:
 
 ```bash
 python3 examples/data-groups/update-dg.py <bigip-host> <username> \
-  examples/data-groups/dg_swagwaf_trusted_sources.conf
+  examples/data-groups/dg_swagwaf_trusted_sources.conf --ca-bundle /path/to/ca.pem
 ```
 
-The helper prompts for the password; never pass credentials as command arguments or store them in data-group metadata. After deployment, read back the object, save the configuration, and verify HA config sync.
+Preview reads the destination, so even a preview needs authorized access. Enter the password only at the terminal prompt. After approval, `--apply` skips a matching group, snapshots an existing group before replacement, or creates a missing group without a snapshot. It compares readback and reports high-availability sync status; it neither saves configuration nor triggers sync. If the outcome is ambiguous, verify the live state before acting. See the [operator guide](examples/data-groups/README.md#automation--update-dgpy) and [offline test limits](.HANDOFF/SESSIONS/261216-v041-delivery-continuation/TESTING.md). No live device verdict is available.
 
 ## What should ISA see in logs?
 

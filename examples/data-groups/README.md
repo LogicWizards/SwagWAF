@@ -60,12 +60,16 @@ tmsh load sys config merge file /path/to/dg_swagwaf_jailbreak_patterns.conf
 tmsh save sys config
 ```
 
-**Step 2 — Or push via REST** from any host with Python 3.6+:
+**Step 2 — Or use REST** from an authorized host with Python 3.6+. The default **preview** reads the destination without changing it. Stop for review before applying; the second invocation reads the current destination again.
 
 ```bash
-python3 update-dg.py <bigip-mgmt-ip> <username>
-# prompts for password — never passed as an argument
+python3 update-dg.py <bigip-mgmt-ip> <username> --ca-bundle /path/to/ca.pem
+# prompts for password — never passed as an argument; shows the diff only
+python3 update-dg.py <bigip-mgmt-ip> <username> --ca-bundle /path/to/ca.pem --apply
+# only after approval; existing groups are snapshotted before replacement
 ```
+
+> The updater has been verified against local mocks only. Rehearse it on a lab device ([Test 11](../../.HANDOFF/ACCEPTANCE-v0.4.x.md)) before relying on it.
 
 **Step 3 — Re-trigger RULE_INIT** so the iRule auto-detects the new data group:
 
@@ -265,18 +269,43 @@ if {$limit_str ne ""} {
 
 ## Automation — update-dg.py
 
-[`update-dg.py`](update-dg.py) pushes a `dg_swagwaf_*.conf` artifact to BIG-IP via iControl REST.
-- It uses Python 3.6+ stdlib only — no pip installs required. 
+[`update-dg.py`](update-dg.py) previews, snapshots and applies a `dg_swagwaf_*.conf` artifact on BIG-IP via iControl REST.
+- It uses Python 3.6+ stdlib only — no pip installs required.
 - NOTE: BIG-IP v15+ ships Python 3.6.
-- It derives `type string` or `type ip` from the conf artifact.
+- It derives `type string` or `type ip` from the conf artifact and refuses to change a live group of a different type.
 - It preserves quoted record metadata values containing spaces and punctuation.
+- It validates the configuration before the password prompt. Invalid records exit 1 without a prompt or network call.
+- TLS verification is **on** by default. Use `--ca-bundle` for a private CA; `--insecure-lab` disables verification, prints a warning and is mutually exclusive with `--ca-bundle`.
+- IP records are canonicalized before comparison (bare IPv4 hosts become `/32`, IPv6 hosts `/128`). Route-domain suffixes (`%N`) are rejected rather than guessed.
 
 ```bash
-python3 update-dg.py <bigip-host> <username>              # default conf
-python3 update-dg.py <bigip-host> <username> <conf-file>  # explicit conf
+python3 update-dg.py <bigip-host> <username>                    # preview only (default)
+python3 update-dg.py <bigip-host> <username> <conf-file>        # explicit conf
+python3 update-dg.py <bigip-host> <username> --apply            # snapshot, apply once, verify
+python3 update-dg.py <bigip-host> <username> --snapshot-only    # snapshot the live group, stop
 # Password is prompted interactively
 # — never passed as an argument
 ```
+
+| Option | Effect |
+|---|---|
+| *(none)* | Preview. Reads the live group and prints the diff; changes nothing. A matching group is a no-op. |
+| `--apply` | Skip equal records. Snapshot before replacement; no snapshot on creation. Write once, compare readback and check HA sync. |
+| `--snapshot-only` | Write a snapshot of the live group and stop. |
+| `--snapshot-dir DIR` | Default `./dg-snapshots`. Requests 0700 on creation, not on existing directories. Files are created exclusively with mode 0600. |
+| `--ca-bundle PATH` | Trust this CA bundle for the management certificate. |
+| `--insecure-lab` | Disable TLS verification (lab only). |
+| `--timeout SEC` | Per-request timeout (default 30). |
+
+| Exit | Meaning |
+|---|---|
+| 0 | Preview, snapshot-only, no-op, or applied and verified. |
+| 1 | Configuration error, unreadable or wrong-type destination, failed pre-update snapshot, or rejected write. |
+| 2 | **Ambiguous** mutation outcome (transport failure or 5xx). Never retried; read the live group before acting. Command-line usage errors also return 2 before any request; check the diagnostic. |
+| 3 | Readback failed or did not match the intended content. |
+| 4 | Applied and read back, but HA sync was not verified. Common on an HA pair until config-sync runs. |
+
+What it does **not** do: it does not save the BIG-IP configuration, does not trigger an HA config-sync, and does not copy a group between devices (`copy-dg` is not implemented). Snapshots are local files holding the live records, so protect them.
 
 Trusted-source POC example:
 
@@ -286,17 +315,31 @@ python3 update-dg.py <bigip-host> <username> dg_swagwaf_trusted_sources.conf
 
 ```mermaid
 flowchart TD
-    A[update-dg.py] --> B[Parse dg_swagwaf_jailbreak_patterns.conf]
-    B --> C{Records found?}
-    C -->|No| X[Exit — ValueError]
-    C -->|Yes| D[PUT /mgmt/tm/ltm/data-group/internal/~Common~dg_swagwaf_jailbreak_patterns]
-    D --> E{HTTP status?}
-    E -->|2xx| G[Print: OK — N records updated]
-    E -->|404| F[POST /mgmt/tm/ltm/data-group/internal]
-    F --> H{HTTP status?}
-    H -->|2xx| G
-    H -->|Other| Y[Print: ERROR — status + body]
-    E -->|Other| Y
+    A[update-dg.py] --> B[Parse and validate conf, before any prompt]
+    B -->|Invalid| X[Exit 1: no prompt, no network]
+    B -->|Valid| C[GET live data group]
+    C -->|Unreadable or wrong type| X1[Stop before writing]
+    C -->|Read or 404| T{Snapshot only?}
+    T -->|Yes| SP[Save existing group or report failure and stop]
+    T -->|No| D{Live group vs conf}
+    D -->|Equal| N[NO-OP: exit 0]
+    D -->|Differs or 404| P[Print diff]
+    P --> Q{--apply?}
+    Q -->|No| R[PREVIEW ONLY: exit 0]
+    Q -->|Yes| M{Live group existed?}
+    M -->|Yes| S[Write snapshot 0600, never overwritten]
+    M -->|No: GET returned 404| V[No snapshot - POST once]
+    S -->|Failure| X1
+    S -->|Saved| U[PUT once]
+    U --> W{Result}
+    V --> W
+    W -->|4xx| Y[Rejected: exit 1]
+    W -->|5xx or transport failure| Z[AMBIGUOUS: exit 2, no retry, no fallback]
+    W -->|2xx| RB[GET readback and compare]
+    RB -->|Mismatch or failure| E3[Exit 3]
+    RB -->|Match| HA[GET cm/sync-status]
+    HA -->|In Sync or Standalone| OK[Exit 0]
+    HA -->|Anything else| E4[Exit 4: sync not verified]
 ```
 
 Alternative — import via `tmsh` directly on the BIG-IP:
@@ -305,4 +348,4 @@ Alternative — import via `tmsh` directly on the BIG-IP:
 tmsh load sys config merge file /path/to/dg_swagwaf_jailbreak_patterns.conf
 ```
 
-Recommended update cadence: CI/CD pipeline triggered by a Git push to this file.
+Do not trigger an apply from a Git push. Device validation and deployment approval are still required.
