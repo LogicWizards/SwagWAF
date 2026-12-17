@@ -7,6 +7,7 @@
 # ABSTRACT: Authorized QA test prerequisites, pass/fail criteria, and evidence.
 # CREATED:  261214 BY: Joe Negron - LogicWizards
 # UPDATED:  261216 BY: Joe Negron - LogicWizards
+# UPDATED:  261217 BY: Joe Negron - LogicWizards
 # VERSION:  0.4.0.2
 # TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: Joe Negron - LogicWizards
@@ -23,6 +24,14 @@ The owner cannot authorize the Mac agent to execute code on F5 appliances. The s
 Before any mutation, agree on the exact candidate source and its SHA-256, version-named iRule, isolated QA VIP and pool, control VIP, approved source addresses, rollback owner, test data, and stop conditions. Record existing attachments and effective settings. Prepare and verify rollback first. Do not co-attach two enforcing rules or change shared policy used by legacy VIPs. Never put credentials, customer addresses, hostnames, or raw logs in this repository or chat. Store operational evidence in an approved restricted location.
 
 The example `update-dg.py` was rewritten in the candidate (preview by default, TLS verification on, snapshot before apply, one mutation, readback and HA sync check), but it has been verified against local mocks only and has **never been run on a BIG-IP**. Treat it as the candidate under Test-11, not as the approved deployment workflow, until the tester records a verdict. Run it in preview mode first; do not use `--apply` without the approvals above. For other data-group operations use supported, approved interfaces and verify results. An ambiguous mutation (exit code 2) must not be repeated through another transport. Do not invent a stock REST or tmsh interface for arbitrary iRule `table` state.
+
+## Early QA preflight
+
+The [development-snapshot handoff](../.HANDOFF/SESSIONS/261217-v041-qa-preflight/README.md) identifies the source, offline evidence, limitations and a results-return template. It is an optional early compile and offline-test opportunity, not the final candidate handoff or a waiver of any acceptance criterion.
+
+An editor diagnostic flags use of `dict`; its applicability to the target BIG-IP version is **unverified**. An authorized target compile can help resolve that compatibility question for the exact source and software version; it does not prove request behavior, HTTP/2 isolation, HA or deployment safety. Record the observed diagnostic and outcome rather than assuming either a defect or compatibility.
+
+Saving an iRule to compile it can change configuration. A standby node or separate partition is not automatically isolated from HA sync, shared data groups or live controls. Before any device access or save, the authorized tester must confirm the approved target and operations, configuration-sync impact, isolated object scope, rollback and cleanup. An unapproved or unclear prerequisite is **BLOCKED**. Do not attach the rule to a VIP or change data groups as part of a compile-only preflight.
 
 ## AS-BUILT checklist
 
@@ -76,7 +85,7 @@ For Test-07 (cache and expiry), use supported observation that does not alter th
 These are source and documentation findings, not observations of the live configuration. The exact deployed iRule and its hash, path through intermediaries, origin authentication, Cloudflare transform/header name, and backend log configuration still require confirmation by an authorized tester.
 
 - Tagged v0.3.8 does not emit a `true_client` field. It captures the incoming `X-Forwarded-For` as `client_xff`, then removes XFF and `X-Custom-XFF` and inserts the connection peer in both. Its `xff` log field reflects the rewritten header. A backend visitor address observed through a different header or configuration is not proof that this iRule inserted that address.
-- The current uncommitted candidate selects the peer for direct traffic and a valid single `X-Client-IP` from a configured trusted proxy; invalid or missing input falls back to the peer. It writes the selected value to `X-Forwarded-For`, `X-Forward-For`, and `X-Custom-XFF`, and uses it for local rate and payload state. These are source/stub observations, not device results. A proxy claim does not itself authenticate a zone or person.
+- The development snapshot selects the peer for direct traffic and a valid single `X-Client-IP` from a configured trusted proxy; invalid or missing input falls back to the peer. It writes the selected value to `X-Forwarded-For`, `X-Forward-For`, and `X-Custom-XFF`, and uses it for local rate and payload state. These are source/stub observations, not device results. A proxy claim does not itself authenticate a zone or person.
 - The previously reviewed commit used a first-XFF claim and peer enforcement; that historical behavior is superseded by Decision-36. Neither `True-Client-IP` nor `CF-Connecting-IP` is the confirmed input contract. The observed backend value and its origin remain unverified.
 - In tagged v0.3.8, adding Cloudflare ranges to the shared trusted-source group bypasses SwagWAF rate limiting and removes existing source-IP block and violation state on trusted requests. This group and old state are not scoped to a single VIP. Payload inspection still applies; this is not equivalent to the v0.4.x per-VIP observe mode. Assess the blast radius and obtain approval before any group mutation.
 - Cloudflare's [published IPv4 list](https://www.cloudflare.com/ips-v4/) is a changing external source, not a zone credential. Confirm whether the path uses IPv6 too; the [IPv6 list](https://www.cloudflare.com/ips-v6/) is separate. Do not copy lists blindly or equate network allowlisting with authenticated proxy identity. Cloudflare says its ranges are shared across customers and recommends origin authentication before relying on visitor IP headers for security decisions; see its [header guidance](https://developers.cloudflare.com/fundamentals/reference/http-headers/#trust-visitor-ip-headers) and [Authenticated Origin Pulls guidance](https://developers.cloudflare.com/ssl/origin-configuration/authenticated-origin-pull/). Global Authenticated Origin Pulls alone does not identify a zone.

@@ -12,6 +12,7 @@
 # UPDATED:  261214 BY: Joe Negron - LogicWizards
 # UPDATED:  261215 BY: Joe Negron - LogicWizards
 # UPDATED:  261216 BY: Joe Negron - LogicWizards
+# UPDATED:  261217 BY: Joe Negron - LogicWizards
 # VERSION:  0.4.0.2
 # TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: JN
@@ -35,9 +36,16 @@
 | Continuity protocol | [SwagWAF handoff protocol](PROTOCOL.md) |
 | Delivery agent toolchain | [Shared terminal, test runner and publication checks](PROTOCOL.md#delivery-agent-toolchain) |
 | Wrap test evidence | [Offline results and mock boundaries](SESSIONS/261216-v041-delivery-continuation/TESTING.md) |
+| Early QA snapshot | [Preflight and tester return template](SESSIONS/261217-v041-qa-preflight/README.md) |
 | Relations-table example | [AI-Labs: session logs as training data](https://github.com/wwwizards/ai-labs/blob/main/observations/patterns/260527-pickaxe-session-logs-as-training-data.md) (remote path inferred; availability not verified) |
 
-## Current Phase: v0.4.1 MAC-09 implementation
+## Current phase: early QA handoff preparation
+
+The development snapshot `d22211639d9d68650c79d38c93ea07fdb1658fcf` is on `feature/v0.4-policy-control`. The [early QA handoff](SESSIONS/261217-v041-qa-preflight/README.md) separates optional, separately authorized compile and offline testing from the code-complete final handback. No tester receipt, device execution, final review or acceptance is recorded. The [acceptance matrix](ACCEPTANCE-v0.4.x.md) and all remaining gates still apply.
+
+The owner requested a wrap and commit of the QA documentation refresh; push requires separate approval under the [delivery workflow](PROTOCOL.md#delivery-workflow). After publication and separately authorized tester access, return the preflight results for reconciliation. Remaining implementation, final review, approved visuals and acceptance stay open. The earlier checkpoint narrative below records its own historical state.
+
+## Earlier phase: v0.4.1 MAC-09 implementation
 
 **Active continuation, 261216: not code-complete.** The implementation agent received the acceptance brief. See the [readback and known tensions](SESSIONS/261216-v041-delivery-continuation/README.md#261216-acceptance-to-implementation-readback). The [local protocol](PROTOCOL.md) remains pinned to v0.5. Keep session evidence current at each material checkpoint and preserve the record at wrap.
 
