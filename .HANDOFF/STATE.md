@@ -13,6 +13,7 @@
 # UPDATED:  261215 BY: Joe Negron - LogicWizards
 # UPDATED:  261216 BY: Joe Negron - LogicWizards
 # UPDATED:  261217 BY: Joe Negron - LogicWizards
+# UPDATED:  261218 BY: Joe Negron - LogicWizards
 # VERSION:  0.4.0.2
 # TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: JN
@@ -37,13 +38,20 @@
 | Delivery agent toolchain | [Shared terminal, test runner and publication checks](PROTOCOL.md#delivery-agent-toolchain) |
 | Wrap test evidence | [Offline results and mock boundaries](SESSIONS/261216-v041-delivery-continuation/TESTING.md) |
 | Early QA snapshot | [Preflight and tester return template](SESSIONS/261217-v041-qa-preflight/README.md) |
+| Latest independent QA handoff | [Device compile, regression and owner decisions](SESSIONS/261216-acceptance-discovery-gap-analysis/README.md#delivery-handoff-261218) |
 | Relations-table example | [AI-Labs: session logs as training data](https://github.com/wwwizards/ai-labs/blob/main/observations/patterns/260527-pickaxe-session-logs-as-training-data.md) (remote path inferred; availability not verified) |
 
-## Current phase: early QA handoff preparation
+## Current phase: independent QA feedback, 261218
 
-The development snapshot `d22211639d9d68650c79d38c93ea07fdb1658fcf` is on `feature/v0.4-policy-control`. The [early QA handoff](SESSIONS/261217-v041-qa-preflight/README.md) separates optional, separately authorized compile and offline testing from the code-complete final handback. No tester receipt, device execution, final review or acceptance is recorded. The [acceptance matrix](ACCEPTANCE-v0.4.x.md) and all remaining gates still apply.
+The independently tested iRule source is commit `85b1c35de6da2e074a5be7291435e215052292c2`; its git blob SHA-256 is `3b222f2a41a26e443b2a91dd497a48ca438fc1a3a60bde0f8c0336ac3c108ab5`. It passed verify-only compilation on the QA standby, with controls. The full PyST regression is **not green**: 59 passed, one failed on the Windows snapshot-permission check, and five post-deploy cases were skipped; exit 1. No deployment, runtime traffic test, SIEM verification or release acceptance is implied.
 
-The owner requested a wrap and commit of the QA documentation refresh; push requires separate approval under the [delivery workflow](PROTOCOL.md#delivery-workflow). After publication and separately authorized tester access, return the preflight results for reconciliation. Remaining implementation, final review, approved visuals and acceptance stay open. The earlier checkpoint narrative below records its own historical state.
+The delivery agent should read the [QA handoff](SESSIONS/261216-acceptance-discovery-gap-analysis/README.md#delivery-handoff-261218) and [owner HA direction](SESSIONS/261216-acceptance-discovery-gap-analysis/HA-SYNC-ASSESSMENT.md#owner-direction-261217-1132-supersedes-the-open-abc-question), address the Windows snapshot access policy and missing compatibility gates, and return a new commit for QA. Owner decisions and remaining device, rollback and acceptance gates are recorded there. Publishing this handoff is not approval for device changes or production deployment.
+
+## Earlier phase: early QA handoff preparation
+
+The development snapshot `d22211639d9d68650c79d38c93ea07fdb1658fcf` was on `feature/v0.4-policy-control`. At that checkpoint, the [early QA handoff](SESSIONS/261217-v041-qa-preflight/README.md) separated optional, separately authorized compile and offline testing from the code-complete final handback. The [acceptance matrix](ACCEPTANCE-v0.4.x.md) and remaining gates still apply.
+
+The owner requested a wrap and commit of the QA documentation refresh. This is historical checkpoint context; see the current phase above for subsequent publication and tester results. Remaining implementation, final review, approved visuals and acceptance stay open.
 
 ## Earlier phase: v0.4.1 MAC-09 implementation
 
