@@ -6,6 +6,7 @@
 # ABSTRACT: Active work, ownership, and handoff status for SwagWAF.
 # CREATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards
 # UPDATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards
+# UPDATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards - owner clarification
 # --------------------------------------------------------------------------
 ```
 
@@ -43,8 +44,8 @@ DISCOVER, DOCUMENT, DESIGN, and REVIEW sessions wrap and commit locally; do not 
 
 ### Proposed age-encrypted Gist bridge design
 
-**Status:** Draft proposal submitted for owner review; not an approved design or implementation. The design-motion session is [261218-ADM01-Age-Encrypted-Gist-Bridge-Design](.HANDOFF/SESSIONS/261218-ADM01-Age-Encrypted-Gist-Bridge-Design/README.md).
+**Status:** Initial draft submitted, but the owner clarified that the target is inter-host messaging akin to a lightweight Redis/RabbitMQ service. The current draft assumes low-sensitivity, human-reviewed coordination messages, so it is not yet ready for approval. Clarify delivery guarantees and payload classification before re-scoping the design. The design-motion session is [261218-ADM01-Age-Encrypted-Gist-Bridge-Design](.HANDOFF/SESSIONS/261218-ADM01-Age-Encrypted-Gist-Bridge-Design/README.md).
 
-**Boundary:** This work documents a possible low-assurance asynchronous message transport only. It does not authorize prototype code, key generation or distribution, GitHub API calls, Gist creation or modification, operational messages, automation, or deployment. A GitHub “secret” Gist is unlisted, not private. Encryption with age alone does not authenticate the sender or prevent replay.
+**Boundary:** No prototype, key generation or distribution, GitHub API calls, Gist creation or modification, operational messages, automation, or deployment is authorized. A GitHub “secret” Gist is unlisted, not private. Encryption with age alone does not authenticate the sender or prevent replay.
 
-**Decision requested:** Review the [draft design specification](.HANDOFF/SESSIONS/261218-ADM01-Age-Encrypted-Gist-Bridge-Design/DESIGN-SPEC-DRAFT.md) and approve, revise, or decline the proposal before any further work.
+**Decision requested:** Clarify whether the service may be best-effort store-and-forward or needs queue-like durability, ordering, acknowledgements, and retries. Revisit the [draft design specification](.HANDOFF/SESSIONS/261218-ADM01-Age-Encrypted-Gist-Bridge-Design/DESIGN-SPEC-DRAFT.md) after that clarification.

@@ -5,9 +5,12 @@
 # NOTES:    DESIGN-SPEC-DRAFT.md
 # ABSTRACT: Review-only proposal for a possible asynchronous encrypted message bridge.
 # CREATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards
+# UPDATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards - owner clarification
 # STATUS:   DRAFT - NOT APPROVED
 # --------------------------------------------------------------------------
 ```
+
+> **Scope caveat (261218):** The owner clarified that the goal is lightweight inter-host messaging similar to a minimal Redis/RabbitMQ service, not only human-reviewed coordination. This draft's initial low-sensitivity coordination scope is incomplete and is not an accepted requirement. Delivery guarantees and payload classification must be clarified before this specification can be approved.
 
 ## Relations
 
@@ -25,18 +28,17 @@ This is not a production design, approval to use GitHub for SwagWAF operational 
 
 ## 2. Proposed operating model
 
-1. A sender prepares a small, schema-constrained message.
-2. The message is encrypted to an approved recipient using age.
-3. A separately specified and independently verifiable sender-authentication mechanism signs the canonical message envelope. age encryption by itself does not authenticate the sender.
-4. An authorized publisher uploads only the encrypted artifact to a Gist using a narrowly scoped, owner-approved GitHub identity.
-5. The recipient retrieves and decrypts the artifact, verifies the sender signature, validates message schema and expiry, and rejects duplicate or out-of-sequence messages.
-6. A human reviews the message and decides whether to act. The bridge never executes a message as a command or changes infrastructure.
+1. A sending host obtains and verifies the intended receiving host's public recipient key through a separately trusted key-distribution method.
+2. The sender encrypts the message to that recipient key using age; only the corresponding recipient private key can decrypt it. The private key remains on its owner's receiving host.
+3. If sender authentication is required, the sending host signs the canonical message envelope with its own private signing key. The receiver verifies that signature with the sender's independently verified public signing key.
+4. An authorized publisher uploads only the encrypted artifact to a Gist using an owner-approved GitHub identity.
+5. The recipient retrieves and decrypts the artifact, verifies the sender signature, validates the message schema and expiry, and applies the approved duplicate/replay policy.
 
-Steps above describe a candidate design, not implemented behavior. The signature scheme, key custody and distribution, sequence model, GitHub authorization method, message schema, retention policy, and approval procedure remain open.
+These steps describe candidate cryptographic roles, not implemented behavior. The key-distribution method, signature scheme, key custody, GitHub authorization, message schema, delivery semantics, retention policy, and operational response remain open. No relay hub is required for public-key encryption itself; a key directory or relay could support discovery or transport but introduces separate trust and availability questions.
 
 ## 3. Data classification and exclusions
 
-The bridge should be limited to low-sensitivity coordination text approved by the owner. Never transmit credentials, tokens, private keys, personal information, fleet identifiers, network addresses, device configuration, incident details, security findings, logs, commands, or data whose confidentiality or integrity is operationally important.
+The initial draft proposed limiting the bridge to low-sensitivity coordination text. The owner has clarified a broader inter-host messaging goal, so the permitted payload classification remains undecided. Until explicitly approved, do not transmit credentials, tokens, private keys, personal information, fleet identifiers, network addresses, device configuration, incident details, security findings, logs, commands, or other sensitive material.
 
 If a legitimate workflow needs any excluded data, stop and select a purpose-built, approved transport with appropriate access control, audit, retention, and revocation.
 
@@ -61,6 +63,8 @@ The final wire format is intentionally undecided. A future design may define a c
 No sample payloads, real identifiers, key material, credentials, or live Gist URLs are part of this draft.
 
 ## 6. Key and identity lifecycle questions
+
+For a message from host A to host B, A needs B's verified public recipient key and B keeps the corresponding private decryption key. For a reply, B needs A's public recipient key and A keeps A's private decryption key. For sender authentication, A signs with A's private signing key and B verifies with A's public signing key. Encryption and signing keys have different roles and must not be treated as interchangeable.
 
 Before any prototype is considered, the owner must approve how participant identities are verified out of band, how signing and recipient keys are generated and stored, how a compromised or departed participant is removed, how keys are rotated, how key identifiers are pinned, and how recovery is handled. Public keys must not be trusted merely because they were delivered through the same Gist channel.
 
@@ -91,4 +95,4 @@ The next review should compare this proposal with an approved private collaborat
 
 ## 10. Decision status
 
-**Pending owner review.** This draft does not authorize code, API access, key generation, Gist creation or modification, account setup, real messages, or operational use.
+**Pending requirements clarification and owner review.** The current draft does not establish suitability for a broker-like inter-host service and does not authorize code, API access, key generation, Gist creation or modification, account setup, real messages, or operational use.

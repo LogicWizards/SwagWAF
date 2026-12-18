@@ -5,6 +5,7 @@
 # NOTES:    ANALYSIS.md
 # ABSTRACT: Evidence-backed trust boundaries, risks, and alternatives for the draft proposal.
 # CREATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards
+# UPDATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards - owner clarification
 # STATUS:   DRAFT - OWNER REVIEW REQUIRED
 # --------------------------------------------------------------------------
 ```
@@ -37,7 +38,9 @@ Publishing or changing Gists uses a GitHub identity with the corresponding accou
 
 ### Suitability
 
-This can at most be evaluated as an asynchronous, best-effort transport for low-sensitivity messages. It is unsuitable where the workflow depends on private metadata, guaranteed deletion, strong availability, timely delivery, or automated execution. A private collaboration or purpose-built secure messaging service may better address access control and lifecycle requirements; compare options before selecting a channel.
+The initial draft's low-sensitivity, human-reviewed use case would only be best-effort. The owner clarified a broader inter-host messaging goal, so that initial conclusion does not establish suitability for a broker-like service. A private collaboration or purpose-built secure messaging service may better address access control and lifecycle requirements; compare options before selecting a channel.
+
+The owner clarified that the intended goal is lightweight inter-host messaging similar to a minimal Redis/RabbitMQ service. The analysis above does not establish that Gists can satisfy that goal. Gist polling and edits do not by themselves define durable delivery, ordering, acknowledgements, retries, deduplication, or multi-writer coordination. Those are open requirements; compare the required semantics with an actual broker before treating Gist as a candidate.
 
 ## Proposed safeguards, subject to approval
 

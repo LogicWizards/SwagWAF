@@ -1,10 +1,11 @@
-# 261218-ADM01-Age-Encrypted-Gist-Bridge-Design
+--# 261218-ADM01-Age-Encrypted-Gist-Bridge-Design
 
 ```
 # --------------------------------------------------------------------------
 # NOTES:    .HANDOFF/SESSIONS/261218-ADM01-Age-Encrypted-Gist-Bridge-Design/README.md
 # ABSTRACT: Owner-review motion and bounded design handoff for a possible age-encrypted Gist bridge.
 # CREATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards
+# UPDATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards - owner clarification
 # SESSION-ROLE: ADM01
 # STATUS:   PROPOSED - OWNER REVIEW REQUIRED
 # --------------------------------------------------------------------------
@@ -22,13 +23,13 @@
 
 ## Summary
 
-This session records a proposal to investigate an age-encrypted, GitHub Gist-based asynchronous message bridge. It is a design document for review, not a decision to build or use the bridge. The motivating request was to prepare a draft design specification for an age-encrypted Gist bridge and submit it for review.
+This session records a proposal to investigate an age-encrypted, GitHub Gist-based asynchronous message bridge. It is a design document for review, not a decision to build or use the bridge. The initial draft framed the mechanism as a low-sensitivity, human-reviewed coordination channel; the owner's later clarification says the actual goal is lightweight inter-host messaging.
 
-The proposal is intentionally narrow: explore whether the mechanism could carry low-sensitivity, human-reviewed coordination messages. A Gist URL, account identity, file names, update history, forks, timing, and approximate content size may be visible. GitHub's “secret” Gists are unlisted rather than private. age encryption does not prove sender identity, prevent replay, or provide revocation.
+The initial proposal explored whether the mechanism could carry low-sensitivity, human-reviewed coordination messages. That framing is now known to be too narrow and should not be treated as an accepted requirement. A Gist URL, account identity, file names, update history, forks, timing, and approximate content size may be visible. GitHub's “secret” Gists are unlisted rather than private. age encryption does not prove sender identity, prevent replay, or provide revocation.
 
 ## Motion
 
-**Motion submitted:** Review this design draft and approve, revise, or decline the low-sensitivity, human-reviewed Gist-bridge concept. Any prototype planning requires a separate explicit owner decision after this review.
+**Motion submitted:** Evaluate an age-encrypted Gist-based inter-host message relay. The initial draft is incomplete for that goal; clarify payload classification and required delivery guarantees before deciding whether Gist is suitable or authorizing prototype planning.
 
 **Decision:** Pending owner review. No implementation or operational use is authorized by this motion.
 
@@ -42,4 +43,10 @@ Stop and return to the owner if the proposal requires transmitting credentials, 
 
 ## Review request
 
-Please decide whether to approve the concept for a separately scoped prototype, request revisions to the design, or decline the proposal. Prototype scope, account ownership, key custody, allowed message classification, tests, and stop conditions require a separate explicit decision.
+The current draft is not ready for prototype approval. First clarify whether best-effort store-and-forward is acceptable or whether durable delivery, ordering, acknowledgements, and retries are required. Then revise the design, compare suitable alternatives, and make any prototype decision separately.
+
+## Owner clarification 261218
+
+The intended goal is inter-host communication as a lightweight, “poor man's Redis/RabbitMQ” service, not merely human-reviewed coordination. The current draft is narrower than that goal and should not be approved as-is. The required delivery semantics (best-effort versus durable, ordered, acknowledged, and retried delivery) and permitted payload classification need clarification before revising the design.
+
+For encryption from host A to host B, A needs B's verified public recipient key; B keeps the corresponding private decryption key. For a reply, B needs A's public recipient key, and A keeps A's private decryption key. Sender authentication is a separate role: A signs with A's private signing key, and B verifies with A's public signing key. These private keys are not interchangeable or shared. A key directory or hub may help with discovery or relaying but is not required for the encryption operation itself.
