@@ -14,6 +14,7 @@
 # UPDATED:  261216 BY: Joe Negron - LogicWizards
 # UPDATED:  261217 BY: Joe Negron - LogicWizards
 # UPDATED:  261218 BY: Joe Negron - LogicWizards
+# UPDATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards - governance session and worktree provenance
 # VERSION:  0.4.0.2
 # TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: JN
@@ -35,6 +36,8 @@
 | Independent review handback | [261215 independent review](SESSIONS/261215-independent-review-handback/README.md) |
 | QA cases and AS-BUILT checklist | [Device testing and handback](../docs/testing-v04-device.md) |
 | Continuity protocol | [SwagWAF handoff protocol](PROTOCOL.md) |
+| Active project queue | [SwagWAF Trestle Board](../TRESTLE-BOARD.md) |
+| Current ADM01 design motion | [Age-encrypted Gist bridge proposal](SESSIONS/261218-ADM01-Age-Encrypted-Gist-Bridge-Design/README.md) |
 | Delivery agent toolchain | [Shared terminal, test runner and publication checks](PROTOCOL.md#delivery-agent-toolchain) |
 | Wrap test evidence | [Offline results and mock boundaries](SESSIONS/261216-v041-delivery-continuation/TESTING.md) |
 | Early QA snapshot | [Preflight and tester return template](SESSIONS/261217-v041-qa-preflight/README.md) |
@@ -49,6 +52,8 @@ The independently tested iRule source is commit `85b1c35de6da2e074a5be7291435e21
 The [owner's decisions](SESSIONS/261216-acceptance-discovery-gap-analysis/README.md#owner-decisions-261217-for-the-delivery-agent) and [HA direction](SESSIONS/261216-acceptance-discovery-gap-analysis/HA-SYNC-ASSESSMENT.md#owner-direction-261217-1132-supersedes-the-open-abc-question) are reflected in the [specification](SPEC-v0.4.x.md), [design decisions](DESIGN.md#decision-40-timers-and-reset-scope) and [evidence matrix](ACCEPTANCE-v0.4.x.md). Performance budget and short throttle are deferred to v0.4.2; notifications remain in v0.4.1.
 
 **Next:** review this local documentation reconciliation, then agree the test plan and Windows snapshot access policy before a blocker-fix pivot. The final candidate still needs the remaining implementation, complete regression, independent review, approved visuals, tester handback and authorized device/rollback evidence. The [AS-BUILT checklist](../docs/testing-v04-device.md#as-built-checklist) is not executed. This processing is not authorization for a new fix, push, device work or deployment; see the [protocol](PROTOCOL.md#delivery-workflow).
+
+**Working-tree provenance:** The current uncommitted edits to `src/iRule-SwagWAF.tcl` and `tests/python/test_irule_vip_isolation.py` were made by the assistant in an earlier session, not by the owner. They are exploratory and are not part of the independently tested candidate or an accepted delivery. Keep them separate from this documentation session; do not stage or publish them without explicit owner direction. The untracked QA helper scripts and result file are environment-specific and must also remain out of publication.
 
 ## Earlier phase: early QA handoff preparation
 

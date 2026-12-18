@@ -25,6 +25,15 @@ SwagWAF is a lightweight F5 iRule designed to protect modern web traffic, REST A
 Contributions are welcome: see [CONTRIBUTING](CONTRIBUTING.md), the
 [code of conduct](CODE_OF_CONDUCT.md), and [security reporting](SECURITY.md).
 
+## Project guides
+
+| Guide | Purpose |
+|---|---|
+| [TRESTLE-BOARD.md](TRESTLE-BOARD.md) | Active project work and handoff status |
+| [AGENTS.md](AGENTS.md) | Short agent instructions and project entrypoint |
+| [AGENTS.md-FAQ.md](AGENTS.md-FAQ.md) | Human guide to agent-instruction files |
+| [.HANDOFF/PROTOCOL.md](.HANDOFF/PROTOCOL.md) | Durable project workflow and contributor handoff |
+
 This development branch is licensed under the [GNU General Public License
 version 3 only](LICENSE) (GPL-3.0-only). Previously published versions remain
 available under the licenses granted with those versions.
