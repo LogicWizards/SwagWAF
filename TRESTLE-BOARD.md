@@ -7,6 +7,7 @@
 # CREATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards
 # UPDATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards
 # UPDATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards - owner clarification
+# UPDATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards - MAC-09 critical path
 # --------------------------------------------------------------------------
 ```
 
@@ -40,7 +41,7 @@ DISCOVER, DOCUMENT, DESIGN, and REVIEW sessions wrap and commit locally; do not 
 
 **Status:** Not accepted for release or deployment. The independently tested candidate `85b1c35de6da2e074a5be7291435e215052292c2` passed verify-only compilation on the QA standby with controls. Full PyST regression was not green: 59 passed, one failed on the Windows snapshot-permission assertion, and five post-deploy cases were skipped. No deployment, runtime traffic test, SIEM verification, or release acceptance is implied.
 
-**Next:** Review the existing QA handoff and agree the test plan and Windows snapshot access policy before any blocker-fix pivot. Continue implementation and evidence only within the approved delivery scope. Consult [.HANDOFF/STATE.md](.HANDOFF/STATE.md) and the [acceptance matrix](.HANDOFF/ACCEPTANCE-v0.4.x.md) for detailed gates.
+**MAC-09 critical path:** Follow the [ADM01 expedited feedback](.HANDOFF/SESSIONS/261218-ADM01-MAC09-Critical-Path/FEEDBACK.md): reconcile the owner-reported healthy live apps with the exact deployed source hash; resolve the Windows snapshot ACL regression without weakening the security assertion; implement and verify the accepted timer/reset behavior; then run the full suite against the exact candidate. The existing [QA handoff](.HANDOFF/SESSIONS/261218-qa-handoff-processing/README.md) and [acceptance matrix](.HANDOFF/ACCEPTANCE-v0.4.x.md) remain authoritative. The Gist bridge is paused and is not v0.4.1 scope.
 
 ### Proposed age-encrypted Gist bridge design
 
