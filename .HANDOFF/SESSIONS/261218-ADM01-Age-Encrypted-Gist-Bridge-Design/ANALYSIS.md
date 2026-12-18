@@ -42,6 +42,8 @@ The initial draft's low-sensitivity, human-reviewed use case would only be best-
 
 The owner clarified that the intended goal is lightweight inter-host messaging similar to a minimal Redis/RabbitMQ service. The analysis above does not establish that Gists can satisfy that goal. Gist polling and edits do not by themselves define durable delivery, ordering, acknowledgements, retries, deduplication, or multi-writer coordination. Those are open requirements; compare the required semantics with an actual broker before treating Gist as a candidate.
 
+The clarified user interface is a one-to-one or one-to-many feed on the toolkit dashboard. If each recipient client decrypts locally, each client needs its own private recipient key and must be able to retrieve the ciphertext. If a dashboard service decrypts centrally, that service becomes a high-trust key custodian and plaintext access point. The current decision is to compare these trust models, not to choose one. A feed item may request a follow-up, but message receipt must not execute it; display-only is the safe baseline until a separately authorized human-confirmed action flow is defined.
+
 ## Proposed safeguards, subject to approval
 
 - Restrict the classification to low-sensitivity coordination text and maintain an explicit exclusion list.

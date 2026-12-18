@@ -36,6 +36,8 @@ This is not a production design, approval to use GitHub for SwagWAF operational 
 
 These steps describe candidate cryptographic roles, not implemented behavior. The key-distribution method, signature scheme, key custody, GitHub authorization, message schema, delivery semantics, retention policy, and operational response remain open. No relay hub is required for public-key encryption itself; a key directory or relay could support discovery or transport but introduces separate trust and availability questions.
 
+The owner also requests one-to-one and one-to-many messages, initially short status notices and references, rendered after decryption in a scrollable toolkit-dashboard feed with a detail modal. The decryption boundary is open: either each authorized client decrypts with its own recipient key, or a separately authenticated dashboard service holds decryption capability. Do not silently place recipient private keys in browser code or a shared service. Receiving a message is not authorization to run its requested action; the initial safe behavior is display-only, with any future AutoExec.BOT launch requiring separate approval and an explicit human confirmation.
+
 ## 3. Data classification and exclusions
 
 The initial draft proposed limiting the bridge to low-sensitivity coordination text. The owner has clarified a broader inter-host messaging goal, so the permitted payload classification remains undecided. Until explicitly approved, do not transmit credentials, tokens, private keys, personal information, fleet identifiers, network addresses, device configuration, incident details, security findings, logs, commands, or other sensitive material.
