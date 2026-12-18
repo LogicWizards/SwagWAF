@@ -8,6 +8,7 @@
 # CREATED: 261213 BY: Joe Negron - LogicWizards
 # UPDATED: 261215 BY: Joe Negron - LogicWizards
 # UPDATED: 261216 BY: Joe Negron - LogicWizards
+# UPDATED: 261218 BY: Joe Negron - LogicWizards
 # ARCHITECT: Joe Negron - LogicWizards
 # TECHLEAD: Joe Negron - LogicWizards
 # VERSION: 0.4.0.2
@@ -18,7 +19,7 @@
 
 ## Topic-1: Status and boundaries
 
-This is not a completed or validated v0.4.1 release. Offline development has started from source baseline 961442e, whose header was v0.3.8.1. No diagram or device changes are included. Existing source defaults are hardcoded in RULE_INIT. Deployment-specific tuning must not silently become a new product default.
+This is not a completed or validated v0.4.1 release. Offline development started from source baseline 961442e, whose header was v0.3.8.1. An authorized QA compile preflight is recorded separately; it is not deployment or acceptance. Existing source defaults are hardcoded in RULE_INIT. Deployment-specific tuning must not silently become a new product default.
 
 Intent: per-VIP tuning, shared-egress policy, verified client identity, backend header aliases and safe operations on SwagWAF-owned state.
 
@@ -60,10 +61,10 @@ Out of scope: dashboard integration, new identity platforms, automatic trust of 
 | Decision-3m (overlapping exceptions) | Consider only the most-specific match; expiry falls back to normal applicable policy |
 | Decision-3n (existing block on observe activation) | Honor an existing per-VIP source block until it expires |
 | Decision-3o (client address for logging and forwarding) | Superseded in part by Decision-36 and Topic-3: direct requests use the peer; trusted proxy input resolves the client for forwarding, logs and enforcement. Cloudflare input is `X-Client-IP`. |
-| Decision-5 (rollout) | Version-named deployed candidate, dark launch then one-VIP QA and PROD canaries; stable source filename |
-| Decision-6 (bot deterrence) | Configurable low-threshold short throttling; no honeypot routing or blocking waits in TMM |
+| Decision-5 (rollout) | Blue/green cutover and isolated-VIP canary, with version-named candidate and explicit rollback; stable source filename |
+| Decision-6 (bot deterrence) | Configurable short throttling is deferred to v0.4.2; no honeypot routing or blocking waits in TMM |
 
-Decision-4 (block expiry) remains proposed, not accepted.
+The [owner's 261217 decisions](SESSIONS/261216-acceptance-discovery-gap-analysis/README.md#owner-decisions-261217-for-the-delivery-agent) select fixed block expiry, actual remaining retry time, a fixed violation window and explicit reset scopes. See [Decision-40](DESIGN.md#decision-40-timers-and-reset-scope) for the recorded boundaries. These decisions are not evidence of implementation.
 
 ### Settings and source policy
 
@@ -85,11 +86,11 @@ Decision-4 (block expiry) remains proposed, not accepted.
 - Per-VIP state does not distinguish users behind one aVDI/NAT source within a VIP.
 - The candidate starts with empty per-VIP state without copying or deleting old shared state. Previously blocked sources may reach the candidate until its controls block them; legacy entries retain their existing expiry behavior.
 
-### Timer diagnosis and proposed Decision-4
+### Timer diagnosis and owner decision
 
 The prior source used client-IP-only keys, not one timer for every user of a VIP. Violation increments renew idle observation time. Block lookup already uses `-notouch`; normal blocked retries therefore do not renew that entry. Block creation uses `table set` without explicit absolute lifetime, and subsequent creation paths can replace the entry. The prior source used request timestamps as table keys with a constant value, so same-millisecond requests could overwrite an entry and be undercounted. The candidate increments a count per timestamp; a local reproducer passes, but target-device semantics and performance remain unverified. The separate count-then-increment sequence is not an atomic threshold check.
 
-Proposal: fixed expiry from initial block; later traffic cannot extend it; return actual remaining time. Test concurrent/already-collected requests. Choose fixed versus sliding violation-count windows separately. Admin unblock/extension is a distinct audited operation. Short-throttle durations, responses, recovery and escalation also remain open.
+Owner direction: block expiry is fixed from the initial block; later traffic cannot extend it. `retry_after` and `Retry-After` report actual remaining seconds. The violation window is fixed from the first violation, with the existing 30-second default. Test concurrent and already-collected requests. Admin unblock/extension remains a distinct audited operation. Short-throttle behavior is deferred to v0.4.2.
 
 ## Topic-3: Client identity and backend headers
 
@@ -110,7 +111,7 @@ Proposal: fixed expiry from initial block; later traffic cannot extend it; retur
 
 ## Topic-4: Operational control
 
-Explicit action + F5 target + optional VIP selector + optional client address + optional greylist address/policy. Distinguish VIP IP from client IP and reject ambiguous IP/port/partition selectors.
+Explicit action and F5 target, with an explicit VIP, IP, or VIP+IP scope for unblock/reset. Any all-VIPs action requires an explicit flag and confirmation. Distinguish VIP IP from client IP and reject ambiguous IP/port/partition selectors; IP-only cross-VIP semantics need a precise contract.
 
 Proposed actions: inspect, unblock-client, reset-vip, reset-swagwaf, upsert/remove-source-policy, snapshot-dg and copy-dg.
 
@@ -120,7 +121,7 @@ Proposed actions: inspect, unblock-client, reset-vip, reset-swagwaf, upsert/remo
 - Select a secure runtime bridge before implementing mutation. Do not expose an unauthenticated control endpoint on application VIPs. Define authorization, replay defense, audit/results, rate limits and failure behavior.
 - Never retry via another transport after an ambiguous mutation timeout.
 - Namespaced state plus bounded indexing or generation reset must support scope selection without funneling all traffic onto one TMM. Define cleanup, concurrency, existing-connection freshness, HA and actual mirroring behavior.
-- DG changes: validate, preview, snapshot destination, approve, apply, read back, compare and verify HA sync. Idempotent reconciliation; invalid input leaves the destination unchanged. Credentials remain outside logs and arguments.
+- DG changes: validate, preview, snapshot destination, approve, apply, read back, compare and report HA sync. The owner directed a pre-write guard that refuses standby or out-of-sync state, with an explicit pending-state override, and a replaceable state reader. Its exact behavior and freshness require design and tests. After a write, print the sync command for the operator; SwagWAF tools never trigger config-sync. Sync happens through the console or dashboard. See the [owner's HA direction](SESSIONS/261216-acceptance-discovery-gap-analysis/HA-SYNC-ASSESSMENT.md#owner-direction-261217-1132-supersedes-the-open-abc-question). Invalid input leaves the destination unchanged. Credentials remain outside logs and arguments.
 
 ### SMTP notification proposal
 
@@ -146,13 +147,13 @@ These are required behavior tests after approval, not claims of current success.
 | AC-12 | Approved freshness bound holds for policy edits/resets on new and existing connections |
 | AC-13 | Events expose peer, effective client, provenance, VIP, policy, mode and action without breaking existing parsers or leaking/injecting fields |
 | AC-14 | Selected source compiles on target BIG-IP; expiry, HA, mirroring and rollback verified |
-| AC-15 | Measured latency/throughput/TMM impact meets owner-approved numerical budget |
+| AC-15 | Deferred to v0.4.2: measured latency/throughput/TMM impact meets owner-approved numerical budget. Record device timings as evidence without a v0.4.1 pass/fail budget. |
 | AC-16 | PyST discovers/runs the complete required suite with zero failures/errors; required integration tests execute, not skip |
 | AC-17 | Approved infographic/runbook depicts implemented behavior using synthetic examples |
 | AC-18 | Approved timer behavior withstands repeated/concurrent violations; remaining duration decreases; control scopes unaffected |
 | AC-19 | Configured notifications, deduplication, disabled SMTP, relay failures and retry limits pass |
 | AC-20 | Version-named dark launch/canaries do not double-enforce or change control VIPs; deployment identity and rollback verified |
-| AC-21 | Bot-deterrence short throttle/recovery honors shared-source exceptions; no blocking waits or honeypot routing |
+| AC-21 | Deferred to v0.4.2: bot-deterrence short throttle/recovery honors shared-source exceptions; no blocking waits or honeypot routing |
 
 Offline Tcl stubs cannot prove BIG-IP event semantics. HTTP status alone cannot prove backend headers or SIEM receipt.
 
@@ -160,7 +161,7 @@ Offline Tcl stubs cannot prove BIG-IP event semantics. HTTP status alone cannot 
 
 TDD: red -> green -> refactor. PyST is the required runner, not pytest alone. Use the current [ipscan PyST](https://github.com/wwwizards/ipscan/blob/main/pyst.py); verify its actual CLI on the implementation host. Standalone recovery and PSST feature parity are not prerequisites.
 
-Done requires accepted scope, complete PyST test discovery/results, executed required integration tests, exact source/deployment identity, QA compile, rollback, performance evidence, resolved review findings and persistent handoff. No hidden skips/xfails; unavailable device tests mean BLOCKED, not DONE. After any fix, rerun affected tests and the final complete suite.
+Done requires accepted scope, complete PyST test discovery/results, executed required integration tests, exact source/deployment identity, QA compile, rollback, recorded device timings, resolved review findings and persistent handoff. The numerical performance budget and short throttle are deferred to v0.4.2; notifications remain in v0.4.1. No hidden skips/xfails; unavailable device tests mean BLOCKED, not DONE. After any fix, rerun affected tests and the final complete suite.
 
 Dark launch must not double-block/count or mutate legacy headers/state. Safe co-attachment is not assumed: prefer replay if coexistence is unproven. Promote the same tested source to one QA then one PROD VIP after approvals. Keep legacy attachment for rollback and control VIPs unchanged. No shared-policy edits that affect legacy consumers. Dates are targets, not validated promises. No silent release split to evade accepted criteria.
 
@@ -168,10 +169,10 @@ Before implementation, resolve:
 
 1. Additional DG setting keys and remaining schema, thresholds and maximum bounds.
 2. Source-policy precedence beyond the approved VIP observe and overlap cases.
-3. Block expiry, violation windows and short-throttle behavior.
+3. Implement and verify the decided block and violation windows and remaining retry time; short-throttle behavior is deferred.
 4. Authenticated proxy topology, malformed-input policy and output aliases.
 5. Secure runtime bridge, reset semantics and SMTP architecture/trigger.
-6. Numerical performance budget, exact QA scope/window and release split.
+6. Exact QA scope/window; the numerical performance budget is deferred.
 7. Final infographic selection and full-suite PyST command.
 
 ## Topic-7: References

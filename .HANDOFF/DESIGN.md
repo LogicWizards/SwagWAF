@@ -11,6 +11,7 @@
 # UPDATED:  261213 BY: Copilot-SDK.VSCode::SwagWAF - accepted v0.4 design scope
 # UPDATED:  261214 BY: Joe Negron - LogicWizards
 # UPDATED:  261215 BY: Joe Negron - LogicWizards
+# UPDATED:  261218 BY: Joe Negron - LogicWizards
 # VERSION:  0.4.0.1
 # TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: JN
@@ -322,3 +323,11 @@ The owner selected rejection of affected requests with a bounded diagnostic
 when the configured trusted-proxy group has the wrong type or cannot be read.
 An absent optional group uses the peer. The local implementation returns 503;
 post-change tests and device behavior remain unverified.
+
+## Decision-40: Timers and Reset Scope
+
+The [owner's 261217 decisions](SESSIONS/261216-acceptance-discovery-gap-analysis/README.md#owner-decisions-261217-for-the-delivery-agent) select fixed block expiry from the initial block, actual remaining seconds for `retry_after` and `Retry-After`, and a violation window fixed from its first violation. Unblock/reset requires an explicit VIP, IP, or VIP+IP scope; all-VIPs operations require an explicit flag and confirmation. IP-only cross-VIP semantics still need a precise contract. Implementation and target behavior remain unverified.
+
+## Decision-41: Release Scope and HA Sync
+
+The owner deferred the short-throttle feature and numerical performance budget to v0.4.2, while retaining notifications in v0.4.1 and requesting that device timings be recorded without a v0.4.1 budget gate. SwagWAF tools must not trigger config-sync; sync is an operator action through the console or dashboard. The proposed pre-write guard and replaceable state reader, and their outstanding authorization and discovery, are recorded in the [HA assessment](SESSIONS/261216-acceptance-discovery-gap-analysis/HA-SYNC-ASSESSMENT.md#owner-direction-261217-1132-supersedes-the-open-abc-question). Rollout uses blue/green cutover and an isolated-VIP canary with separately authorized rollback.

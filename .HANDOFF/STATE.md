@@ -39,13 +39,16 @@
 | Wrap test evidence | [Offline results and mock boundaries](SESSIONS/261216-v041-delivery-continuation/TESTING.md) |
 | Early QA snapshot | [Preflight and tester return template](SESSIONS/261217-v041-qa-preflight/README.md) |
 | Latest independent QA handoff | [Device compile, regression and owner decisions](SESSIONS/261216-acceptance-discovery-gap-analysis/README.md#delivery-handoff-261218) |
+| QA processing handback | [Reconciliation, blockers and next actions](SESSIONS/261218-qa-handoff-processing/README.md) |
 | Relations-table example | [AI-Labs: session logs as training data](https://github.com/wwwizards/ai-labs/blob/main/observations/patterns/260527-pickaxe-session-logs-as-training-data.md) (remote path inferred; availability not verified) |
 
 ## Current phase: independent QA feedback, 261218
 
 The independently tested iRule source is commit `85b1c35de6da2e074a5be7291435e215052292c2`; its git blob SHA-256 is `3b222f2a41a26e443b2a91dd497a48ca438fc1a3a60bde0f8c0336ac3c108ab5`. It passed verify-only compilation on the QA standby, with controls. The full PyST regression is **not green**: 59 passed, one failed on the Windows snapshot-permission check, and five post-deploy cases were skipped; exit 1. No deployment, runtime traffic test, SIEM verification or release acceptance is implied.
 
-The delivery agent should read the [QA handoff](SESSIONS/261216-acceptance-discovery-gap-analysis/README.md#delivery-handoff-261218) and [owner HA direction](SESSIONS/261216-acceptance-discovery-gap-analysis/HA-SYNC-ASSESSMENT.md#owner-direction-261217-1132-supersedes-the-open-abc-question), address the Windows snapshot access policy and missing compatibility gates, and return a new commit for QA. Owner decisions and remaining device, rollback and acceptance gates are recorded there. Publishing this handoff is not approval for device changes or production deployment.
+The [owner's decisions](SESSIONS/261216-acceptance-discovery-gap-analysis/README.md#owner-decisions-261217-for-the-delivery-agent) and [HA direction](SESSIONS/261216-acceptance-discovery-gap-analysis/HA-SYNC-ASSESSMENT.md#owner-direction-261217-1132-supersedes-the-open-abc-question) are reflected in the [specification](SPEC-v0.4.x.md), [design decisions](DESIGN.md#decision-40-timers-and-reset-scope) and [evidence matrix](ACCEPTANCE-v0.4.x.md). Performance budget and short throttle are deferred to v0.4.2; notifications remain in v0.4.1.
+
+**Next:** review this local documentation reconciliation, then agree the test plan and Windows snapshot access policy before a blocker-fix pivot. The final candidate still needs the remaining implementation, complete regression, independent review, approved visuals, tester handback and authorized device/rollback evidence. The [AS-BUILT checklist](../docs/testing-v04-device.md#as-built-checklist) is not executed. This processing is not authorization for a new fix, push, device work or deployment; see the [protocol](PROTOCOL.md#delivery-workflow).
 
 ## Earlier phase: early QA handoff preparation
 
