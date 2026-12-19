@@ -45,10 +45,13 @@
 | QA processing handback | [Reconciliation, blockers and next actions](SESSIONS/261218-qa-handoff-processing/README.md) |
 | iRule timer correction | [Local implementation and test evidence](SESSIONS/261218-MAC09-iRule-Timers/README.md) |
 | Latest ADM01 review | [Windows regression and delivery feedback](SESSIONS/261219-ADM01-v041-Review/README.md) |
+| ADM01 regression recheck | [Fresh pull and repeated Windows regression](SESSIONS/261219-ADM01-Regression-Recheck/README.md) |
 | MAC-09 critical-path priorities | [Pushed feedback at `00a8acd`](https://github.com/LogicWizards/SwagWAF/blob/00a8acd/.HANDOFF/SESSIONS/261218-ADM01-MAC09-Critical-Path/FEEDBACK.md) |
 | Relations-table example | [AI-Labs: session logs as training data](https://github.com/wwwizards/ai-labs/blob/main/observations/patterns/260527-pickaxe-session-logs-as-training-data.md) (remote path inferred; availability not verified) |
 
 ## Current phase: ADM01 independent checkpoint review, 261219
+
+The subsequent [regression recheck](SESSIONS/261219-ADM01-Regression-Recheck/TESTING.md) confirmed the delivery remote was still at `08aac8a` and reproduced **75 passed, one failed, five skipped** on Windows. There was no new delivery delta or device evidence.
 
 Delivery commit `08aac8a` was pulled and reviewed in a separate worktree. Windows PyST found **75 passed, one failed, five skipped**; all 57 iRule stub tests passed. The failure is the existing snapshot POSIX mode assertion, not an effective Windows ACL result. The iRule version header was bumped to `0.4.0.3` on the local review branch and the same regression result was reproduced; this metadata-only checkpoint is not a release or target validation. See [review evidence](SESSIONS/261219-ADM01-v041-Review/TESTING.md) and [MAC-09 feedback](SESSIONS/261219-ADM01-v041-Review/FEEDBACK.md).
 
