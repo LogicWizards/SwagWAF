@@ -37,13 +37,14 @@
 # UPDATED: 260804  BY: JN (dev) - v0.3.8.1: policy field now carries an actionable
 #           verdict on EVERY event instead of an "N/A" fall-through - TLS version,
 #           rate-limit math, threat level, malicious-payload, and hardening stage;
-#           - retry_after values in 429 payloads derive from static::block_seconds
+#           - 429 retry_after fields and headers use the remaining wait
 #             and static::window_seconds instead of hardcoded literals
 # UPDATED: 261214 BY: Joe Negron - LogicWizards - align logged and forwarded
 #           client address; forwarded claims remain unverified
 # UPDATED: 261215 BY: Joe Negron - LogicWizards - align checkpoint version
 # UPDATED: 261216 BY: Joe Negron - LogicWizards
 # UPDATED: 261217 BY: Joe Negron - LogicWizards - Tcl compatibility
+# UPDATED: 261218 BY: Joe Negron - LogicWizards - cross-VIP block warning
 #--------------------------------------------------------------------------
 # FEATURES:
 # - Bot detection via rate limiting (sliding window, violation tracking)
@@ -58,6 +59,44 @@
 # - Cookie security (Secure + HttpOnly flags)
 # - JSON payload validation (AI API request inspection)
 #--------------------------------------------------------------------------
+
+proc swagwaf_warn_multi_vip_block {state_client vip context preference} {
+    set block_key "swagwaf:v0.4:block:[list $vip $state_client]"
+    if {[table lookup -notouch $block_key] ne "1"} {
+        return
+    }
+    set remaining [table timeout -remaining $block_key]
+    if {$remaining eq "" || $remaining <= 0} {
+        return
+    }
+
+    set index "swagwaf:v0.4:blocked-vips:$state_client"
+    table set -subtable $index $vip 1 $remaining $remaining
+    foreach other_vip [table keys -subtable $index -notouch] {
+        if {$other_vip eq $vip} {
+            continue
+        }
+        set other_key "swagwaf:v0.4:block:[list $other_vip $state_client]"
+        if {[table lookup -notouch $other_key] ne "1"} {
+            continue
+        }
+        set action "warn_only"
+        if {$preference eq "LOCAL_ONLY"} {
+            set action "local_block"
+        } elseif {$preference eq "GLOBAL"} {
+            set global_key "swagwaf:v0.4:global-block:$state_client"
+            table add $global_key 1 $remaining $remaining
+            set action "global_block"
+        }
+        set pair [lsort [list $vip $other_vip]]
+        set warning_key "swagwaf:v0.4:multi-vip-warning:[list $state_client $pair $preference]"
+        if {[table incr -notouch $warning_key] == 1} {
+            table timeout $warning_key 60
+            table lifetime $warning_key 60
+            log local0. "SWAGWAF|MULTI_VIP_BLOCK_WARNING|$context|other_vip=$other_vip|preference=$preference|action=$action|policy=\"WARNING: Potential Target: $other_vip\""
+        }
+    }
+}
 
 when RULE_INIT {
     # === RATE LIMITING CONFIG (Bot Detection) ===
@@ -241,7 +280,8 @@ when HTTP_REQUEST {
             violation_threshold $static::violation_threshold \
             violation_window_seconds $static::violation_window_seconds \
             block_seconds $static::block_seconds \
-            settings_cache_ms 1000]
+            settings_cache_ms 1000 \
+            cross_vip_action WARN_ONLY]
         set settings_invalid 0
         foreach settings_dg [list "/Common/dg_swagwaf_defaults" "${settings_vip}_DG"] {
             if {[class exists $settings_dg]} {
@@ -250,7 +290,7 @@ when HTTP_REQUEST {
                     set settings_invalid 1
                     break
                 }
-                foreach setting {max_requests window_ms violation_threshold violation_window_seconds block_seconds settings_cache_ms} {
+                foreach setting {max_requests window_ms violation_threshold violation_window_seconds block_seconds settings_cache_ms cross_vip_action} {
                     if {[catch {class match -name -- $setting equals $settings_dg} setting_name]} {
                         set settings_invalid 1
                         break
@@ -261,9 +301,16 @@ when HTTP_REQUEST {
                         break
                     }
                     if {$setting_value eq ""} { continue }
-                    if {![regexp {^[1-9][0-9]*$} $setting_value]} {
-                        set settings_invalid 1
-                        break
+                    if {$setting eq "cross_vip_action"} {
+                        if {[lsearch -exact {WARN_ONLY LOCAL_ONLY GLOBAL} $setting_value] < 0} {
+                            set settings_invalid 1
+                            break
+                        }
+                    } else {
+                        if {![regexp {^[1-9][0-9]*$} $setting_value]} {
+                            set settings_invalid 1
+                            break
+                        }
                     }
                     set swag_settings_next_v041($setting) $setting_value
                 }
@@ -290,6 +337,7 @@ when HTTP_REQUEST {
     set violation_threshold $swag_settings_values_v041(violation_threshold)
     set violation_window_seconds $swag_settings_values_v041(violation_window_seconds)
     set block_seconds $swag_settings_values_v041(block_seconds)
+    set cross_vip_action $swag_settings_values_v041(cross_vip_action)
     set window_start [expr {$now - $window_ms}]
     HTTP::header remove x-forwarded-for
     HTTP::header insert x-forwarded-for $true_client
@@ -445,17 +493,34 @@ when HTTP_REQUEST {
         # trusted sources must still pass through payload inspection below.
         table delete "swagwaf:v0.4:block:$state_scope"
         table delete "swagwaf:v0.4:viol:$state_scope"
-        log local0. "SWAGWAF|TRUSTED_SOURCE|$swag_ctx|matched=$trusted_source_match|action=rate_limit_bypass|policy=\"$trusted_source_policy\""
+        log local0. "SWAGWAF|TRUSTED_SOURCE|$swag_ctx|matched=$trusted_source_match|preference=$cross_vip_action|action=rate_limit_bypass|policy=\"$trusted_source_policy\""
     } else {
         # === CHECK IF IP IS BLOCKED ===
         # -notouch prevents blocked retries from extending the idle timeout.
-        if {[table lookup -notouch "swagwaf:v0.4:block:$state_scope"] eq "1"} {
-            log local0. "SWAGWAF|BLOCKED_REPEAT|$swag_ctx|policy=\"Active block; retry after $block_seconds secs\""
-            HTTP::respond 429 content "{\n  \"error\": \"rate_limit_exceeded\",\n  \"message\": \"Temporarily blocked for repeated abuse\",\n  \"retry_after\": $block_seconds\n}" "Content-Type" "application/json"
-            return
+        set block_key "swagwaf:v0.4:block:$state_scope"
+        if {[table lookup -notouch $block_key] eq "1"} {
+            set block_remaining [table timeout -remaining $block_key]
+            if {$block_remaining ne "" && $block_remaining > 0} {
+                call swagwaf_warn_multi_vip_block $state_client $settings_vip $swag_ctx $cross_vip_action
+                log local0. "SWAGWAF|BLOCKED_REPEAT|$swag_ctx|preference=$cross_vip_action|action=local_block|policy=\"Active block; retry after $block_remaining secs\""
+                HTTP::respond 429 content "{\n  \"error\": \"rate_limit_exceeded\",\n  \"message\": \"Temporarily blocked for repeated abuse\",\n  \"retry_after\": $block_remaining\n}" "Content-Type" "application/json" "Retry-After" $block_remaining
+                return
+            }
+        }
+        if {!$swag_observe_mode} {
+            set global_key "swagwaf:v0.4:global-block:$state_client"
+            if {[table lookup -notouch $global_key] eq "1"} {
+                set global_remaining [table timeout -remaining $global_key]
+                if {$global_remaining ne "" && $global_remaining > 0} {
+                    log local0. "SWAGWAF|GLOBAL_BLOCKED|$swag_ctx|preference=$cross_vip_action|action=global_block|policy=\"Active global block; retry after $global_remaining secs\""
+                    HTTP::respond 429 content "{\n  \"error\": \"rate_limit_exceeded\",\n  \"message\": \"Temporarily blocked for repeated abuse\",\n  \"retry_after\": $global_remaining\n}" "Content-Type" "application/json" "Retry-After" $global_remaining
+                    return
+                }
+            }
         }
         # === CLEANUP AND COUNT REQUEST TIMESTAMPS ===
         set req_count 0
+        set oldest_ts ""
         foreach ts [table keys -subtable "swagwaf:v0.4:ts:$state_scope"] {
             if {$ts < $window_start} {
                 table delete -subtable "swagwaf:v0.4:ts:$state_scope" $ts
@@ -463,30 +528,44 @@ when HTTP_REQUEST {
                 set ts_count [table lookup -notouch -subtable "swagwaf:v0.4:ts:$state_scope" $ts]
                 if {$ts_count ne ""} {
                     incr req_count $ts_count
+                    if {$oldest_ts eq "" || $ts < $oldest_ts} {
+                        set oldest_ts $ts
+                    }
                 }
             }
         }
         if {$req_count >= $max_requests} {
+            set retry_after_ms [expr {$window_ms - ($now - $oldest_ts)}]
+            set retry_after [expr {($retry_after_ms + 999) / 1000}]
+            if {$retry_after < 1} {
+                set retry_after 1
+            }
             # Record violation
             if {$swag_observe_mode} {
-                set v [table incr "swagwaf:v0.4:observe-viol:$state_scope"]
-                table timeout "swagwaf:v0.4:observe-viol:$state_scope" $violation_window_seconds
+                set violation_key "swagwaf:v0.4:observe-viol:$state_scope"
+                table add $violation_key 0 $violation_window_seconds $violation_window_seconds
+                set v [table incr -notouch $violation_key]
                 log local0. "SWAGWAF|WOULD_THROTTLE|$swag_ctx|$swag_source_cache_context|violations=$v|policy=\"Rate observe\""
                 if {$v >= $violation_threshold} {
                     log local0. "SWAGWAF|WOULD_BLOCK|$swag_ctx|$swag_source_cache_context|violations=$v|reason=rate_limit|policy=\"Rate observe\""
                 }
             } else {
-                set v [table incr "swagwaf:v0.4:viol:$state_scope"]
-                table timeout "swagwaf:v0.4:viol:$state_scope" $violation_window_seconds
+                set violation_key "swagwaf:v0.4:viol:$state_scope"
+                table add $violation_key 0 $violation_window_seconds $violation_window_seconds
+                set v [table incr -notouch $violation_key]
                 if {$v >= $violation_threshold} {
-                    # Block IP temporarily
-                    table set "swagwaf:v0.4:block:$state_scope" 1 $block_seconds
-                    log local0. "SWAGWAF|BLOCKED|$swag_ctx|violations=$v|reason=rate_limit|policy=\"Exceeded $req_count >= $max_requests; blocked $block_seconds secs after $v viol\""
-                    HTTP::respond 429 content "{\n  \"error\": \"rate_limit_exceeded\",\n  \"message\": \"Blocked for repeated abuse\",\n  \"retry_after\": $block_seconds\n}" "Content-Type" "application/json"
+                    table add $block_key 1 $block_seconds $block_seconds
+                    set block_remaining [table timeout -remaining $block_key]
+                    if {$block_remaining eq "" || $block_remaining < 0} {
+                        set block_remaining $block_seconds
+                    }
+                    call swagwaf_warn_multi_vip_block $state_client $settings_vip $swag_ctx $cross_vip_action
+                    log local0. "SWAGWAF|BLOCKED|$swag_ctx|violations=$v|reason=rate_limit|preference=$cross_vip_action|action=local_block|policy=\"Exceeded $req_count >= $max_requests; blocked $block_remaining secs after $v viol\""
+                    HTTP::respond 429 content "{\n  \"error\": \"rate_limit_exceeded\",\n  \"message\": \"Blocked for repeated abuse\",\n  \"retry_after\": $block_remaining\n}" "Content-Type" "application/json" "Retry-After" $block_remaining
                     return
                 }
                 log local0. "SWAGWAF|RATE_LIMITED|$swag_ctx|req_count=$req_count|violations=$v|policy=\"Exceeded $req_count >= $max_requests in $window_seconds secs\""
-                HTTP::respond 429 content "{\n  \"error\": \"rate_limit_exceeded\",\n  \"message\": \"Too many requests - slow down\",\n  \"retry_after\": $window_seconds\n}" "Content-Type" "application/json"
+                HTTP::respond 429 content "{\n  \"error\": \"rate_limit_exceeded\",\n  \"message\": \"Too many requests - slow down\",\n  \"retry_after\": $retry_after\n}" "Content-Type" "application/json" "Retry-After" $retry_after
                 return
             }
         }
@@ -533,14 +612,15 @@ when HTTP_REQUEST_DATA {
         log local0. "SWAGWAF|INJECTION_ATTEMPT|$swag_ctx|phrase=\"$matched_phrase\"|threat=$threat_level|policy=\"Threat Level: $threat_level\""
 
         if {$threat_level eq "HIGH"} {
-            set v [table incr $violation_key 3]
-            table timeout $violation_key $violation_window_seconds
+            table add $violation_key 0 $violation_window_seconds $violation_window_seconds
+            set v [table incr -notouch $violation_key 3]
             if {$v >= $violation_threshold} {
                 if {$swag_observe_mode} {
                     log local0. "SWAGWAF|WOULD_BLOCK|$swag_ctx|$swag_source_cache_context|violations=$v|reason=injection_threshold|policy=\"Rate observe\""
                 } else {
-                    table set "swagwaf:v0.4:block:$state_scope" 1 $block_seconds
-                    log local0. "SWAGWAF|BLOCKED|$swag_ctx|violations=$v|reason=injection_threshold|policy=\"Malicious Payload; Threat Level: $threat_level; blocked $block_seconds secs\""
+                    table add "swagwaf:v0.4:block:$state_scope" 1 $block_seconds $block_seconds
+                    call swagwaf_warn_multi_vip_block $state_client $settings_vip $swag_ctx $cross_vip_action
+                    log local0. "SWAGWAF|BLOCKED|$swag_ctx|violations=$v|reason=injection_threshold|preference=$cross_vip_action|action=local_block|policy=\"Malicious Payload; Threat Level: $threat_level; blocked $block_seconds secs\""
                 }
                 HTTP::respond 403 content "{\n  \"error\": \"forbidden\",\n  \"message\": \"Malicious payload detected\"\n}" "Content-Type" "application/json"
                 return
@@ -548,8 +628,8 @@ when HTTP_REQUEST_DATA {
             HTTP::respond 403 content "{\n  \"error\": \"forbidden\",\n  \"message\": \"Request rejected by security policy\"\n}" "Content-Type" "application/json"
             return
         } elseif {$threat_level eq "MEDIUM"} {
-            set v [table incr $violation_key 1]
-            table timeout $violation_key $violation_window_seconds
+            table add $violation_key 0 $violation_window_seconds $violation_window_seconds
+            set v [table incr -notouch $violation_key 1]
             HTTP::respond 400 content "{\n  \"error\": \"invalid_request\",\n  \"message\": \"Request rejected by security policy\"\n}" "Content-Type" "application/json"
             return
         } else {
@@ -564,14 +644,15 @@ when HTTP_REQUEST_DATA {
     foreach pattern $static::injection_patterns {
         if {[string match -nocase "*$pattern*" $payload_lower]} {
             log local0. "SWAGWAF|INJECTION_ATTEMPT|$swag_ctx|phrase=\"$pattern\"|threat=HIGH|dg=static_fallback|policy=\"Threat Level: HIGH\""
-            set v [table incr $violation_key 3]
-            table timeout $violation_key $violation_window_seconds
+            table add $violation_key 0 $violation_window_seconds $violation_window_seconds
+            set v [table incr -notouch $violation_key 3]
             if {$v >= $violation_threshold} {
                 if {$swag_observe_mode} {
                     log local0. "SWAGWAF|WOULD_BLOCK|$swag_ctx|$swag_source_cache_context|violations=$v|reason=injection_threshold|dg=static_fallback|policy=\"Rate observe\""
                 } else {
-                    table set "swagwaf:v0.4:block:$state_scope" 1 $block_seconds
-                    log local0. "SWAGWAF|BLOCKED|$swag_ctx|violations=$v|reason=injection_threshold|dg=static_fallback|policy=\"Malicious Payload; Threat Level: HIGH; blocked $block_seconds secs\""
+                    table add "swagwaf:v0.4:block:$state_scope" 1 $block_seconds $block_seconds
+                    call swagwaf_warn_multi_vip_block $state_client $settings_vip $swag_ctx $cross_vip_action
+                    log local0. "SWAGWAF|BLOCKED|$swag_ctx|violations=$v|reason=injection_threshold|dg=static_fallback|preference=$cross_vip_action|action=local_block|policy=\"Malicious Payload; Threat Level: HIGH; blocked $block_seconds secs\""
                 }
                 HTTP::respond 403 content "{\n  \"error\": \"forbidden\",\n  \"message\": \"Malicious payload detected\"\n}" "Content-Type" "application/json"
                 return

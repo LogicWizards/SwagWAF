@@ -9,6 +9,7 @@
 # CREATED:  260730 BY: JN
 # UPDATED:  260731 BY: Sol(GPT5.6)::Copilot:MAC-00
 # UPDATED:  261216 BY: Joe Negron - LogicWizards
+# UPDATED:  261219 BY: Joe Negron - LogicWizards
 # VERSION:  0.4.0.2
 # TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: JN
@@ -24,7 +25,7 @@ This is a **development inventory**, not a release or deployment guide. The cand
 
 - **✅** means the stated mechanism exists in the candidate; it does not mean all acceptance tests or device validation passed.
 - **25%** is a rough planning estimate: direction accepted, implementation still missing. **50%** means a meaningful subset exists but the stated scope remains incomplete. **0%** means no implementation identified. These estimates are not measurements, delivery dates or approval.
-- **DG** means data group; **VIP** means virtual server. The first six settings use hardcoded fallback → shared defaults DG → optional sparse VIP DG. Other entries say explicitly how they are changed.
+- **DG** means data group; **VIP** means virtual server. Numeric settings and `cross_vip_action` use hardcoded fallback → shared defaults DG → optional sparse VIP DG. Other entries say explicitly how they are changed.
 - Version is the earliest documented release or development checkpoint containing the feature, not necessarily the first commit that introduced the exact variable. `≤0.3.8` is a verified upper bound, not a claim that the option first appeared in v0.3.8; `unknown` is not a guess. `v0.4 draft` refers to this unreleased candidate.
 - Vendor notes show **similar mechanisms**, not equal defaults, algorithms or interchangeable security. **🤔** means not yet verified; **❌** means a specifically documented absence or non-applicability, with the reason stated. A ❌ for the two-second default does not mean the vendor lacks rate limiting. Plans, licenses and propagation differ. Links in the table identify the supporting documentation.
 - **Azure** below means Application Gateway WAF v2 unless Front Door is named. **F5 ASM** means licensed BIG-IP ASM/Advanced WAF; **F5 XC** means F5 Distributed Cloud, a separate product. Related controls marked in words are not claims of feature parity.
@@ -34,9 +35,10 @@ This is a **development inventory**, not a release or deployment guide. The cand
 | ✅ | `max_requests` | ≤v0.3.8; DG v0.4 draft | Requests per window; fallback **100**; shared/VIP DG. Maximum undecided. | [Requests per period][faq-cf-rate] | [Rate limit][faq-aws-rate] | [Threshold][faq-az-rate] | [Login-failure threshold][faq-f5-policy], not general request rate | [DDoS RPS threshold][faq-f5-xc-ddos], different trigger |
 | ✅ | `window_ms` | ≤v0.3.8; DG v0.4 draft | Rate window; fallback **2,000 ms**; shared/VIP DG. | ❌ [2 s unavailable][faq-cf-availability]; supported periods start at 10 s | ❌ [2 s unavailable][faq-aws-rate]; 60/120/300/600 s | [Sliding window][faq-az-rate]; exact 2 s availability 🤔 | [Login-detection period][faq-f5-policy]; general rate equivalent 🤔 | 🤔 |
 | ✅ | `violation_threshold` | ≤v0.3.8; DG v0.4 draft | Block after **5** violation points; rate and payload contribute. | 🤔 | 🤔 | 🤔 | [Login-failure threshold][faq-f5-policy]; combined points 🤔 | [Risk-score actions][faq-f5-xc-waf]; combined points 🤔 |
-| ✅ | `violation_window_seconds` | v0.3.8.1 dev; DG v0.4 draft | Violation idle timeout, **30 s**; fixed vs renewable open. | 🤔 | 🤔 | 🤔 | [Brute-force measurement period][faq-f5-policy]; point window 🤔 | 🤔 |
-| ✅ | `block_seconds` | ≤v0.3.8; DG v0.4 draft | Block idle timeout, **600 s**; expiry semantics open. | [Mitigation duration][faq-cf-rate] | [Action while over rate][faq-aws-enforce] | [Window-based action][faq-az-rate] | [Brute-force prevention duration][faq-f5-policy]; general timer 🤔 | [DDoS ACL: 20 min][faq-f5-xc-ddos]; different trigger |
+| ✅ | `violation_window_seconds` | v0.3.8.1 dev; DG v0.4 draft | Violation window, **30 s** by default, fixed from the first violation; device validation pending. | 🤔 | 🤔 | 🤔 | [Brute-force measurement period][faq-f5-policy]; point window 🤔 | 🤔 |
+| ✅ | `block_seconds` | ≤v0.3.8; DG v0.4 draft | Block duration, **600 s** by default, fixed from initial creation; device validation pending. | [Mitigation duration][faq-cf-rate] | [Action while over rate][faq-aws-enforce] | [Window-based action][faq-az-rate] | [Brute-force prevention duration][faq-f5-policy]; general timer 🤔 | [DDoS ACL: 20 min][faq-f5-xc-ddos]; different trigger |
 | ✅ | `settings_cache_ms` | v0.4 draft | Settings refresh age **1,000 ms**; subsequent requests; prior state retained. | 🤔 | [Propagation seconds–minutes][faq-aws-response]; not a cache setting | 🤔 | 🤔 | 🤔 |
+| 50% | `cross_vip_action` | v0.4 draft | Shared/VIP setting: `WARN_ONLY` (default), `LOCAL_ONLY`, or `GLOBAL`; GLOBAL acts after overlapping blocks are observed and honors destination exceptions. Local stubs only; untouched prior blocks may be missed. | 🤔 | 🤔 | 🤔 | 🤔 | 🤔 |
 | ✅ | `/Common/dg_swagwaf_defaults` | v0.4 draft | Optional shared string DG; missing/empty keys inherit fallback. | 🤔 | 🤔 | [Gateway policy][faq-az-policy]; field inheritance 🤔 | 🤔 | [LB WAF inherited by routes][faq-f5-xc-lb]; field inheritance 🤔 |
 | ✅ | `<full VIP path>_DG` | v0.4 draft | Sparse per-VIP setting overrides; other values inherit. | 🤔 | 🤔 | [Listener policy][faq-az-policy]; field inheritance 🤔 | 🤔 | [Per-route WAF][faq-f5-xc-lb]; field inheritance 🤔 |
 | ✅ | `trusted_sources_dg` | v0.3.8 | Source-named IP/CIDR group bypasses rate only; other protections remain. | [Targeted Skip][faq-cf-skip] | [Allow/Count][faq-aws-actions]; different termination | 🤔 | 🤔 | [Source rules and WAF controls][faq-f5-xc-service]; rate-only bypass 🤔 |
@@ -49,15 +51,15 @@ This is a **development inventory**, not a release or deployment guide. The cand
 | 50% | Numeric setting validation / maximums | v0.4 draft | Positive integers required; safe upper limits and further keys open. | [Period bounds vary by plan][faq-cf-availability] | [Min 10 requests; fixed windows][faq-aws-rate] | 🤔 | [Login threshold limits][faq-f5-policy]; not general rate | 🤔 |
 | 50% | Source modes and precedence | v0.4 draft | Observe and trusted bypass exist; deny and full precedence incomplete. | [Block/Skip/Log][faq-cf-actions] | [Allow/Block/Count][faq-aws-actions] | 🤔 | [Alarm/block][faq-f5-policy]; exact precedence 🤔 | [Ordered Allow/Deny/Next][faq-f5-xc-service]; exact parity 🤔 |
 | 50% | Outbound client-header aliases | v0.4 draft | Three aliases written; arbitrary selection and `Forwarded` remain open. | [Transforms][faq-cf-headers]; restrictions apply | [Custom headers][faq-aws-response]; selected actions | 🤔 | 🤔 | [Request header manipulation][faq-f5-xc-lb]; exact aliases 🤔 |
-| 50% | Rate response / `retry_after` | v0.3.8.1 dev | Configured seconds reported, not actual remaining time; customization open. | [Custom block response][faq-cf-rate]; remaining time 🤔 | [Custom block response][faq-aws-response]; remaining time 🤔 | 🤔 | 🤔 | [Direct route response][faq-f5-xc-lb]; rate response 🤔 |
-| 25% | Short-throttle threshold, duration, response, recovery | v0.4 draft | Deterrence required; values and behavior not implemented or decided. | [Throttle][faq-cf-rate]; plan/action limits | [Over-limit actions][faq-aws-enforce] | [Window throttling][faq-az-rate] | 🤔 | [DDoS mitigations][faq-f5-xc-ddos]; not equivalent |
-| 0% | Fixed vs renewable block expiry | v0.4 proposed | Existing creation can replace a block; fixed expiry not approved. Ordinary lookups use `-notouch`. | [Mitigation duration][faq-cf-rate]; renewal 🤔 | [Over-rate action][faq-aws-enforce]; different mechanism | [Window-based][faq-az-rate]; different mechanism | 🤔 | [DDoS ACL: 20 min][faq-f5-xc-ddos]; renewal 🤔 |
-| 0% | Fixed vs renewable violation window | v0.4 proposed | Existing violation timeout renews on increments; change undecided. | 🤔 | 🤔 | 🤔 | 🤔 | 🤔 |
+| 50% | Rate response / `retry_after` | v0.4 draft | Remaining seconds in the 429 JSON and `Retry-After` header; local stubs pass, device timing unverified. | [Custom block response][faq-cf-rate]; remaining time 🤔 | [Custom block response][faq-aws-response]; remaining time 🤔 | 🤔 | 🤔 | [Direct route response][faq-f5-xc-lb]; rate response 🤔 |
+| Deferred | Short-throttle threshold, duration, response, recovery | v0.4.2 | Owner deferred this feature to v0.4.2; behavior is not implemented. | [Throttle][faq-cf-rate]; plan/action limits | [Over-limit actions][faq-aws-enforce] | [Window throttling][faq-az-rate] | 🤔 | [DDoS mitigations][faq-f5-xc-ddos]; not equivalent |
+| 50% | Fixed block expiry | v0.4 draft | Local candidate fixes expiry from initial creation; device and concurrency validation remain open. | [Mitigation duration][faq-cf-rate]; renewal 🤔 | [Over-rate action][faq-aws-enforce]; different mechanism | [Window-based][faq-az-rate]; different mechanism | 🤔 | [DDoS ACL: 20 min][faq-f5-xc-ddos]; renewal 🤔 |
+| 50% | Fixed violation window | v0.4 draft | Local candidate fixes expiry from the first violation; device validation remains open. | 🤔 | 🤔 | 🤔 | 🤔 | 🤔 |
 | 25% | Scoped unblock / reset selectors | v0.4 draft | Secure bridge, selectors and clearing semantics undecided and unimplemented. | 🤔 | 🤔 | 🤔 | 🤔 | 🤔 |
-| 25% | Safe DG preview / snapshot / apply / readback | v0.4 draft | Workflow required; existing updater lacks safe preview/backup and disables TLS verification. | 🤔 | 🤔 | 🤔 | 🤔 | 🤔 |
+| 50% | Safe DG preview / snapshot / apply / readback | v0.4 draft | Candidate previews by default, verifies TLS and snapshots before applying; local mocks only and Windows snapshot access remains open. | 🤔 | 🤔 | 🤔 | 🤔 | 🤔 |
 | 0% | Notification mode / relay / retries | v0.4 proposed | SMTP and delivery policy require approval; no mail in request path. | 🤔 | 🤔 | 🤔 | 🤔 | 🤔 |
 
-`window_seconds` is a derived request-window timeout in the current request path, not a seventh independent DG setting. The `*_ready` variables are runtime detection results, not operator settings. The source-exception cache age (**1,000 ms**) and diagnostic suppression (**60 s**) are currently hard-coded, not supported DG keys. TLS versions, payload collection limit, violation-point weights and response hardening are also source behavior, not user-configurable DG settings in this candidate. Changing source is not the same as an approved per-VIP policy option.
+`window_seconds` is a derived request-window timeout in the current request path, not an independent DG setting. The `*_ready` variables are runtime detection results, not operator settings. The source-exception cache age (**1,000 ms**) and diagnostic suppression (**60 s**) are currently hard-coded, not supported DG keys. TLS versions, payload collection limit, violation-point weights and response hardening are also source behavior, not user-configurable DG settings in this candidate. Changing source is not the same as an approved per-VIP policy option.
 
 **Vendor references:** [Cloudflare rate parameters][faq-cf-rate] document plan-dependent request periods, actions and mitigation durations. [AWS rate settings][faq-aws-rate] document permitted windows and limits, not a SwagWAF-style violation counter. [Azure Application Gateway rate limiting][faq-az-rate] describes listener-separated counters and approximate window enforcement; [Front Door][faq-az-frontdoor] is a different product with separate edge counters. [F5 BIG-IP WAF policy schema][faq-f5-policy] supports configurable violation behavior, but the reviewed page does not establish a direct match for each timer above. F5 XC's DDoS controls, service policies, route controls and application firewall are related but separate mechanisms; the table identifies the relevant one. No ❌ is used where absence of the specifically named capability was not established.
 
@@ -84,23 +86,9 @@ The [comparison stylesheet](docs/swagwaf-preview.css) adds responsive widths, al
 
 ## Why can a blocked client receive an inaccurate retry time?
 
-**Applies to the current v0.4.1 candidate; device timing is not verified.** The default `block_seconds` is 600 seconds. The candidate's JSON response currently reports the configured 600 seconds even when some time has passed; this is not a measured remaining lifetime.
+Earlier code reported the configured interval rather than the time remaining. **The local v0.4.1 candidate changes this, but device timing is not verified.** The default `block_seconds` is 600 seconds. The selected policy fixes a block's expiry from its initial creation and returns the remaining seconds in the 429 JSON `retry_after` and `Retry-After` header. The violation window is separately fixed from the first violation.
 
-For example, if a block starts at 10:00 and would otherwise expire at 10:10, a client retrying at 10:09 has roughly 60 seconds remaining. The response still says `retry_after: 600`. A client that waits the full reported 600 seconds retries at 10:19, nine minutes after the example block would have expired. Actual expiry and concurrent behavior need authorized device tests.
-
-Ordinary blocked lookups already use `-notouch`: those retries do not renew the idle timeout. A separate block-creation path can replace an existing block, for example when requests already in flight complete later.
-
-### Fixed or renewable block?
-
-| Example | Fixed expiry from first block | Renewable on qualifying block creation |
-|---|---|---|
-| Block begins 10:00 for 10 minutes | Expires 10:10 | Initially expires 10:10 |
-| Later qualifying in-flight creation at 10:00:05 | Still 10:10 | Could move to 10:10:05 |
-| Ordinary blocked retry at 10:09 | Does not extend | Does not extend through the current `-notouch` lookup |
-
-Fixed expiry gives a more predictable recovery time; renewable expiry may keep a source blocked longer after qualifying activity. Either way, expiry does not exempt the source: subsequent traffic can trigger a new block. Shared NAT users may be affected together because an IP address is not an individual user identity.
-
-**Open choices:** fixed versus renewable expiry, and whether/how to report the actual remaining time. Neither is approved yet. The violation-counting window is a separate decision: changing it changes which violations accumulate toward a block. The timing examples are explanatory, not device test results or a promised policy.
+For example, if a 600-second block begins at 10:00, a retry at 10:09 should report about 60 seconds remaining. Subsequent blocked requests do not renew the block; after expiry, further traffic can trigger a new one. Local Tcl-stub tests cover these cases, but BIG-IP timing and concurrency still require authorized testing. Shared NAT users may be affected together because an IP address is not an individual user identity.
 
 ## What is the current version?
 
