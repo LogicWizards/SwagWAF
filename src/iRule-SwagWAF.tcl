@@ -10,7 +10,7 @@
 # REPO: https://github.com/LogicWizards/SwagWAF
 # COPYRIGHT: 2026 Joe Negron
 # LICENSE: GPL-3.0-only (see LICENSE file in repo)
-# VERSION:  0.4.0.2
+# VERSION:  0.4.0.3
 # TARGET:  SwagWAF v0.4.1 (draft)
 # CREATED: 260310 FOR: AppWorld 2026 iRules Contest
 # UPDATED: 260708  BY: JN - BIG-IP v17.x compat: matches_regex removed;
@@ -45,6 +45,7 @@
 # UPDATED: 261216 BY: Joe Negron - LogicWizards
 # UPDATED: 261217 BY: Joe Negron - LogicWizards - Tcl compatibility
 # UPDATED: 261218 BY: Joe Negron - LogicWizards - cross-VIP block warning
+# UPDATED: 261219 BY: Copilot-SDK.VSCode - LogicWizards - QA build checkpoint
 #--------------------------------------------------------------------------
 # FEATURES:
 # - Bot detection via rate limiting (sliding window, violation tracking)

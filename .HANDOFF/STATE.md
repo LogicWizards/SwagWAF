@@ -16,7 +16,8 @@
 # UPDATED:  261218 BY: Joe Negron - LogicWizards
 # UPDATED:  261218 BY: Joe Negron - LogicWizards - iRule timer correction
 # UPDATED:  261219 BY: Joe Negron - LogicWizards - checkpoint preparation
-# VERSION:  0.4.0.2
+# UPDATED:  261219 BY: Copilot-SDK.VSCode - LogicWizards - Windows review
+# VERSION:  0.4.0.3
 # TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: JN
 # TECHLEAD: JN
@@ -43,10 +44,17 @@
 | Latest independent QA handoff | [Device compile, regression and owner decisions](SESSIONS/261216-acceptance-discovery-gap-analysis/README.md#delivery-handoff-261218) |
 | QA processing handback | [Reconciliation, blockers and next actions](SESSIONS/261218-qa-handoff-processing/README.md) |
 | iRule timer correction | [Local implementation and test evidence](SESSIONS/261218-MAC09-iRule-Timers/README.md) |
+| Latest ADM01 review | [Windows regression and delivery feedback](SESSIONS/261219-ADM01-v041-Review/README.md) |
 | MAC-09 critical-path priorities | [Pushed feedback at `00a8acd`](https://github.com/LogicWizards/SwagWAF/blob/00a8acd/.HANDOFF/SESSIONS/261218-ADM01-MAC09-Critical-Path/FEEDBACK.md) |
 | Relations-table example | [AI-Labs: session logs as training data](https://github.com/wwwizards/ai-labs/blob/main/observations/patterns/260527-pickaxe-session-logs-as-training-data.md) (remote path inferred; availability not verified) |
 
-## Current phase: MAC-09 development checkpoint preparation, 261219
+## Current phase: ADM01 independent checkpoint review, 261219
+
+Delivery commit `08aac8a` was pulled and reviewed in a separate worktree. Windows PyST found **75 passed, one failed, five skipped**; all 57 iRule stub tests passed. The failure is the existing snapshot POSIX mode assertion, not an effective Windows ACL result. The iRule version header was bumped to `0.4.0.3` on the local review branch and the same regression result was reproduced; this metadata-only checkpoint is not a release or target validation. See [review evidence](SESSIONS/261219-ADM01-v041-Review/TESTING.md) and [MAC-09 feedback](SESSIONS/261219-ADM01-v041-Review/FEEDBACK.md).
+
+The cross-VIP pre-existing-block discovery gap remains open. The delivery and design branches independently assigned Decision-42 to different topics; reconcile both decisions and their references before integration. The current candidate has not been compiled or run on BIG-IP.
+
+## Earlier phase: MAC-09 development checkpoint preparation, 261219
 
 This checkpoint was prepared on `feature/v0.4-policy-control`, based at `6862500`; verify current commit and publication status using Git. The previous source at `85b1c35de6da2e074a5be7291435e215052292c2` (blob SHA-256 `3b222f2a41a26e443b2a91dd497a48ca438fc1a3a60bde0f8c0336ac3c108ab5`) passed verify-only compilation, but that result does not cover the timer or cross-VIP preference changes. The candidate supports WARN_ONLY, LOCAL_ONLY and GLOBAL through shared settings and per-VIP overrides; GLOBAL honors destination exceptions. The full local PyST suite passes 76 tests with five post-deploy tests skipped and zero failures, including 57 iRule Tcl-stub tests. No target compile or runtime test of the changed source has been performed.
 
