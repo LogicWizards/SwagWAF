@@ -46,10 +46,13 @@
 | iRule timer correction | [Local implementation and test evidence](SESSIONS/261218-MAC09-iRule-Timers/README.md) |
 | Latest ADM01 review | [Windows regression and delivery feedback](SESSIONS/261219-ADM01-v041-Review/README.md) |
 | ADM01 regression recheck | [Fresh pull and repeated Windows regression](SESSIONS/261219-ADM01-Regression-Recheck/README.md) |
+| Accelerated MAC-09 handback | [Frozen candidate and QA critical path](SESSIONS/261219-ADM01-Accelerated-Handback/README.md) |
 | MAC-09 critical-path priorities | [Pushed feedback at `00a8acd`](https://github.com/LogicWizards/SwagWAF/blob/00a8acd/.HANDOFF/SESSIONS/261218-ADM01-MAC09-Critical-Path/FEEDBACK.md) |
 | Relations-table example | [AI-Labs: session logs as training data](https://github.com/wwwizards/ai-labs/blob/main/observations/patterns/260527-pickaxe-session-logs-as-training-data.md) (remote path inferred; availability not verified) |
 
 ## Current phase: ADM01 independent checkpoint review, 261219
+
+The owner confirmed `WARN_ONLY` was already selected. The [accelerated handback](SESSIONS/261219-ADM01-Accelerated-Handback/README.md) prioritizes an exact candidate, explicit disposition of the warning discovery gap, and separately authorized isolated QA validation. It does not approve any scope deferral or production change.
 
 The subsequent [regression recheck](SESSIONS/261219-ADM01-Regression-Recheck/TESTING.md) confirmed the delivery remote was still at `08aac8a` and reproduced **75 passed, one failed, five skipped** on Windows. There was no new delivery delta or device evidence.
 
