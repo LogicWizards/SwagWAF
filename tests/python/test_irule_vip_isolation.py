@@ -7,7 +7,8 @@
 # UPDATED:  261215 BY: Joe Negron - LogicWizards
 # UPDATED:  261216 BY: Joe Negron - LogicWizards
 # UPDATED:  261218 BY: Joe Negron - LogicWizards
-# VERSION:  0.4.0.2
+# UPDATED:  261222 BY: Joe Negron - LogicWizards
+# VERSION:  0.4.1-rc.261222.1
 # TARGET:   SwagWAF v0.4.1 (draft)
 # --------------------------------------------------------------------------
 
@@ -655,7 +656,7 @@ class VipIsolationTests(unittest.TestCase):
             'puts "$control [HTTP::header count X-SwagWAF-Build] '
             '[HTTP::header X-SwagWAF-Build]"'
         )
-        self.assertEqual(output, "0 1 v0.4.1-qa-261221-01")
+        self.assertEqual(output, "0 1 v0.4.1-rc.261222.1")
 
     def test_invalid_canary_marker_setting_rejects_affected_vip(self):
         output = self.run_tcl(
@@ -1006,6 +1007,18 @@ class VipIsolationTests(unittest.TestCase):
             'puts "$first [llength [lsearch -all -inline $::messages "*MULTI_VIP_BLOCK_WARNING*"]]"'
         )
         self.assertEqual(output, "1 2")
+
+    def test_untouched_preexisting_block_is_invisible_until_retry(self):
+        output = self.run_tcl(
+            'table set "swagwaf:v0.4:block:[list /Common/app-a 192.0.2.10]" 1 600 600\n'
+            'set first [request /Common/app-b HTTP_REQUEST]\n'
+            'set blocked [request /Common/app-b HTTP_REQUEST]\n'
+            'set before [llength [lsearch -all -inline $::messages "*MULTI_VIP_BLOCK_WARNING*"]]\n'
+            'set retry [request /Common/app-a HTTP_REQUEST]\n'
+            'set after [llength [lsearch -all -inline $::messages "*MULTI_VIP_BLOCK_WARNING*"]]\n'
+            'puts "$first $blocked $before $retry $after"'
+        )
+        self.assertEqual(output, "200 429 0 429 1")
 
     def test_payload_block_warns_when_another_vip_is_blocked(self):
         output = self.run_tcl(

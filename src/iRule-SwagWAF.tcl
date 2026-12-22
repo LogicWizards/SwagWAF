@@ -10,7 +10,7 @@
 # REPO: https://github.com/LogicWizards/SwagWAF
 # COPYRIGHT: 2026 Joe Negron
 # LICENSE: GPL-3.0-only (see LICENSE file in repo)
-# VERSION:  0.4.0.2
+# VERSION:  0.4.1-rc.261222.1
 # TARGET:  SwagWAF v0.4.1 (draft)
 # CREATED: 260310 FOR: AppWorld 2026 iRules Contest
 # UPDATED: 260708  BY: JN - BIG-IP v17.x compat: matches_regex removed;
@@ -46,6 +46,7 @@
 # UPDATED: 261217 BY: Joe Negron - LogicWizards - Tcl compatibility
 # UPDATED: 261218 BY: Joe Negron - LogicWizards - cross-VIP block warning
 # UPDATED: 261221 BY: Joe Negron - LogicWizards - opt-in canary build marker
+# UPDATED: 261222 BY: Joe Negron - LogicWizards - candidate identity
 #--------------------------------------------------------------------------
 # FEATURES:
 # - Bot detection via rate limiting (sliding window, violation tracking)
@@ -697,7 +698,7 @@ when HTTP_RESPONSE {
     if {$static::debug} {log local0. "SWAGWAF|TRACE|src=[IP::client_addr]:$sport|dst=[IP::local_addr]:$dport|vip=[virtual name]|event=RESPONSE_HEADERS|policy=\"response hardening\""}
     if {[info exists swag_canary_build_header] && $swag_canary_build_header} {
         HTTP::header remove "X-SwagWAF-Build"
-        HTTP::header insert "X-SwagWAF-Build" "v0.4.1-qa-261221-01"
+        HTTP::header insert "X-SwagWAF-Build" "v0.4.1-rc.261222.1"
     }
  
     # Remove server fingerprinting headers
