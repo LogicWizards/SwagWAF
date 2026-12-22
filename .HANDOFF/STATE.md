@@ -16,6 +16,7 @@
 # UPDATED:  261218 BY: Joe Negron - LogicWizards
 # UPDATED:  261218 BY: Joe Negron - LogicWizards - iRule timer correction
 # UPDATED:  261219 BY: Joe Negron - LogicWizards - checkpoint preparation
+# UPDATED:  261222 BY: Joe Negron - LogicWizards - anonymous-canary continuation
 # VERSION:  0.4.0.2
 # TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: JN
@@ -43,10 +44,17 @@
 | Latest independent QA handoff | [Device compile, regression and owner decisions](SESSIONS/261216-acceptance-discovery-gap-analysis/README.md#delivery-handoff-261218) |
 | QA processing handback | [Reconciliation, blockers and next actions](SESSIONS/261218-qa-handoff-processing/README.md) |
 | iRule timer correction | [Local implementation and test evidence](SESSIONS/261218-MAC09-iRule-Timers/README.md) |
+| Anonymous-canary continuation | [Provisional checklist, marker and blockers](SESSIONS/261222-MAC09-Canary/README.md) |
 | MAC-09 critical-path priorities | [Pushed feedback at `00a8acd`](https://github.com/LogicWizards/SwagWAF/blob/00a8acd/.HANDOFF/SESSIONS/261218-ADM01-MAC09-Critical-Path/FEEDBACK.md) |
 | Relations-table example | [AI-Labs: session logs as training data](https://github.com/wwwizards/ai-labs/blob/main/observations/patterns/260527-pickaxe-session-logs-as-training-data.md) (remote path inferred; availability not verified) |
 
-## Current phase: MAC-09 development checkpoint preparation, 261219
+## Current phase: anonymous-canary continuation, 261222
+
+ADM01's [published handback](https://github.com/LogicWizards/SwagWAF/blob/488684f/.HANDOFF/SESSIONS/261221-ADM01-Anonymous-Canary-Handback/README.md) reports an anonymous IIS-backed VIP returning HTTP 200 on a production cluster, but the prior source was an experimental copy, not this candidate. Login troubleshooting is separate. The per-VIP-only marker and cache-freshness correction are in QA source checkpoint `d47507b5ebfa13063d3b6b356f731560a2c8d762`; the [post-commit local regression](SESSIONS/261222-MAC09-Canary/TESTING.md) reports 79 passes and five device-dependent skips. The narrow independent marker follow-up found no significant issues; final-release commit review remains open.
+
+The [production-canary release candidate and tester package](SESSIONS/261222-MAC09-Canary/README.md) gives the checkpoint commit, source hash, fixture, bounded checks, rollback and requested return. The owner directed production-canary testing now; operators must coordinate the exact target and test scope. Scoped reset/control, notifications, the data-group pre-write guard, pre-existing-block discovery and other acceptance gates remain open. No target compile, deployment, runtime test, HA/rollback exercise, SIEM receipt or visual approval is claimed.
+
+## Earlier phase: MAC-09 development checkpoint preparation, 261219
 
 This checkpoint was prepared on `feature/v0.4-policy-control`, based at `6862500`; verify current commit and publication status using Git. The previous source at `85b1c35de6da2e074a5be7291435e215052292c2` (blob SHA-256 `3b222f2a41a26e443b2a91dd497a48ca438fc1a3a60bde0f8c0336ac3c108ab5`) passed verify-only compilation, but that result does not cover the timer or cross-VIP preference changes. The candidate supports WARN_ONLY, LOCAL_ONLY and GLOBAL through shared settings and per-VIP overrides; GLOBAL honors destination exceptions. The full local PyST suite passes 76 tests with five post-deploy tests skipped and zero failures, including 57 iRule Tcl-stub tests. No target compile or runtime test of the changed source has been performed.
 
