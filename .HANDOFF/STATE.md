@@ -45,10 +45,16 @@
 | QA processing handback | [Reconciliation, blockers and next actions](SESSIONS/261218-qa-handoff-processing/README.md) |
 | iRule timer correction | [Local implementation and test evidence](SESSIONS/261218-MAC09-iRule-Timers/README.md) |
 | Anonymous-canary continuation | [Provisional checklist, marker and blockers](SESSIONS/261222-MAC09-Canary/README.md) |
+| Current candidate packet | [Revision, reproduction, proposed contracts and tester return](SESSIONS/261222-MAC09-Candidate/README.md) |
+| ADM01 parallel delivery | [Received packet at `6543f85`](https://github.com/LogicWizards/SwagWAF/blob/6543f85e1ddca67184e15065c18d1603c90d61ab/.HANDOFF/SESSIONS/261222-ADM01-Parallel-Delivery/README.md) |
 | MAC-09 critical-path priorities | [Pushed feedback at `00a8acd`](https://github.com/LogicWizards/SwagWAF/blob/00a8acd/.HANDOFF/SESSIONS/261218-ADM01-MAC09-Critical-Path/FEEDBACK.md) |
 | Relations-table example | [AI-Labs: session logs as training data](https://github.com/wwwizards/ai-labs/blob/main/observations/patterns/260527-pickaxe-session-logs-as-training-data.md) (remote path inferred; availability not verified) |
 
-## Current phase: anonymous-canary continuation, 261222
+## Current phase: parallel candidate continuation, 261222
+
+Fetched and read ADM01's `6543f85` packet and independent receipt. The new local source checkpoint is `d779583b1a1e659fcbfe38b450842675555908ae`, revision `0.4.1-rc.261222.1`, marker `v0.4.1-rc.261222.1` and LF SHA-256 `cf81a7de0f73be1bbe194efa9ed2ccd5a96129f8610b6680ba86c1d5aed9511a`. The post-commit macOS suite reports 80 passed and five skipped; the prior Windows candidate had one snapshot assertion failure. The [candidate packet](SESSIONS/261222-MAC09-Candidate/README.md) reproduces the old-block discovery gap and recommends bounded discovery, reset/control and notification contracts without claiming implementation or approvals. ADM01 owns deployment-helper and Windows snapshot work. The candidate commit is local until publication or transfer is verified.
+
+## Earlier phase: anonymous-canary continuation, 261222
 
 ADM01's [published handback](https://github.com/LogicWizards/SwagWAF/blob/488684f/.HANDOFF/SESSIONS/261221-ADM01-Anonymous-Canary-Handback/README.md) reports an anonymous IIS-backed VIP returning HTTP 200 on a production cluster, but the prior source was an experimental copy, not this candidate. Login troubleshooting is separate. The per-VIP-only marker and cache-freshness correction are in QA source checkpoint `d47507b5ebfa13063d3b6b356f731560a2c8d762`; the [post-commit local regression](SESSIONS/261222-MAC09-Canary/TESTING.md) reports 79 passes and five device-dependent skips. The narrow independent marker follow-up found no significant issues; final-release commit review remains open.
 

@@ -9,6 +9,7 @@
 # UPDATED:  261216 BY: Joe Negron - LogicWizards
 # UPDATED:  261217 BY: Joe Negron - LogicWizards
 # UPDATED:  261218 BY: Joe Negron - LogicWizards
+# UPDATED:  261222 BY: Joe Negron - LogicWizards
 # VERSION:  0.4.0.2
 # TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: Joe Negron - LogicWizards
@@ -19,6 +20,8 @@
 ## Status and authorization
 
 This is a test handoff, not permission to query, deploy, or test a device. The v0.4.1 candidate is **not code-complete**. Do not execute a test whose feature, policy choice, instrumentation, or approval is missing; mark it **BLOCKED**, not passed.
+
+The [current production-canary candidate packet](../.HANDOFF/SESSIONS/261222-MAC09-Candidate/README.md) maps local source commit `d779583b1a1e659fcbfe38b450842675555908ae`, revision `0.4.1-rc.261222.1`, marker `v0.4.1-rc.261222.1` and LF SHA-256 `cf81a7de0f73be1bbe194efa9ed2ccd5a96129f8610b6680ba86c1d5aed9511a`. This is not device or acceptance evidence. The packet supplies the scoped fixture, bounded commands, marker and retry expectations, rollback and results-return checklist. ADM01 owns the deployment helper and Windows snapshot investigation.
 
 The owner cannot authorize the Mac agent to execute code on F5 appliances. The separately authorized device tester must confirm the target, source, test window, approvals, and SIEM markers before any device query, mutation, or security test. An environment variable is not approval.
 
