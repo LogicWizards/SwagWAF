@@ -17,6 +17,7 @@
 # UPDATED:  261218 BY: Joe Negron - LogicWizards - iRule timer correction
 # UPDATED:  261219 BY: Joe Negron - LogicWizards - checkpoint preparation
 # UPDATED:  261219 BY: Copilot-SDK.VSCode - LogicWizards - Windows review
+# UPDATED:  261221 BY: Joe Negron - LogicWizards - anonymous canary handback
 # VERSION:  0.4.0.3
 # TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: JN
@@ -47,10 +48,15 @@
 | Latest ADM01 review | [Windows regression and delivery feedback](SESSIONS/261219-ADM01-v041-Review/README.md) |
 | ADM01 regression recheck | [Fresh pull and repeated Windows regression](SESSIONS/261219-ADM01-Regression-Recheck/README.md) |
 | Accelerated MAC-09 handback | [Frozen candidate and QA critical path](SESSIONS/261219-ADM01-Accelerated-Handback/README.md) |
+| Anonymous canary closeout | [Verified baseline, build marker and finite delivery](SESSIONS/261221-ADM01-Anonymous-Canary-Handback/README.md) |
 | MAC-09 critical-path priorities | [Pushed feedback at `00a8acd`](https://github.com/LogicWizards/SwagWAF/blob/00a8acd/.HANDOFF/SESSIONS/261218-ADM01-MAC09-Critical-Path/FEEDBACK.md) |
 | Relations-table example | [AI-Labs: session logs as training data](https://github.com/wwwizards/ai-labs/blob/main/observations/patterns/260527-pickaxe-session-logs-as-training-data.md) (remote path inferred; availability not verified) |
 
-## Current phase: ADM01 independent checkpoint review, 261219
+## Current phase: anonymous canary closeout, 261221
+
+Protected-application login still fails with the iRule detached, but the existing anonymous root returns HTTP 200 through the test VIP. A subsequent benign probe and collector snapshot show a working baseline with a SwagWAF attachment again. Authentication troubleshooting is no longer a prerequisite for HTTP-level iRule checks. The [new delivery handback](SESSIONS/261221-ADM01-Anonymous-Canary-Handback/README.md) requests one frozen candidate, a non-secret canary build marker and a finite tester package; it does not claim release acceptance or authorize active tests. The test VIP is on a production cluster. Final source identity, scoped test approval and remaining acceptance gates still apply.
+
+## Earlier phase: ADM01 independent checkpoint review, 261219
 
 The owner confirmed `WARN_ONLY` was already selected. The [accelerated handback](SESSIONS/261219-ADM01-Accelerated-Handback/README.md) prioritizes an exact candidate, explicit disposition of the warning discovery gap, and separately authorized isolated QA validation. It does not approve any scope deferral or production change.
 
