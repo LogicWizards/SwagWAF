@@ -43,6 +43,10 @@ proc IP::addr {address operation other} {
 proc TCP::client_port {} { return 12345 }
 proc TCP::local_port {} { return 443 }
 proc HTTP::method {} { return "GET" }
+proc HTTP::cookie {operation args} {
+    if {$operation eq "names"} { return {} }
+    error "unsupported cookie operation: $operation"
+}
 set ::uri "/"
 proc HTTP::uri {} { return $::uri }
 proc HTTP::payload {} { return "synthetic malicious payload" }
@@ -634,6 +638,56 @@ class VipIsolationTests(unittest.TestCase):
             '[request /Common/app-b HTTP_REQUEST] [request /Common/app-a HTTP_REQUEST]"'
         )
         self.assertEqual(output, "200 200 200 200 429 200")
+
+    def test_canary_marker_is_per_vip_and_replaces_backend_duplicates(self):
+        output = self.run_tcl(
+            'dict set ::groups /Common/dg_swagwaf_defaults '
+            '[dict create type string records [dict create canary_build_header 1]]\n'
+            'dict set ::groups /Common/canary_DG '
+            '[dict create type string records [dict create canary_build_header 1]]\n'
+            'request /Common/control HTTP_REQUEST\n'
+            'set ::headers [dict create]\n'
+            'request /Common/control HTTP_RESPONSE\n'
+            'set control [HTTP::header count X-SwagWAF-Build]\n'
+            'request /Common/canary HTTP_REQUEST\n'
+            'set ::headers [dict create x-swagwaf-build [list stale forged]]\n'
+            'request /Common/canary HTTP_RESPONSE\n'
+            'puts "$control [HTTP::header count X-SwagWAF-Build] '
+            '[HTTP::header X-SwagWAF-Build]"'
+        )
+        self.assertEqual(output, "0 1 v0.4.1-qa-261221-01")
+
+    def test_invalid_canary_marker_setting_rejects_affected_vip(self):
+        output = self.run_tcl(
+            'dict set ::groups /Common/canary_DG '
+            '[dict create type string records [dict create canary_build_header invalid]]\n'
+            'puts "[request /Common/canary HTTP_REQUEST] [request /Common/control HTTP_REQUEST]"'
+        )
+        self.assertEqual(output, "503 200")
+
+    def test_canary_marker_changes_without_waiting_for_settings_cache(self):
+        output = self.run_tcl(
+            'dict set ::groups /Common/canary_DG '
+            '[dict create type string records [dict create '
+            'max_requests 100 settings_cache_ms 999999 canary_build_header 1]]\n'
+            'request /Common/canary HTTP_REQUEST\n'
+            'set ::headers [dict create]\n'
+            'request /Common/canary HTTP_RESPONSE\n'
+            'set enabled [HTTP::header count X-SwagWAF-Build]\n'
+            'dict set ::groups /Common/canary_DG records canary_build_header 0\n'
+            'request /Common/canary HTTP_REQUEST\n'
+            'set ::headers [dict create]\n'
+            'request /Common/canary HTTP_RESPONSE\n'
+            'set disabled [HTTP::header count X-SwagWAF-Build]\n'
+            'dict set ::groups /Common/canary_DG records canary_build_header invalid\n'
+            'set invalid [request /Common/canary HTTP_REQUEST]\n'
+            'dict unset ::groups /Common/canary_DG records canary_build_header\n'
+            'set removed [request /Common/canary HTTP_REQUEST]\n'
+            'set ::headers [dict create]\n'
+            'request /Common/canary HTTP_RESPONSE\n'
+            'puts "$enabled $disabled $invalid $removed [HTTP::header count X-SwagWAF-Build]"'
+        )
+        self.assertEqual(output, "1 0 503 200 0")
 
     def test_cross_vip_preference_inherits_and_rejects_invalid_values(self):
         output = self.run_tcl(
