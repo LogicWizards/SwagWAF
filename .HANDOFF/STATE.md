@@ -17,7 +17,10 @@
 # UPDATED:  261218 BY: Joe Negron - LogicWizards - iRule timer correction
 # UPDATED:  261219 BY: Joe Negron - LogicWizards - checkpoint preparation
 # UPDATED:  261222 BY: Joe Negron - LogicWizards - anonymous-canary continuation
-# VERSION:  0.4.0.2
+# UPDATED:  261221 BY: Joe Negron - LogicWizards - ADM01 Windows receipt
+# UPDATED:  261222 BY: Joe Negron - LogicWizards - bounded deployment plan and handback terms
+# UPDATED:  261222 BY: Joe Negron - LogicWizards - parallel delivery packet
+# VERSION:  0.4.0.4
 # TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: JN
 # TECHLEAD: JN
@@ -29,6 +32,8 @@
 
 | Relation | Target |
 |---|---|
+| ADM01 candidate receipt | [Windows run, ACL evidence and device blockers](SESSIONS/261221-ADM01-Canary-Receive/README.md) |
+| Parallel MAC09 delivery | [Exact checkpoint, offline deliverables and decision boundaries](SESSIONS/261222-ADM01-Parallel-Delivery/README.md) |
 | Current requirements | [v0.4.x specification](SPEC-v0.4.x.md) |
 | Evidence and remaining gates | [Acceptance-to-evidence matrix](ACCEPTANCE-v0.4.x.md) |
 | Operator questions and comparisons | [FAQ](../FAQ.md) |
@@ -48,7 +53,19 @@
 | MAC-09 critical-path priorities | [Pushed feedback at `00a8acd`](https://github.com/LogicWizards/SwagWAF/blob/00a8acd/.HANDOFF/SESSIONS/261218-ADM01-MAC09-Critical-Path/FEEDBACK.md) |
 | Relations-table example | [AI-Labs: session logs as training data](https://github.com/wwwizards/ai-labs/blob/main/observations/patterns/260527-pickaxe-session-logs-as-training-data.md) (remote path inferred; availability not verified) |
 
-## Current phase: anonymous-canary continuation, 261222
+## Current phase: ADM01 Windows receipt, 261221
+
+**261222 parallel continuation:** owner requested ADM01's isolated helper/offline tests and asked what MAC09 can deliver meanwhile. The [self-contained packet](SESSIONS/261222-ADM01-Parallel-Delivery/README.md) assigns new candidate identity, bounded pre-existing-block reproduction/fix or proposal, precise control/notification contracts and acceptance reconciliation. It does not duplicate toolkit transport or grant live scope. This review branch carries the packet and independent receipt/evidence; MAC09 receipt and execution remain unconfirmed. Frozen policy source/tests remain unchanged.
+
+**261222 owner planning direction:** keep policy readiness separate from the bounded deployment-tool enabler. Exact iRule source upload, preserved ordered attachments and the minimum safe plan/apply/readback/restore path belong in a separate v0.4 helper, with per-VIP record preservation. Full toolkit refactor, repository extraction, dashboard/VSIX/MCP and AAP/AS3 are not prerequisites. Existing SwagWAF acceptance items still require evidence or explicit owner disposition. See the [toolkit planning handoff](https://github.com/LogicWizards/a2m8-f5/blob/main/.HANDOFF/SESSIONS/261222-swagwaf-deployment-mvp.md) (to-be; local draft, not published).
+
+**Owner protocol clarification:** wrap synchronizes local session/related 5-star/trestleboard records; a completed handback additionally includes a reviewed local commit, not necessarily publication. Explicitly name Git publication versus F5 deployment; save/sync and live test scope remain separate approvals. No implementation or live operation took place in this planning checkpoint.
+
+Fetched delivery `00ddf0c`; source/tests match requested checkpoint `d47507b5ebfa13063d3b6b356f731560a2c8d762` and its stated LF SHA-256. Independent Windows suite: **78 passed, one failed, five skipped**, all 60 iRule stub tests passing. The snapshot POSIX-mode failure remains; a synthetic Temp-based DACL probe found no broad-principal ACEs but does not establish effective access or private permissions at every configurable destination. Final delivery documentation redaction checks passed with zero replacements.
+
+Current collected attached source lacks the candidate marker and setting; anonymous HTTP 200 is not candidate acceptance. Compile/deployment/readback, marker opt-in and coordinated active tests remain BLOCKED. See the [ADM01 findings and consolidated operator actions](SESSIONS/261221-ADM01-Canary-Receive/README.md). No runtime source, device, IIS or directory configuration changed.
+
+## Earlier phase: anonymous-canary continuation, 261222
 
 ADM01's [published handback](https://github.com/LogicWizards/SwagWAF/blob/488684f/.HANDOFF/SESSIONS/261221-ADM01-Anonymous-Canary-Handback/README.md) reports an anonymous IIS-backed VIP returning HTTP 200 on a production cluster, but the prior source was an experimental copy, not this candidate. Login troubleshooting is separate. The per-VIP-only marker and cache-freshness correction are in QA source checkpoint `d47507b5ebfa13063d3b6b356f731560a2c8d762`; the [post-commit local regression](SESSIONS/261222-MAC09-Canary/TESTING.md) reports 79 passes and five device-dependent skips. The narrow independent marker follow-up found no significant issues; final-release commit review remains open.
 
