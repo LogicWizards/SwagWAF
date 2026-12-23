@@ -2,20 +2,49 @@
 
 ```
 # --------------------------------------------------------------------------
-# NOTES:    README.md
+# NOTES:  examples/data-groups/README.md
 # --------------------------------------------------------------------------
 # ABSTRACT: Deployment, governance, and automation guidance for optional
 #     SwagWAF jailbreak-pattern and trusted-source BIG-IP data groups.
 # CREATED:  260518 BY: JN
 # UPDATED:  260730 BY: JN
-# VERSION:  0.3.8
+# UPDATED:  261215 BY: Joe Negron - LogicWizards
+# UPDATED:  261216 BY: Joe Negron - LogicWizards
+# VERSION:  0.4.0.2
+# TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: JN
 # TECHLEAD: JN
 # --------------------------------------------------------------------------
 ```
 
-This directory contains reference material and examples for the BIG-IP data groups
-that extend SwagWAF's intelligence without requiring iRule edits.
+This directory contains reference material and examples for the BIG-IP data groups that extend SwagWAF's intelligence without requiring iRule edits.
+
+The [synthetic per-VIP source-exception example](example-vip_sources_DG.conf) documents the proposed v0.4.x record format. The development iRule includes unverified support; do not deploy the example as a working exception. The existing updater disables TLS verification and replaces groups without preview or backup, so it does not satisfy the v0.4.x deployment-control contract.
+
+## v0.4.1 settings examples
+
+These synthetic examples illustrate the candidate schema, not approved deployment settings. The shared group overrides hardcoded fallbacks; an optional VIP group contains only that VIP's overrides. Unspecified or empty values inherit. The candidate and deployment workflow still require device verification.
+
+```text
+ltm data-group internal /Common/dg_swagwaf_defaults {
+    records {
+        "window_ms" { data "2000" }
+        "settings_cache_ms" { data "1000" }
+    }
+    type string
+}
+```
+
+```text
+ltm data-group internal /Common/example-vip_DG {
+    records {
+        "max_requests" { data "200" }
+    }
+    type string
+}
+```
+
+The VIP value is illustrative, not a recommended threshold. Supported keys are `max_requests`, `window_ms`, `violation_threshold`, `violation_window_seconds`, `block_seconds`, and `settings_cache_ms`; configured values must be positive integers. See the [settings contract](../../.HANDOFF/SPEC-v0.4.x.md#settings-and-source-policy).
 
 ---
 
@@ -31,12 +60,16 @@ tmsh load sys config merge file /path/to/dg_swagwaf_jailbreak_patterns.conf
 tmsh save sys config
 ```
 
-**Step 2 — Or push via REST** from any host with Python 3.6+:
+**Step 2 — Or use REST** from an authorized host with Python 3.6+. The default **preview** reads the destination without changing it. Stop for review before applying; the second invocation reads the current destination again.
 
 ```bash
-python3 update-dg.py <bigip-mgmt-ip> <username>
-# prompts for password — never passed as an argument
+python3 update-dg.py <bigip-mgmt-ip> <username> --ca-bundle /path/to/ca.pem
+# prompts for password — never passed as an argument; shows the diff only
+python3 update-dg.py <bigip-mgmt-ip> <username> --ca-bundle /path/to/ca.pem --apply
+# only after approval; existing groups are snapshotted before replacement
 ```
+
+> The updater has been verified against local mocks only. Rehearse it on a lab device ([Test 11](../../.HANDOFF/ACCEPTANCE-v0.4.x.md)) before relying on it.
 
 **Step 3 — Re-trigger RULE_INIT** so the iRule auto-detects the new data group:
 
@@ -67,10 +100,7 @@ curl -sk -X POST https://<vip>/api/v1/chat/completions \
 ### The data group is optional
 
 SwagWAF ships with a built-in static fallback list and works out of the box with no data group deployed. 
-> The DG functionality is the **upgrade path**, not a prerequisite.
-> -- use it when you want the rules to be managed by InfoSec or a RedTeam 
-> -- or need to be updated by someone who shouldn't be messing with iRules
->  -- or where you have a QA process that requires a (human in the loop) gate...  
+> The DG functionality is the **upgrade path**, not a prerequisite. -- use it when you want the rules to be managed by InfoSec or a RedTeam  -- or need to be updated by someone who shouldn't be messing with iRules -- or where you have a QA process that requires a (human in the loop) gate...
 
 | State | What happens |
 |---|---|
@@ -85,8 +115,7 @@ Confirm in `/var/log/ltm`: `SwagWAF: dg_swagwaf_jailbreak_patterns loaded OK`
 
 ### Why use the data group (the governance story)
 
-The DG separates **enforcement logic** (the iRule — owned by networking/ops) from
-**detection intelligence** (the conf file — owned by InfoSec or SIEM teams).
+The DG separates **enforcement logic** (the iRule — owned by networking/ops) from **detection intelligence** (the conf file — owned by InfoSec or SIEM teams).
 
 - InfoSec can add, remove, or retune patterns without touching the iRule
 - Pattern changes go through Git, code review, and CI/CD like any other policy change
@@ -112,13 +141,9 @@ This is the same governance model that enterprise WAF platforms charge for.
 
 ## dg_swagwaf_jailbreak_patterns — Threat Levels
 
-Each record key is a **literal substring** matched against the **lowercased** request payload.
-The value is the threat level that controls the iRule's response:
+Each record key is a **literal substring** matched against the **lowercased** request payload. The value is the threat level that controls the iRule's response:
 
-> **BIG-IP v17.x compatibility note:** The `matches_regex` operator was removed from
-> `class match` in v17.x. SwagWAF now uses `contains` (literal substring matching).
-> Keys must be plain lowercase phrases — PCRE metacharacters (`(`, `)`, `|`, `.`, `*`, etc.)
-> are not interpreted and will be matched literally, likely producing no results.
+> **BIG-IP v17.x compatibility note:** The `matches_regex` operator was removed from `class match` in v17.x. SwagWAF now uses `contains` (literal substring matching). Keys must be plain lowercase phrases — PCRE metacharacters (`(`, `)`, `|`, `.`, `*`, etc.) are not interpreted and will be matched literally, likely producing no results.
 
 | Value | HTTP Response | Violation Points | Effect |
 |---|---|---|---|
@@ -148,16 +173,13 @@ ltm data-group internal /Common/dg_swagwaf_jailbreak_patterns {
 }
 ```
 
-The canonical file is [`dg_swagwaf_jailbreak_patterns.conf`](dg_swagwaf_jailbreak_patterns.conf).
-**Edit only that file** — `update-dg.py` reads it as the single source of truth.
+The canonical file is [`dg_swagwaf_jailbreak_patterns.conf`](dg_swagwaf_jailbreak_patterns.conf). **Edit only that file** — `update-dg.py` reads it as the single source of truth.
 
 ---
 
 ## dg_swagwaf_trusted_sources — Rate-Limit Exceptions
 
-The full SwagWAF rule consumes one canonical internal `type ip` data group. Do not
-maintain inline IP lists or per-rule exception groups. A record may be a host or CIDR;
-its value is policy metadata included in the ISA event.
+The full SwagWAF rule consumes one canonical internal `type ip` data group. Do not maintain inline IP lists or per-rule exception groups. A record may be a host or CIDR; its value is policy metadata included in the ISA event.
 
 ```text
 ltm data-group internal /Common/dg_swagwaf_trusted_sources {
@@ -170,8 +192,7 @@ ltm data-group internal /Common/dg_swagwaf_trusted_sources {
 }
 ```
 
-Required metadata fields for governed use are `owner`, `service`, `ticket`, and
-`expires`. Do not put secrets, pipes, quotes, or newlines in record values.
+Required metadata fields for governed use are `owner`, `service`, `ticket`, and `expires`. Do not put secrets, pipes, quotes, or newlines in record values.
 
 Deploy the POC artifact and verify readback:
 
@@ -188,8 +209,7 @@ grep 'dg_swagwaf_trusted_sources loaded OK' /var/log/ltm | tail
 grep 'SWAGWAF|TRUSTED_SOURCE' /var/log/ltm | tail
 ```
 
-The bypass applies only to rate limiting. TLS enforcement, XFF sanitation, payload
-inspection, response hardening, and structured ISA logging remain active.
+The bypass applies only to rate limiting. TLS enforcement, XFF sanitation, payload inspection, response hardening, and structured ISA logging remain active.
 
 ---
 
@@ -249,18 +269,43 @@ if {$limit_str ne ""} {
 
 ## Automation — update-dg.py
 
-[`update-dg.py`](update-dg.py) pushes a `dg_swagwaf_*.conf` artifact to BIG-IP via iControl REST.
-- It uses Python 3.6+ stdlib only — no pip installs required. 
+[`update-dg.py`](update-dg.py) previews, snapshots and applies a `dg_swagwaf_*.conf` artifact on BIG-IP via iControl REST.
+- It uses Python 3.6+ stdlib only — no pip installs required.
 - NOTE: BIG-IP v15+ ships Python 3.6.
-- It derives `type string` or `type ip` from the conf artifact.
+- It derives `type string` or `type ip` from the conf artifact and refuses to change a live group of a different type.
 - It preserves quoted record metadata values containing spaces and punctuation.
+- It validates the configuration before the password prompt. Invalid records exit 1 without a prompt or network call.
+- TLS verification is **on** by default. Use `--ca-bundle` for a private CA; `--insecure-lab` disables verification, prints a warning and is mutually exclusive with `--ca-bundle`.
+- IP records are canonicalized before comparison (bare IPv4 hosts become `/32`, IPv6 hosts `/128`). Route-domain suffixes (`%N`) are rejected rather than guessed.
 
 ```bash
-python3 update-dg.py <bigip-host> <username>              # default conf
-python3 update-dg.py <bigip-host> <username> <conf-file>  # explicit conf
+python3 update-dg.py <bigip-host> <username>                    # preview only (default)
+python3 update-dg.py <bigip-host> <username> <conf-file>        # explicit conf
+python3 update-dg.py <bigip-host> <username> --apply            # snapshot, apply once, verify
+python3 update-dg.py <bigip-host> <username> --snapshot-only    # snapshot the live group, stop
 # Password is prompted interactively
 # — never passed as an argument
 ```
+
+| Option | Effect |
+|---|---|
+| *(none)* | Preview. Reads the live group and prints the diff; changes nothing. A matching group is a no-op. |
+| `--apply` | Skip equal records. Snapshot before replacement; no snapshot on creation. Write once, compare readback and check HA sync. |
+| `--snapshot-only` | Write a snapshot of the live group and stop. |
+| `--snapshot-dir DIR` | Default `./dg-snapshots`. Requests 0700 on creation, not on existing directories. Files are created exclusively with mode 0600. |
+| `--ca-bundle PATH` | Trust this CA bundle for the management certificate. |
+| `--insecure-lab` | Disable TLS verification (lab only). |
+| `--timeout SEC` | Per-request timeout (default 30). |
+
+| Exit | Meaning |
+|---|---|
+| 0 | Preview, snapshot-only, no-op, or applied and verified. |
+| 1 | Configuration error, unreadable or wrong-type destination, failed pre-update snapshot, or rejected write. |
+| 2 | **Ambiguous** mutation outcome (transport failure or 5xx). Never retried; read the live group before acting. Command-line usage errors also return 2 before any request; check the diagnostic. |
+| 3 | Readback failed or did not match the intended content. |
+| 4 | Applied and read back, but HA sync was not verified. Common on an HA pair until config-sync runs. |
+
+What it does **not** do: it does not save the BIG-IP configuration, does not trigger an HA config-sync, and does not copy a group between devices (`copy-dg` is not implemented). Snapshots are local files holding the live records, so protect them.
 
 Trusted-source POC example:
 
@@ -270,17 +315,31 @@ python3 update-dg.py <bigip-host> <username> dg_swagwaf_trusted_sources.conf
 
 ```mermaid
 flowchart TD
-    A[update-dg.py] --> B[Parse dg_swagwaf_jailbreak_patterns.conf]
-    B --> C{Records found?}
-    C -->|No| X[Exit — ValueError]
-    C -->|Yes| D[PUT /mgmt/tm/ltm/data-group/internal/~Common~dg_swagwaf_jailbreak_patterns]
-    D --> E{HTTP status?}
-    E -->|2xx| G[Print: OK — N records updated]
-    E -->|404| F[POST /mgmt/tm/ltm/data-group/internal]
-    F --> H{HTTP status?}
-    H -->|2xx| G
-    H -->|Other| Y[Print: ERROR — status + body]
-    E -->|Other| Y
+    A[update-dg.py] --> B[Parse and validate conf, before any prompt]
+    B -->|Invalid| X[Exit 1: no prompt, no network]
+    B -->|Valid| C[GET live data group]
+    C -->|Unreadable or wrong type| X1[Stop before writing]
+    C -->|Read or 404| T{Snapshot only?}
+    T -->|Yes| SP[Save existing group or report failure and stop]
+    T -->|No| D{Live group vs conf}
+    D -->|Equal| N[NO-OP: exit 0]
+    D -->|Differs or 404| P[Print diff]
+    P --> Q{--apply?}
+    Q -->|No| R[PREVIEW ONLY: exit 0]
+    Q -->|Yes| M{Live group existed?}
+    M -->|Yes| S[Write snapshot 0600, never overwritten]
+    M -->|No: GET returned 404| V[No snapshot - POST once]
+    S -->|Failure| X1
+    S -->|Saved| U[PUT once]
+    U --> W{Result}
+    V --> W
+    W -->|4xx| Y[Rejected: exit 1]
+    W -->|5xx or transport failure| Z[AMBIGUOUS: exit 2, no retry, no fallback]
+    W -->|2xx| RB[GET readback and compare]
+    RB -->|Mismatch or failure| E3[Exit 3]
+    RB -->|Match| HA[GET cm/sync-status]
+    HA -->|In Sync or Standalone| OK[Exit 0]
+    HA -->|Anything else| E4[Exit 4: sync not verified]
 ```
 
 Alternative — import via `tmsh` directly on the BIG-IP:
@@ -289,4 +348,4 @@ Alternative — import via `tmsh` directly on the BIG-IP:
 tmsh load sys config merge file /path/to/dg_swagwaf_jailbreak_patterns.conf
 ```
 
-Recommended update cadence: CI/CD pipeline triggered by a Git push to this file.
+Do not trigger an apply from a Git push. Device validation and deployment approval are still required.

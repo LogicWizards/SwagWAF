@@ -8,7 +8,9 @@
 #     application-owner self-service workflow with approval and reconciliation.
 # CREATED:  260730 BY: JN
 # UPDATED:  260731 BY: Sol(GPT5.6)::Copilot:MAC-00
-# VERSION:  0.3.8
+# UPDATED:  261215 BY: Joe Negron - LogicWizards
+# VERSION:  0.4.0.1
+# TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: JN
 # TECHLEAD: JN
 # --------------------------------------------------------------------------
@@ -83,3 +85,10 @@ flowchart TD
 - Publish SIEM parsing examples that aggregate by hour, iRule, event, source, policy,
   reason, and threat without event-specific fallback expressions.
 - Add schema assertions to post-deploy tests before changing the production log contract.
+
+## Future Backlog: macOS Credential Integration
+
+- Investigate an explicitly approved macOS Keychain integration for future
+  appliance tooling. Do not expose credentials in chat, logs, or command
+  arguments. This is not a prerequisite for the current Windows-agent handoff;
+  local `tclsh` itself does not authenticate to BIG-IP.

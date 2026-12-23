@@ -17,7 +17,7 @@
 
 ## SBAR
 
-**Situation:** After F5QA-RH01 was upgraded from BIG-IP 17.1 to 17.5, monitoring
+**Situation:** After QA-F5-1 was upgraded from BIG-IP 17.1 to 17.5, monitoring
 sources generated repeated requests across many QA VIPs. SwagWAF blocked the sources,
 causing monitor failures and risking on-call alerts. The full rule and an independently
 created lite variant were both active.
@@ -28,9 +28,9 @@ and a nominal 600-second block idle timeout. No trusted-source data group was de
 
 **Assessment:**
 
-- `150.108.4.66` generated `HEAD /` requests across many VIPs and behaves like a WUG relay.
-- `150.108.2.177` generated `GET /ibi_apps/signin` through `/Common/Admin-SwagWAF_lite`.
-- `150.108.2.153` generated repeated `GET /` requests against X411QA.
+- `MONITOR-1` generated `HEAD /` requests across many VIPs and behaves like a WUG relay.
+- `MONITOR-2` generated `GET /ibi_apps/signin` through `/Common/Admin-SwagWAF_lite`.
+- `MONITOR-3` generated repeated `GET /` requests against QA-APP-2.
 - `table lookup "block:$ip"` touched the block entry on each retry, renewing its idle
   timeout indefinitely. `table lookup -notouch` corrects that behavior.
 - Raising `max_requests` does not remove an already-active block entry.
@@ -59,9 +59,9 @@ and a nominal 600-second block idle timeout. No trusted-source data group was de
 
 ## Validation Evidence
 
-- Full rule `RULE_INIT`: 260730 21:45:31 EDT on F5QA-RH01.
-- `SWAGWAF|TRUSTED_SOURCE` events showed `150.108.4.66` matching
-  `150.108.4.0/24` across multiple VIPs.
+- Full rule `RULE_INIT`: 260730 21:45:31 EDT on QA-F5-1.
+- `SWAGWAF|TRUSTED_SOURCE` events showed `MONITOR-1` matching
+  `MONITOR-NETWORK-1 (/24)` across multiple VIPs.
 - Local parser test returned DG metadata `('Common', 'dg_swagwaf_trusted_sources', 'ip')`
   and preserved the complete policy value.
 - User-reported device validation confirmed full-rule save/compile on BIG-IP 17.5,

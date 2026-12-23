@@ -1,5 +1,8 @@
 # Spec: Trusted-Source Policy POC
 
+The current v0.4.x feature proposal is [SPEC-v0.4.x.md](SPEC-v0.4.x.md).
+The v0.3.8 POC criteria below remain the historical acceptance record.
+
 ```
 # --------------------------------------------------------------------------
 # NOTES:    SPEC.md
@@ -8,7 +11,9 @@
 #     on the full SwagWAF iRule and its governed automation path.
 # CREATED:  260730 BY: JN
 # UPDATED:  260731 BY: Sol(GPT5.6)::Copilot:MAC-00
+# UPDATED:  261214 BY: Joe Negron - LogicWizards
 # VERSION:  0.3.8
+# TARGET:   SwagWAF v0.4.x (draft)
 # ARCHITECT: JN
 # TECHLEAD: JN
 # --------------------------------------------------------------------------

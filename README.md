@@ -8,7 +8,10 @@
 #     limitations, roadmap, and release history for SwagWAF.
 # CREATED:  260310 BY: JN
 # UPDATED:  260804 BY: Sol(GPT5.6)::Copilot:MAC-00
-# VERSION:  0.3.8.1
+# UPDATED:  261214 BY: Joe Negron - LogicWizards
+# UPDATED:  261216 BY: Joe Negron - LogicWizards
+# VERSION:  0.4.0.2
+# STAGE:    DRAFT
 # ARCHITECT: JN
 # TECHLEAD: JN
 # --------------------------------------------------------------------------
@@ -19,11 +22,30 @@
 
 SwagWAF is a lightweight F5 iRule designed to protect modern web traffic, REST APIs, SLM/LLM endpoints, and Retrieval-Augmented Generation (RAG) workloads from abuse, injection attacks, and rapid-fire automation. It offloads practical DevSecOps security hardening best practices to BIG-IP while adding AI-aware Layer 7 protections that smaller teams can deploy quickly without the cost and complexity of an enterprise-tier WAF. Validate it on the exact target TMOS release and traffic profile before production promotion.
 
+Contributions are welcome: see [CONTRIBUTING](CONTRIBUTING.md), the
+[code of conduct](CODE_OF_CONDUCT.md), and [security reporting](SECURITY.md).
+
+## Project guides
+
+| Guide | Purpose |
+|---|---|
+| [TRESTLE-BOARD.md](TRESTLE-BOARD.md) | Active project work and handoff status |
+| [AGENTS.md](AGENTS.md) | Short agent instructions and project entrypoint |
+| [AGENTS.md-FAQ.md](AGENTS.md-FAQ.md) | Human guide to agent-instruction files |
+| [.HANDOFF/PROTOCOL.md](.HANDOFF/PROTOCOL.md) | Durable project workflow and contributor handoff |
+
+This development branch is licensed under the [GNU General Public License
+version 3 only](LICENSE) (GPL-3.0-only). Previously published versions remain
+available under the licenses granted with those versions.
+
 ```bash
 SwagWAF/
 ├── README.md
 ├── FAQ.md
 ├── LICENSE
+├── CONTRIBUTING.md
+├── CODE_OF_CONDUCT.md
+├── SECURITY.md
 ├── .gitignore
 ├── src/
 │   └── iRule-SwagWAF.tcl   <-- ALL OF THE HEAVY LIFTING HAPPENS HERE!
@@ -38,6 +60,7 @@ SwagWAF/
 │   ├── curl/
 │   │   ├── test-commands.md
 │   │   └── test-swagwaf.sh     <-- automated assertion test script
+│   ├── redaction/             <-- synthetic contributor privacy examples
 │   └── data-groups/
 │       ├── README.md
 │       ├── dg_swagwaf_jailbreak_patterns.conf
@@ -254,7 +277,7 @@ These are design constraints, not bugs. An inference-layer solution addresses se
 
 > Set your VIP URL first — all commands below use `$VIP`:
 > ```bash
-> VIP="https://claimqa.erp.fordham.edu"   # full URL including https://
+> VIP="https://qa-app-1.example.test"   # replace with your authorized target
 > ```
 
 ```bash
@@ -348,7 +371,7 @@ curl -sk --tlsv1.1 --tls-max 1.1 $VIP/ -w "\nHTTP %{http_code}\n"
 * **Token budget enforcement** — proxy-layer token estimation with per-client quotas; addresses financial DoS via large high-cost payloads
 * **Conversation fingerprinting** — detect slow-roll multi-turn jailbreaks by correlating session state across requests
 * **Automated pattern feeds** — pipeline integration to pull updated signatures into `dg_swagwaf_*` groups from threat intelligence sources
-* **`update-dg.py` dry-run mode** — validate and diff patterns locally before pushing to BIG-IP; safe for CI/CD pipelines
+* **Data-group automation** — the [candidate updater](examples/data-groups/README.md#automation--update-dgpy) previews by default against a live destination, not offline. Device verification, copy support and approval for automated deployment remain open.
 
 ---
 

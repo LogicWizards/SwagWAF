@@ -2,19 +2,132 @@
 
 ```
 # --------------------------------------------------------------------------
-# NOTES:    STATE.md
+# NOTES:  .HANDOFF/STATE.md
 # --------------------------------------------------------------------------
-# ABSTRACT: Current v0.3.8 QA, release-wrap, evidence, and follow-up state.
+# ABSTRACT: Live v0.4.1 delivery status and historical v0.3.8 evidence.
 # CREATED:  260518 BY: JN
 # UPDATED:  260804 BY: Sol(GPT5.6)::Copilot:MAC-00
-# VERSION:  0.3.8.1
+# UPDATED:  261213 BY: Copilot-SDK.VSCode::SwagWAF - local v0.4 design checkpoint
+# UPDATED:  261213 BY: Copilot-SDK.VSCode::SwagWAF - publication IPv4 masking
+# UPDATED:  261214 BY: Joe Negron - LogicWizards
+# UPDATED:  261215 BY: Joe Negron - LogicWizards
+# UPDATED:  261216 BY: Joe Negron - LogicWizards
+# UPDATED:  261217 BY: Joe Negron - LogicWizards
+# UPDATED:  261218 BY: Joe Negron - LogicWizards
+# UPDATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards - governance session and worktree provenance
+# UPDATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards - MAC-09 critical-path handoff
+# VERSION:  0.4.0.2
+# TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: JN
 # TECHLEAD: JN
 # STAGE:    POST-RELEASE-DEVELOPMENT
 # --------------------------------------------------------------------------
 ```
 
-## Current Phase
+## Relations
+
+| Relation | Target |
+|---|---|
+| Current requirements | [v0.4.x specification](SPEC-v0.4.x.md) |
+| Evidence and remaining gates | [Acceptance-to-evidence matrix](ACCEPTANCE-v0.4.x.md) |
+| Operator questions and comparisons | [FAQ](../FAQ.md) |
+| Design decisions | [Design](DESIGN.md) |
+| Active delivery evidence | [261216 delivery continuation](SESSIONS/261216-v041-delivery-continuation/README.md) |
+| Earlier implementation handback | [261215 settings and identity handback](SESSIONS/261215-settings-identity-handback/README.md) |
+| Independent review handback | [261215 independent review](SESSIONS/261215-independent-review-handback/README.md) |
+| QA cases and AS-BUILT checklist | [Device testing and handback](../docs/testing-v04-device.md) |
+| Continuity protocol | [SwagWAF handoff protocol](PROTOCOL.md) |
+| Active project queue | [SwagWAF Trestle Board](../TRESTLE-BOARD.md) |
+| Current ADM01 design motion | [Age-encrypted Gist bridge proposal](SESSIONS/261218-ADM01-Age-Encrypted-Gist-Bridge-Design/README.md) |
+| MAC-09 expedited delivery feedback | [Critical-path handoff](SESSIONS/261218-ADM01-MAC09-Critical-Path/FEEDBACK.md) |
+| Delivery agent toolchain | [Shared terminal, test runner and publication checks](PROTOCOL.md#delivery-agent-toolchain) |
+| Wrap test evidence | [Offline results and mock boundaries](SESSIONS/261216-v041-delivery-continuation/TESTING.md) |
+| Early QA snapshot | [Preflight and tester return template](SESSIONS/261217-v041-qa-preflight/README.md) |
+| Latest independent QA handoff | [Device compile, regression and owner decisions](SESSIONS/261216-acceptance-discovery-gap-analysis/README.md#delivery-handoff-261218) |
+| QA processing handback | [Reconciliation, blockers and next actions](SESSIONS/261218-qa-handoff-processing/README.md) |
+| Relations-table example | [AI-Labs: session logs as training data](https://github.com/wwwizards/ai-labs/blob/main/observations/patterns/260527-pickaxe-session-logs-as-training-data.md) (remote path inferred; availability not verified) |
+
+## Current phase: independent QA feedback, 261218
+
+The independently tested iRule source is commit `85b1c35de6da2e074a5be7291435e215052292c2`; its git blob SHA-256 is `3b222f2a41a26e443b2a91dd497a48ca438fc1a3a60bde0f8c0336ac3c108ab5`. It passed verify-only compilation on the QA standby, with controls. The full PyST regression is **not green**: 59 passed, one failed on the Windows snapshot-permission check, and five post-deploy cases were skipped; exit 1. No deployment, runtime traffic test, SIEM verification or release acceptance is implied.
+
+The [owner's decisions](SESSIONS/261216-acceptance-discovery-gap-analysis/README.md#owner-decisions-261217-for-the-delivery-agent) and [HA direction](SESSIONS/261216-acceptance-discovery-gap-analysis/HA-SYNC-ASSESSMENT.md#owner-direction-261217-1132-supersedes-the-open-abc-question) are reflected in the [specification](SPEC-v0.4.x.md), [design decisions](DESIGN.md#decision-40-timers-and-reset-scope) and [evidence matrix](ACCEPTANCE-v0.4.x.md). Performance budget and short throttle are deferred to v0.4.2; notifications remain in v0.4.1.
+
+**Next for MAC-09:** reconcile the owner's report that public-facing apps are healthy with the exact active source hash; the available QA record is a verify-only compile and does not identify a deployed candidate. Resolve the Windows snapshot ACL regression without weakening its security assertion, complete accepted timer/reset behavior, then run the full suite on the exact candidate. ADM01 cannot give a completion thumbs-up from the existing results: regression has one failure and five post-deploy skips. Independent review, approved visuals, tester handback and separately authorized device/rollback evidence remain open. The [AS-BUILT checklist](../docs/testing-v04-device.md#as-built-checklist) is not executed.
+
+**Working-tree provenance:** The current uncommitted edits to `src/iRule-SwagWAF.tcl` and `tests/python/test_irule_vip_isolation.py` were made by the assistant in an earlier session, not by the owner. They are exploratory and are not part of the independently tested candidate or an accepted delivery. Keep them separate from this documentation session; do not stage or publish them without explicit owner direction. The untracked QA helper scripts and result file are environment-specific and must also remain out of publication.
+
+## Earlier phase: early QA handoff preparation
+
+The development snapshot `d22211639d9d68650c79d38c93ea07fdb1658fcf` was on `feature/v0.4-policy-control`. At that checkpoint, the [early QA handoff](SESSIONS/261217-v041-qa-preflight/README.md) separated optional, separately authorized compile and offline testing from the code-complete final handback. The [acceptance matrix](ACCEPTANCE-v0.4.x.md) and remaining gates still apply.
+
+The owner requested a wrap and commit of the QA documentation refresh. This is historical checkpoint context; see the current phase above for subsequent publication and tester results. Remaining implementation, final review, approved visuals and acceptance stay open.
+
+## Earlier phase: v0.4.1 MAC-09 implementation
+
+**Active continuation, 261216: not code-complete.** The implementation agent received the acceptance brief. See the [readback and known tensions](SESSIONS/261216-v041-delivery-continuation/README.md#261216-acceptance-to-implementation-readback). The [local protocol](PROTOCOL.md) remains pinned to v0.5. Keep session evidence current at each material checkpoint and preserve the record at wrap.
+
+**Wrap awaiting review:** `feature/v0.4-policy-control` is based on the published development checkpoint `9a02e6e`. The data-group updater, tests and associated documentation are local changes. Review all changes in GitKraken or GitLens before commit. The earlier push approval covered only that checkpoint. No new push, final review, QA handback or deployment is authorized.
+
+On 261216 the full offline PyST run on checkpoint `0.4.0.2` discovered 52 tests: 47 passed, five device tests skipped, zero failures/errors, exit 0. Python was 3.12.5 and PyST was 0.1.4. The source SHA-256 before and after the run was `307fcfd837819534a92a0cb2cf38c21b3675ecf0f55fd58cf8b82df03a5282e5`; this identifies the source tested locally, not a compiled or deployed iRule. Unfulfilled requirements and unverified behavior remain in the [acceptance matrix](ACCEPTANCE-v0.4.x.md). After the safe data-group updater slice, a rerun on 261217 01:49:06 UTC discovered 65 tests: 60 passed, five device tests skipped, zero failures/errors (the source hash above predates that slice).
+
+**Acceptance-Criterion-11 [AC-11] Data-group operations (50%, local only):** the [updater](../examples/data-groups/update-dg.py) previews by default with TLS verification enabled. An approved change snapshots an existing destination before one write, compares readback and checks high-availability sync. A missing destination has no snapshot. The [test record](SESSIONS/261216-v041-delivery-continuation/TESTING.md) explains the in-memory stand-in. Live transport, sync response shape and device behavior remain unverified; `copy-dg` is not implemented.
+
+The proxy peer/client bypass guard now compares same-family IP addresses rather than relying only on textual equality. A synthetic IPv6 spelling regression failed before the change and passed afterward; comparison failures reject with a bounded diagnostic. Two further [state-identity regressions](SESSIONS/261216-v041-delivery-continuation/README.md#261216-ipv6-state-identity) failed before internal IPv6 normalization and passed afterward. Local stubs cover equivalent spellings, mapped IPv6, route domains and separate address families. Target IP parsing and table behavior remain unverified.
+
+The [evidence map](ACCEPTANCE-v0.4.x.md#acceptance-matrix) covers all 21 criteria, including missing implementation and decisions. The [AS-BUILT checklist](../docs/testing-v04-device.md#as-built-checklist) is ready for review, not executed. Sequential local tests cannot prove HTTP/2 stream isolation; see [tester preparation](SESSIONS/261216-v041-delivery-continuation/README.md#261216-evidence-and-tester-preparation).
+
+The owner requested a reviewable [configuration inventory and timer FAQ](../FAQ.md#what-can-i-configure-in-the-v041-candidate) before wrapping. Its separate Cloudflare, AWS, Azure Application Gateway, F5 ASM and F5 Distributed Cloud columns distinguish documented differences from unknowns. Completion estimates are coarse planning judgments, not test results. Vendor comparisons marked unknown need further research. Fixed versus renewable expiry, accurate remaining time and the violation window remain separate decisions; none was approved by this documentation update. On 261216 the owner lifted the earlier remote-push hold and requested a checkpoint commit and push of the staged work; this is not release or deployment approval.
+
+The owner requested compact preview/PDF layout and inline documentation changes. The [documentation checkpoint](SESSIONS/261216-v041-delivery-continuation/README.md#261216-documentation-todos-and-responsive-preview) records the completed edits and local checks. The browser fixture fits at tested widths, but actual VS Code and Markdown Preview Enhanced rendering, PDF export and owner visual approval remain unverified.
+
+**Planning:** the [remaining-work estimate](SESSIONS/261216-v041-delivery-continuation/README.md#261216-estimate-and-parallel-continuation) is a low-confidence 70–154 active bot-hours, including a modest allowance for competitor-informed additions, not a calendar forecast. Parallelize independent slices with explicit file ownership and integrate results before testing; do not imply that additional agents waive owner decisions, target authorization or any acceptance gate.
+
+**Next:** wait for owner review. Block expiry, violation windows, short throttling, control/reset semantics and notification policy still need decisions. All 21 criteria remain open. The final tested commit requires independent review, approved visuals and a code-complete tester handback before authorized device evidence can be collected.
+
+## Earlier implementation checkpoints
+
+**Incoming handback, 261215:** resume implementation, not deployment. Start with the [independent review wrap and delivery direction](SESSIONS/261215-independent-review-handback/README.md) and Decision-36 in DESIGN. Reviewed source baseline is `4683fb2`; this wrap changes documentation only. The owner closed the proxy-rate decision: trusted proxy input selects the resolved client for throttling, not the proxy collectively. Earlier pending-rate-key and True-Client-IP notes are historical. Device and end-to-end acceptance returns to the independent tester after delivery; no new device authorization is implied.
+
+The local feature branch is based on `b46b5b3`; accepted policy decisions are recorded in [DESIGN](DESIGN.md) and the [v0.4.x spec](SPEC-v0.4.x.md). The owner selected v0.4.1 as the target; existing branch and document filenames remain unchanged. This does not constitute a release or tag. The owner reports v0.3.8 is deployed in QA and PROD; the exact deployed source has not been independently verified in this session. No device or deployed policy changes have been made here.
+
+Offline baseline: Python 3.14.3 and PyST 0.1.4 discovered 10 tests; five parser tests passed and five device tests were skipped without authorization. Exit status was 0. This is not device or completion evidence. The exact local command and test IDs are retained in the session workspace.
+
+The owner cannot authorize this agent to run code on the F5 appliances. Device validation may be handed to another agent; it has not occurred in this session. Per-VIP runtime-state isolation, cold-start behavior, and same-millisecond counting have focused offline Tcl-stub tests; the rest of the feature remains incomplete. See the [acceptance evidence matrix](ACCEPTANCE-v0.4.x.md). Atomicity, device behavior, and performance remain unverified.
+
+The candidate source-exception implementation has local Tcl-stub tests for observe, trusted-source precedence, malformed records, existing blocks, and cache expiry and refresh. It has not been independently reviewed or compiled on BIG-IP; clock parsing and data-group behavior require target verification. It is not a deployable or code-complete candidate. The owner reaffirmed optional sparse per-VIP settings overrides; this does not approve additional schema details. See the [device test handoff](../docs/testing-v04-device.md) for prospective pass/fail criteria. Load and stress testing are deferred, not waived.
+
+Latest full offline run, before the handback checkpoint: Python 3.14.3, PyST 0.1.4, `env -u SWAGWAF_VIP -u SWAGWAF_RUN_SECURITY_TESTS -u PYST_MODE PYTHONDONTWRITEBYTECODE=1 python3 /path/to/ipscan/pyst.py -v --no-spinner`. It discovered 33 tests: 28 passed, five device tests skipped, zero failures/errors, exit 0. The local runner path and discovered test IDs are retained in the restricted session workspace. Skips are not integration evidence.
+
+The development branch is moving to GPL-3.0-only. The historical v0.3.8 snapshot retains its original MIT notice as historical evidence; previously published versions retain their granted licenses.
+
+The owner approved rewriting five unpublished checkpoints to correct Git identity metadata and the VIP-isolation checkpoint's co-author trailer. The original history remains on a local backup branch; the rewritten checkpoints preserve their file trees.
+
+## Cloudflare discovery: tester handoff
+
+**261215 owner clarification, current direction:** Cloud and AppSec confirmed that the approved Cloudflare path injects `X-Client-IP`, not the previously presumed `True-Client-IP`. Direct traffic uses the connection peer for the established backend address; approved Cloudflare traffic uses a validated `X-Client-IP`. Invalid, missing or duplicate required proxy input falls back to the peer with a bounded diagnostic and normal configured rate policy. **Enforcement confirmed 261215:** trusted-proxy DG membership permits the configured client-address input; throttle the resolved client, not the proxy collectively. Untrusted/direct peers retain peer-based throttling. Resolve once per request and reuse for forwarding, identity logs and enforcement; proxy membership must not confer a blanket rate bypass. Logging and other protections remain active. See the spec for consistent violation/block state. The `src` format remains open. Output compatibility must cover `X-Forwarded-For` and the owner's legacy `X-Forward-For`; inventory and formats for other aliases remain open. See [Topic-3 of the spec](SPEC-v0.4.x.md#topic-3-client-identity-and-backend-headers) for trust and test boundaries. The reviewed commit did not implement this input contract; the current uncommitted candidate attempts it.
+
+**Incident follow-up:** one blocked-request event showed an empty `xff` and `client_xff=(none)`. Its root cause and the backend header on allowed requests are not established. Correlate ingress, raw events, SIEM parsing and backend receipt during authorized testing; a later collector snapshot does not prove the exact incident-time source or profile behavior.
+
+The owner reported a Cloudflare WAF workaround and requested accelerated validation. Tagged v0.3.8 and the candidate were inspected locally; the deployed source and traffic path were not verified. Tagged v0.3.8 does not log `true_client` and rewrites outbound XFF to the connection peer. The owner subsequently requested the same forwarded address in logs and backend headers, or the peer when no address is forwarded.
+
+**Historical behavior at `4683fb2`, superseded:** the candidate selected the first incoming XFF address, or the peer if absent or invalid; it normalizes XFF and X-Custom-XFF to that address, logs its source and trust status on each request, and keeps rate enforcement keyed to the peer. Local stubs pass; BIG-IP and backend behavior are unverified. Forwarded XFF is explicitly unverified and can be spoofed, including by a direct client. Downstream security decisions must not treat it as authenticated. Per-request log volume is unmeasured. `True-Client-IP` input and its precedence are not implemented; the owner expects Cloudflare to inject that header.
+
+**Historical issue, superseded header assumption: `True-Client-IP` is ignored.** On 261215 the owner requested tracking this issue rather than delaying the initial QA/feedback handoff. If that header is present, the candidate still selects XFF or the connection peer; it does not select the value from `True-Client-IP`. The QA/UAT agent should confirm the actual Cloudflare header and traffic path with the cloud team and record the impact on the pilot. Tests requiring this input remain BLOCKED; this is not a waiver of acceptance criteria or production approval.
+
+Adding Cloudflare ranges to v0.3.8's shared trusted-source group would bypass rate limiting and clear matching source block/violation state across VIPs; it is not a per-VIP observe exception. No live group was changed. See the [Cloudflare discovery and device criteria](../docs/testing-v04-device.md#cloudflare-and-client-address-discovery) before any authorized testing or policy change.
+
+At the S04 checkpoint, the source and tests described above included later uncommitted changes. The next agent must verify the actual feature-branch HEAD and obtain the reviewed candidate commit or approved transfer, rather than assuming the S04 checkpoint contains the subsequent work. No deployment or security test was authorized for the Mac agent.
+
+## Prior Phase: v0.4.x design review
+
+Local branch `feature/v0.4-policy-control` starts at 961442e. This is a documentation-only review checkpoint, not a push, implementation or release. See [v0.4.x spec](SPEC-v0.4.x.md) and [discovery/Mac handoff](SESSIONS/261213-v04-discovery/README.md). Accepted choices and unresolved policy/test gates are recorded separately. Next: complete the approved publication checks, then continue from the feature branch. No iRule source, device, policy or infographic changes are included.
+
+Publication note: legacy handoff IPv4 references were masked under the owner-approved [public redaction rule](PROTOCOL.md#public-documentation-redaction). Versions, documentation examples and historical conclusions were preserved. This is not a complete repository/privacy or Git-history scrub.
+
+Branch correction: main at 961442e already includes development handoffs after PR #2 merged dev. The older main/dev descriptions below are historical evidence, not the branch state for this feature. Keep closed session records unchanged.
+
+## Prior v0.3.8 development and release evidence
 
 v0.3.8 is published and tagged. The full `/Common/ADMIN-SwagWAF` rule consumes the canonical trusted-source IP data group, logs structured events through F5 Syslog Forwarding to Sumo Logic, and uses `table lookup -notouch` so blocked retries do not renew the block idle timeout.
 
@@ -26,15 +139,15 @@ The public `v0.3.8` tag points to a handoff-free snapshot. `main` contains a lat
 - Sumo received full-rule `TRUSTED_SOURCE` events after cutover.
 - Authorized synthetic tests generated `INJECTION_ATTEMPT`, `BLOCKED`, and `BLOCKED_REPEAT` while trusted-source events continued, proving that the exception bypasses rate limiting without bypassing payload inspection.
 - A built-in fallback phrase was rejected with HTTP 400. MEDIUM-tier phrases reached the backend with HTTP 404, consistent with the optional tiered jailbreak-pattern DG being absent, uninitialized, or missing those records on this VIP.
-- PyST v0.1.4 discovered and ran `tests/python/test_post_deploy.py` through the working `/Users/jnegron9/DATA/miners/ipscan/pyst.py` runtime.
+- PyST v0.1.4 discovered and ran `tests/python/test_post_deploy.py` through the working `/path/to/ipscan/pyst.py` runtime.
 - Five offline parser tests in `tests/python/test_update_dg.py` passed, covering all 68 shipped records, escaped role keys, trusted-source metadata, and rejection of multiline and inline malformed records before destructive replacement.
 - A 260731 `tmsh list ltm rule ADMIN-SwagWAF` scrape matched the release source's behavior-critical trusted-source, `-notouch`, timeout, and logging paths. HTML-rendered `&#8212;` sequences in pasted comments were treated as transport substitutions, not source changes.
 
 ## v0.3.8.1 Dev Runtime Evidence
 
-- On 260804 the full enforcement barrage (`tests/swagwaf-barrage.sh`) ran against `claimqa.erp.fordham.edu` and produced: baseline pass (`404`), injection escalation `400 -> 403 -> 429` (`INJECTION_ATTEMPT -> BLOCKED -> BLOCKED_REPEAT`), a 140-request burst fully rejected while the IP block was active, a clean post-burst request returning `429` (IP-wide block confirmed), and a TLS 1.1 handshake rejection.
+- On 260804 the full enforcement barrage (`tests/swagwaf-barrage.sh`) ran against `qa-app-1.example.test` and produced: baseline pass (`404`), injection escalation `400 -> 403 -> 429` (`INJECTION_ATTEMPT -> BLOCKED -> BLOCKED_REPEAT`), a 140-request burst fully rejected while the IP block was active, a clean post-burst request returning `429` (IP-wide block confirmed), and a TLS 1.1 handshake rejection.
 - Sumo confirmed the deployed rule emits the v0.3.8.1 per-event `policy` verdicts: `INJECTION_ATTEMPT policy="Threat Level: HIGH"`, `BLOCKED policy="Malicious Payload; Threat Level: HIGH; blocked 600 secs"`, and `BLOCKED_REPEAT policy="Active block; retry after 600 secs"`. The 429 body returned `retry_after: 600`, matching `static::block_seconds`.
-- Those enforcement events logged `src=10.224.244.17` on `vip=CLAIMQA-F5_ERP_FORDHAM_EDU_443_FE_VIP` — the real VPN client, not the shared load-balancer/monitor source (`150.108.4.66`) seen on `TRUSTED_SOURCE` traffic — confirming the verified L4 peer is captured as the true source for directly connecting clients.
+- Those enforcement events logged `src=CLIENT-1` on `vip=QA-APP-1-VIP` — the real VPN client, not the shared load-balancer/monitor source (`MONITOR-1`) seen on `TRUSTED_SOURCE` traffic — confirming the verified L4 peer is captured as the true source for directly connecting clients.
 - Scope note: this validated direct-client capture and the per-event verdict schema on the live rule. A freshly compiled v0.3.8.1 still needs a controlled save/compile and a genuine proxy-scenario test to exercise `dg_swagwaf_trusted_proxies` XFF-based true-client derivation.
 - Committed to `dev` as the v0.3.8.1 checkpoint. Changed paths: `src/iRule-SwagWAF.tcl`, `README.md`, `FAQ.md`, `tests/README.md`, `tests/swagwaf-barrage.sh`, `examples/data-groups/dg_swagwaf_trusted_proxies.conf`, `.gitignore`, and this file.
 
@@ -56,18 +169,18 @@ The public `v0.3.8` tag points to a handoff-free snapshot. `main` contains a lat
 | SW-26 | Converge or retire `/Common/Admin-SwagWAF_lite` | Medium | Owner TBD | The independent variant must not gain a separate trusted-source policy. |
 | SW-27 | Build selective public v0.3.8 release commit | Complete | Agent/Joe | Published tag `v0.3.8` without `.HANDOFF`; stale handoffs were subsequently removed from `main`. |
 | SW-28 | Normalize the structured event envelope | Complete (dev) | Agent/ISA | Implemented on `dev`: every HTTP event logs one canonical `$swag_ctx` field set (`src`/`true_client`/`xff`/`client_xff`/`dst`/`vip`/`method`/`uri`) plus `policy`; injection `BLOCKED` events gained the missing `method`/`uri`. TLS handshake and response events keep their own field set because they fire outside the HTTP request context. Save/compile on BIG-IP 17.5 before promotion. |
-| SW-29 | Repeat controlled block-expiry validation | Medium | Joe | Sumo identified the synthetic source as `10.224.244.7`; access later returned, but a VPN source change was not ruled out. Record source before block, during retry, and after expiry. |
+| SW-29 | Repeat controlled block-expiry validation | Medium | Joe | Sumo identified the synthetic source as `CLIENT-2`; access later returned, but a VPN source change was not ruled out. Record source before block, during retry, and after expiry. |
 | SW-30 | Decide whether XFF-derived `true_client` drives enforcement | High | Joe/ISA | `dev` derives `true_client` from the left-most XFF only when the L4 peer is in optional `/Common/dg_swagwaf_trusted_proxies`, and uses it for LOGGING only. Open policy question: if real user traffic arrives through a proxy that is also a trusted source, those users currently bypass rate limiting entirely. Decide whether rate-limit keys and trusted-source matching should switch from the L4 peer to `true_client`. Do not change enforcement without ISA sign-off and device validation. |
 | SW-31 | Validate left-to-right XFF `true_client` capture behind a real proxy | High | Joe | Not started. Stand up a Podman + NGINX reverse proxy in front of the SwagWAF VIP with `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`. Add the proxy egress IP to `/Common/dg_swagwaf_trusted_proxies` and re-init the rule. Positive test: send a spoofed left-most XFF (e.g. `1.2.3.4, <proxy>`) and confirm SIEM shows `true_client=1.2.3.4` with `src=<proxy>`. Negative test: remove the proxy from the DG and confirm `true_client` falls back to the verified L4 peer (XFF ignored). This proves the v0.3.8.1 proxy-scenario path that the 260804 direct-client barrage did not exercise. |
 
 ## Provisional Expiry Evidence
 
-The 260731 Sumo query separated trusted monitor sources from the synthetic client. The monitor addresses `150.108.2.177`, `150.108.2.153`, and `150.108.4.66` emitted named trusted policies; synthetic tests came from untrusted source `10.224.244.7` with `policy=N/A` and generated two `INJECTION_ATTEMPT`, one `BLOCKED`, and two `BLOCKED_REPEAT` events. Access to `claimqa.erp.fordham.edu` later returned. This is consistent with block expiry and `-notouch`, but remains provisional because the VPN reconnect may have changed the client address.
+The 260731 Sumo query separated trusted monitor sources from the synthetic client. The monitor addresses `MONITOR-2`, `MONITOR-3`, and `MONITOR-1` emitted named trusted policies; synthetic tests came from untrusted source `CLIENT-2` with `policy=N/A` and generated two `INJECTION_ATTEMPT`, one `BLOCKED`, and two `BLOCKED_REPEAT` events. Access to `qa-app-1.example.test` later returned. This is consistent with block expiry and `-notouch`, but remains provisional because the VPN reconnect may have changed the client address.
 
 ## Release Decision
 
 Plain `v0.3.8` is published. Keep `.HANDOFF` on `dev`; do not add it back to `main` or future public release trees.
 
-## Next Action
+## Historical Next Action (v0.3.8.1)
 
 Save/compile v0.3.8.1 on BIG-IP 17.5 (SW-23), then run the SW-31 Podman + NGINX proxy harness to validate left-to-right XFF `true_client` capture, and complete SW-29 controlled expiry testing on `dev`. Do not change enforcement keying (SW-30) without ISA sign-off.

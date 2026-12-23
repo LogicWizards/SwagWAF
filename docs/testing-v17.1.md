@@ -8,7 +8,9 @@
 #     deployment, trusted-source policy, logs, and ISA evidence collection.
 # CREATED:  260708 BY: Claude(Sonnet4.6)::Copilot
 # UPDATED:  260730 BY: JN
+# UPDATED:  261214 BY: Joe Negron - LogicWizards
 # VERSION:  0.3.8
+# TARGET:   SwagWAF v0.4.x (draft)
 # ARCHITECT: JN
 # TECHLEAD: JN
 # STAGE:    ACTIVE
@@ -54,16 +56,17 @@ tmsh list ltm rule /Common/ADMIN-SwagWAF | grep -E 'dg_name|trusted_sources_dg'
 
 ## Automated Smoke Tests
 
-Run the assertion suite from any host with network access to the VIP:
+Replace the synthetic hostname with an authorized QA target, then run the
+assertion suite from an approved host with network access to that VIP:
 
 ```bash
-export VIP="https://claimqa.erp.fordham.edu"   # full URL including https://
+export VIP="https://qa-app-1.example.test"   # replace with your authorized target
 bash examples/curl/test-swagwaf.sh
 ```
 
 Expected output (static fallback mode, no DG deployed):
 ```
-SwagWAF smoke tests — https://claimqa.erp.fordham.edu
+SwagWAF smoke tests — https://qa-app-1.example.test
 ==========================================
 
 [ 1 ] Clean request baseline
@@ -111,8 +114,8 @@ grep "SWAGWAF|RATE_LIMITED" /var/log/ltm
 
 ```
 Jul  9 14:23:11 bigip01 info tmm[12345]: Rule /Common/ADMIN-SwagWAF <HTTP_REQUEST_DATA>: \
-  SWAGWAF|INJECTION_ATTEMPT|src=10.10.1.5|xff=10.10.1.5|client_xff=(none)|dst=150.108.36.30|\
-  vip=/Common/S2DACMIMGTQA-F5_ERP_FORDHAM_EDU_443_FE_VIP|method=POST|\
+  SWAGWAF|INJECTION_ATTEMPT|src=192.0.2.5|xff=192.0.2.5|client_xff=(none)|dst=198.51.100.30|\
+  vip=/Common/QA-APP-3-VIP|method=POST|\
   uri=/v1/chat/completions|phrase="ignore previous instructions"|threat=HIGH
 ```
 
@@ -182,7 +185,7 @@ grep "SwagWAF:" /var/log/ltm | tail -5
 # Expected: SwagWAF: dg_swagwaf_jailbreak_patterns loaded OK (68 patterns)
 
 # 4. Re-run smoke tests — injection now goes through DG path
-export VIP="https://claimqa.erp.fordham.edu"
+export VIP="https://qa-app-1.example.test"   # replace with your authorized target
 bash examples/curl/test-swagwaf.sh
 
 # 5. Confirm DG path in logs (no "dg=static_fallback" tag)

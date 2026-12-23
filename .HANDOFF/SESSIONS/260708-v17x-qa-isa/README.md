@@ -1,6 +1,6 @@
 ---
 date: 2026-07-08 / 2026-07-14
-author: jnegron9
+author: project-owner
 session: v17x-qa-isa
 branch: dev
 versions: v0.3.2 → v0.3.7
@@ -26,7 +26,7 @@ versions: v0.3.2 → v0.3.7
 
 ## SBAR
 
-**Situation:** ISA approved SwagWAF for QA testing against a Fordham BIG-IP v17.1
+**Situation:** ISA approved SwagWAF for QA testing against a customer BIG-IP v17.1
 deployment. The published iRule immediately hit a parse error (`matches_regex` removed
 in v17.x) and could not be applied to a VIP. Multiple cascading issues surfaced
 through the QA cycle.
