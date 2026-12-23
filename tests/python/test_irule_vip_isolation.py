@@ -6,6 +6,8 @@
 # CREATED:  261214 BY: Joe Negron - LogicWizards
 # UPDATED:  261215 BY: Joe Negron - LogicWizards
 # UPDATED:  261216 BY: Joe Negron - LogicWizards
+# UPDATED:  261218 BY: Joe Negron - LogicWizards
+# UPDATED: 261223 BY: Joe Negron - LogicWizards
 # VERSION:  0.4.0.2
 # TARGET:   SwagWAF v0.4.1 (draft)
 # --------------------------------------------------------------------------
@@ -71,7 +73,10 @@ proc HTTP::header {args} {
     if {![dict exists $::headers $name]} { return "" }
     return [lindex [dict get $::headers $name] end]
 }
-proc HTTP::respond {status args} { set ::status $status }
+proc HTTP::respond {status args} {
+    set ::status $status
+    set ::response_args $args
+}
 set ::groups [dict create]
 proc class {operation args} {
     if {$operation eq "exists"} {
@@ -106,8 +111,12 @@ proc class {operation args} {
     }
 }
 set ::entries [dict create]
+set ::expiry [dict create]
+set ::table_now 0
 proc table {operation args} {
     set subtable ""
+    set remaining 0
+    set mustexist 0
     while {[llength $args] && [string index [lindex $args 0] 0] eq "-"} {
         set option [lindex $args 0]
         set args [lrange $args 1 end]
@@ -117,10 +126,17 @@ proc table {operation args} {
                 set args [lrange $args 1 end]
             }
             -notouch {}
+            -remaining { set remaining 1 }
+            -mustexist { set mustexist 1 }
             default { error "unsupported table option: $option" }
         }
     }
     set key [lindex $args 0]
+    if {[dict exists $::expiry $subtable $key] &&
+        [dict get $::expiry $subtable $key] <= $::table_now} {
+        dict unset ::entries $subtable $key
+        dict unset ::expiry $subtable $key
+    }
     switch -- $operation {
         keys {
             if {![dict exists $::entries $subtable]} { return {} }
@@ -133,17 +149,35 @@ proc table {operation args} {
         set {
             set value [lindex $args 1]
             dict set ::entries $subtable $key $value
+            if {[llength $args] > 2} {
+                dict set ::expiry $subtable $key [expr {$::table_now + [lindex $args 2]}]
+            }
+            return $value
+        }
+        add {
+            if {[dict exists $::entries $subtable $key]} {
+                return [dict get $::entries $subtable $key]
+            }
+            set value [lindex $args 1]
+            dict set ::entries $subtable $key $value
+            if {[llength $args] > 2} {
+                dict set ::expiry $subtable $key [expr {$::table_now + [lindex $args 2]}]
+            }
             return $value
         }
         delete {
             if {[dict exists $::entries $subtable $key]} {
                 dict unset ::entries $subtable $key
             }
+            if {[dict exists $::expiry $subtable $key]} {
+                dict unset ::expiry $subtable $key
+            }
             return
         }
         incr {
             set delta [expr {[llength $args] > 1 ? [lindex $args 1] : 1}]
             if {![dict exists $::entries $subtable $key]} {
+                if {$mustexist} { return "" }
                 dict set ::entries $subtable $key 0
             }
             set value [dict get $::entries $subtable $key]
@@ -151,7 +185,17 @@ proc table {operation args} {
             dict set ::entries $subtable $key $value
             return $value
         }
-        timeout { return }
+        timeout {
+            if {![dict exists $::entries $subtable $key]} { return "" }
+            if {$remaining} {
+                if {![dict exists $::expiry $subtable $key]} { return -1 }
+                return [expr {[dict get $::expiry $subtable $key] - $::table_now}]
+            }
+            if {[llength $args] > 1} {
+                dict set ::expiry $subtable $key [expr {$::table_now + [lindex $args 1]}]
+            }
+            return
+        }
         default { error "unsupported table operation: $operation" }
     }
 }
@@ -200,6 +244,103 @@ class VipIsolationTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stderr, "")
         return result.stdout.strip()
+
+    def test_block_retry_reports_remaining_and_payload_does_not_extend_it(self):
+        output = self.run_tcl(
+            'request /Common/app-a HTTP_REQUEST\n'
+            'set first [request /Common/app-a HTTP_REQUEST]\n'
+            'set ::table_now 100\n'
+            'set retry [request /Common/app-a HTTP_REQUEST]\n'
+            'regexp {"retry_after": ([0-9]+)} [lindex $::response_args 1] _ body_remaining\n'
+            'set header_remaining [lindex $::response_args end]\n'
+            'set payload [request /Common/app-a HTTP_REQUEST_DATA]\n'
+            'set key "swagwaf:v0.4:block:$state_scope"\n'
+            'set after_payload [table timeout -remaining $key]\n'
+            'set ::table_now 600\n'
+            'puts "$first $retry $body_remaining $header_remaining $payload $after_payload '
+            '[table lookup -notouch $key]"'
+        )
+        self.assertEqual(output, "429 429 500 500 403 500")
+
+    def test_violation_window_starts_at_first_payload_violation(self):
+        output = self.run_tcl(
+            'set static::max_requests 100\n'
+            'set static::violation_threshold 100\n'
+            'request /Common/app-a HTTP_REQUEST\n'
+            'set results {}\n'
+            'foreach mode {0 1} {\n'
+            '    set ::table_now 0\n'
+            '    set swag_observe_mode $mode\n'
+            '    request /Common/app-a HTTP_REQUEST_DATA\n'
+            '    set ::table_now 20\n'
+            '    request /Common/app-a HTTP_REQUEST_DATA\n'
+            '    set prefix [expr {$mode ? "observe-viol" : "viol"}]\n'
+            '    set key "swagwaf:v0.4:$prefix:$state_scope"\n'
+            '    lappend results [table lookup -notouch $key] [table timeout -remaining $key]\n'
+            '    set ::table_now 30\n'
+            '    request /Common/app-a HTTP_REQUEST_DATA\n'
+            '    lappend results [table lookup -notouch $key] [table timeout -remaining $key]\n'
+            '}\n'
+            'puts $results'
+        )
+        self.assertEqual(output, "6 10 3 30 6 10 3 30")
+
+    def test_rate_violation_window_does_not_slide(self):
+        output = self.run_tcl(
+            'set static::window_ms 60000\n'
+            'set static::violation_threshold 100\n'
+            'request /Common/app-a HTTP_REQUEST\n'
+            'request /Common/app-a HTTP_REQUEST\n'
+            'set ::table_now 20\n'
+            'request /Common/app-a HTTP_REQUEST\n'
+            'set key "swagwaf:v0.4:viol:$state_scope"\n'
+            'set results [list [table lookup -notouch $key] [table timeout -remaining $key]]\n'
+            'set ::table_now 30\n'
+            'request /Common/app-a HTTP_REQUEST\n'
+            'lappend results [table lookup -notouch $key] [table timeout -remaining $key]\n'
+            'puts $results'
+        )
+        self.assertEqual(output, "2 10 1 30")
+
+    def test_medium_injection_uses_fixed_violation_window(self):
+        output = self.run_tcl(
+            'set static::max_requests 100\n'
+            'set static::dg_jailbreak_ready 1\n'
+            'set static::dg_name /Common/patterns\n'
+            'dict set ::groups /Common/patterns [dict create name synthetic data MEDIUM]\n'
+            'request /Common/app-a HTTP_REQUEST\n'
+            'request /Common/app-a HTTP_REQUEST_DATA\n'
+            'set ::table_now 20\n'
+            'request /Common/app-a HTTP_REQUEST_DATA\n'
+            'set key "swagwaf:v0.4:viol:$state_scope"\n'
+            'puts "[table lookup -notouch $key] [table timeout -remaining $key]"'
+        )
+        self.assertEqual(output, "2 10")
+
+    def test_indefinite_block_is_not_reported_as_a_finite_retry(self):
+        output = self.run_tcl(
+            'set key "swagwaf:v0.4:block:[list /Common/app-a 192.0.2.10]"\n'
+            'dict set ::entries {} $key 1\n'
+            'set result [request /Common/app-a HTTP_REQUEST]\n'
+            'puts "$result [llength [lsearch -all -inline $::messages *BLOCK_TIMER_INVALID*]]"'
+        )
+        self.assertEqual(output, "503 1")
+
+    def test_expired_violation_during_update_rejects_without_recreating_state(self):
+        output = self.run_tcl(
+            'set static::max_requests 100\n'
+            'request /Common/app-a HTTP_REQUEST\n'
+            'rename table original_table\n'
+            'proc table {operation args} {\n'
+            '    if {$operation eq "incr" && [lindex $args 1] eq "-mustexist"} {\n'
+            '        original_table delete [lindex $args 2]\n'
+            '    }\n'
+            '    return [original_table $operation {*}$args]\n'
+            '}\n'
+            'set result [request /Common/app-a HTTP_REQUEST_DATA]\n'
+            'puts "$result [llength [lsearch -all -inline $::messages *VIOLATION_STATE_EXPIRED*]]"'
+        )
+        self.assertEqual(output, "503 1")
 
     def test_direct_spoof_is_ignored_and_all_aliases_are_replaced(self):
         output = self.run_tcl(

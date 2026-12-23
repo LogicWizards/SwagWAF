@@ -44,6 +44,7 @@
 # UPDATED: 261215 BY: Joe Negron - LogicWizards - align checkpoint version
 # UPDATED: 261216 BY: Joe Negron - LogicWizards
 # UPDATED: 261217 BY: Joe Negron - LogicWizards - Tcl compatibility
+# UPDATED: 261223 BY: Joe Negron - LogicWizards - fixed timer review candidate
 #--------------------------------------------------------------------------
 # FEATURES:
 # - Bot detection via rate limiting (sliding window, violation tracking)
@@ -450,8 +451,15 @@ when HTTP_REQUEST {
         # === CHECK IF IP IS BLOCKED ===
         # -notouch prevents blocked retries from extending the idle timeout.
         if {[table lookup -notouch "swagwaf:v0.4:block:$state_scope"] eq "1"} {
-            log local0. "SWAGWAF|BLOCKED_REPEAT|$swag_ctx|policy=\"Active block; retry after $block_seconds secs\""
-            HTTP::respond 429 content "{\n  \"error\": \"rate_limit_exceeded\",\n  \"message\": \"Temporarily blocked for repeated abuse\",\n  \"retry_after\": $block_seconds\n}" "Content-Type" "application/json"
+            set block_remaining [table timeout -remaining "swagwaf:v0.4:block:$state_scope"]
+            if {$block_remaining eq ""} { set block_remaining 0 }
+            if {$block_remaining < 0} {
+                log local0. "SWAGWAF|BLOCK_TIMER_INVALID|$swag_ctx|action=reject|policy=\"Block has no finite timeout\""
+                HTTP::respond 503 content "{\"error\":\"invalid_security_policy\"}" "Content-Type" "application/json"
+                return
+            }
+            log local0. "SWAGWAF|BLOCKED_REPEAT|$swag_ctx|policy=\"Active block; retry after $block_remaining secs\""
+            HTTP::respond 429 content "{\n  \"error\": \"rate_limit_exceeded\",\n  \"message\": \"Temporarily blocked for repeated abuse\",\n  \"retry_after\": $block_remaining\n}" "Content-Type" "application/json" "Retry-After" $block_remaining
             return
         }
         # === CLEANUP AND COUNT REQUEST TIMESTAMPS ===
@@ -469,20 +477,41 @@ when HTTP_REQUEST {
         if {$req_count >= $max_requests} {
             # Record violation
             if {$swag_observe_mode} {
-                set v [table incr "swagwaf:v0.4:observe-viol:$state_scope"]
-                table timeout "swagwaf:v0.4:observe-viol:$state_scope" $violation_window_seconds
+                set violation_key "swagwaf:v0.4:observe-viol:$state_scope"
+                # Initialize once; later increments must not extend the first violation's window.
+                table add -notouch $violation_key 0 $violation_window_seconds $violation_window_seconds
+                set v [table incr -notouch -mustexist $violation_key]
+                if {$v eq ""} {
+                    log local0. "SWAGWAF|VIOLATION_STATE_EXPIRED|$swag_ctx|action=reject|policy=\"Violation state expired during update\""
+                    HTTP::respond 503 content "{\"error\":\"violation_state_expired\"}" "Content-Type" "application/json"
+                    return
+                }
                 log local0. "SWAGWAF|WOULD_THROTTLE|$swag_ctx|$swag_source_cache_context|violations=$v|policy=\"Rate observe\""
                 if {$v >= $violation_threshold} {
                     log local0. "SWAGWAF|WOULD_BLOCK|$swag_ctx|$swag_source_cache_context|violations=$v|reason=rate_limit|policy=\"Rate observe\""
                 }
             } else {
-                set v [table incr "swagwaf:v0.4:viol:$state_scope"]
-                table timeout "swagwaf:v0.4:viol:$state_scope" $violation_window_seconds
+                set violation_key "swagwaf:v0.4:viol:$state_scope"
+                table add -notouch $violation_key 0 $violation_window_seconds $violation_window_seconds
+                set v [table incr -notouch -mustexist $violation_key]
+                if {$v eq ""} {
+                    log local0. "SWAGWAF|VIOLATION_STATE_EXPIRED|$swag_ctx|action=reject|policy=\"Violation state expired during update\""
+                    HTTP::respond 503 content "{\"error\":\"violation_state_expired\"}" "Content-Type" "application/json"
+                    return
+                }
                 if {$v >= $violation_threshold} {
                     # Block IP temporarily
-                    table set "swagwaf:v0.4:block:$state_scope" 1 $block_seconds
-                    log local0. "SWAGWAF|BLOCKED|$swag_ctx|violations=$v|reason=rate_limit|policy=\"Exceeded $req_count >= $max_requests; blocked $block_seconds secs after $v viol\""
-                    HTTP::respond 429 content "{\n  \"error\": \"rate_limit_exceeded\",\n  \"message\": \"Blocked for repeated abuse\",\n  \"retry_after\": $block_seconds\n}" "Content-Type" "application/json"
+                    set block_key "swagwaf:v0.4:block:$state_scope"
+                    table add -notouch $block_key 1 $block_seconds $block_seconds
+                    set block_remaining [table timeout -remaining $block_key]
+                    if {$block_remaining eq ""} { set block_remaining 0 }
+                    if {$block_remaining < 0} {
+                        log local0. "SWAGWAF|BLOCK_TIMER_INVALID|$swag_ctx|action=reject|policy=\"Block has no finite timeout\""
+                        HTTP::respond 503 content "{\"error\":\"invalid_security_policy\"}" "Content-Type" "application/json"
+                        return
+                    }
+                    log local0. "SWAGWAF|BLOCKED|$swag_ctx|violations=$v|reason=rate_limit|policy=\"Exceeded $req_count >= $max_requests; block remaining $block_remaining secs after $v viol\""
+                    HTTP::respond 429 content "{\n  \"error\": \"rate_limit_exceeded\",\n  \"message\": \"Blocked for repeated abuse\",\n  \"retry_after\": $block_remaining\n}" "Content-Type" "application/json" "Retry-After" $block_remaining
                     return
                 }
                 log local0. "SWAGWAF|RATE_LIMITED|$swag_ctx|req_count=$req_count|violations=$v|policy=\"Exceeded $req_count >= $max_requests in $window_seconds secs\""
@@ -533,13 +562,18 @@ when HTTP_REQUEST_DATA {
         log local0. "SWAGWAF|INJECTION_ATTEMPT|$swag_ctx|phrase=\"$matched_phrase\"|threat=$threat_level|policy=\"Threat Level: $threat_level\""
 
         if {$threat_level eq "HIGH"} {
-            set v [table incr $violation_key 3]
-            table timeout $violation_key $violation_window_seconds
+            table add -notouch $violation_key 0 $violation_window_seconds $violation_window_seconds
+            set v [table incr -notouch -mustexist $violation_key 3]
+            if {$v eq ""} {
+                log local0. "SWAGWAF|VIOLATION_STATE_EXPIRED|$swag_ctx|action=reject|policy=\"Violation state expired during update\""
+                HTTP::respond 503 content "{\"error\":\"violation_state_expired\"}" "Content-Type" "application/json"
+                return
+            }
             if {$v >= $violation_threshold} {
                 if {$swag_observe_mode} {
                     log local0. "SWAGWAF|WOULD_BLOCK|$swag_ctx|$swag_source_cache_context|violations=$v|reason=injection_threshold|policy=\"Rate observe\""
                 } else {
-                    table set "swagwaf:v0.4:block:$state_scope" 1 $block_seconds
+                    table add -notouch "swagwaf:v0.4:block:$state_scope" 1 $block_seconds $block_seconds
                     log local0. "SWAGWAF|BLOCKED|$swag_ctx|violations=$v|reason=injection_threshold|policy=\"Malicious Payload; Threat Level: $threat_level; blocked $block_seconds secs\""
                 }
                 HTTP::respond 403 content "{\n  \"error\": \"forbidden\",\n  \"message\": \"Malicious payload detected\"\n}" "Content-Type" "application/json"
@@ -548,8 +582,13 @@ when HTTP_REQUEST_DATA {
             HTTP::respond 403 content "{\n  \"error\": \"forbidden\",\n  \"message\": \"Request rejected by security policy\"\n}" "Content-Type" "application/json"
             return
         } elseif {$threat_level eq "MEDIUM"} {
-            set v [table incr $violation_key 1]
-            table timeout $violation_key $violation_window_seconds
+            table add -notouch $violation_key 0 $violation_window_seconds $violation_window_seconds
+            set v [table incr -notouch -mustexist $violation_key 1]
+            if {$v eq ""} {
+                log local0. "SWAGWAF|VIOLATION_STATE_EXPIRED|$swag_ctx|action=reject|policy=\"Violation state expired during update\""
+                HTTP::respond 503 content "{\"error\":\"violation_state_expired\"}" "Content-Type" "application/json"
+                return
+            }
             HTTP::respond 400 content "{\n  \"error\": \"invalid_request\",\n  \"message\": \"Request rejected by security policy\"\n}" "Content-Type" "application/json"
             return
         } else {
@@ -564,13 +603,18 @@ when HTTP_REQUEST_DATA {
     foreach pattern $static::injection_patterns {
         if {[string match -nocase "*$pattern*" $payload_lower]} {
             log local0. "SWAGWAF|INJECTION_ATTEMPT|$swag_ctx|phrase=\"$pattern\"|threat=HIGH|dg=static_fallback|policy=\"Threat Level: HIGH\""
-            set v [table incr $violation_key 3]
-            table timeout $violation_key $violation_window_seconds
+            table add -notouch $violation_key 0 $violation_window_seconds $violation_window_seconds
+            set v [table incr -notouch -mustexist $violation_key 3]
+            if {$v eq ""} {
+                log local0. "SWAGWAF|VIOLATION_STATE_EXPIRED|$swag_ctx|action=reject|policy=\"Violation state expired during update\""
+                HTTP::respond 503 content "{\"error\":\"violation_state_expired\"}" "Content-Type" "application/json"
+                return
+            }
             if {$v >= $violation_threshold} {
                 if {$swag_observe_mode} {
                     log local0. "SWAGWAF|WOULD_BLOCK|$swag_ctx|$swag_source_cache_context|violations=$v|reason=injection_threshold|dg=static_fallback|policy=\"Rate observe\""
                 } else {
-                    table set "swagwaf:v0.4:block:$state_scope" 1 $block_seconds
+                    table add -notouch "swagwaf:v0.4:block:$state_scope" 1 $block_seconds $block_seconds
                     log local0. "SWAGWAF|BLOCKED|$swag_ctx|violations=$v|reason=injection_threshold|dg=static_fallback|policy=\"Malicious Payload; Threat Level: HIGH; blocked $block_seconds secs\""
                 }
                 HTTP::respond 403 content "{\n  \"error\": \"forbidden\",\n  \"message\": \"Malicious payload detected\"\n}" "Content-Type" "application/json"
