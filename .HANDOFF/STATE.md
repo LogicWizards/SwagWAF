@@ -45,12 +45,17 @@
 | QA processing handback | [Reconciliation, blockers and next actions](SESSIONS/261218-qa-handoff-processing/README.md) |
 | iRule timer correction | [Local implementation and test evidence](SESSIONS/261218-MAC09-iRule-Timers/README.md) |
 | Anonymous-canary continuation | [Provisional checklist, marker and blockers](SESSIONS/261222-MAC09-Canary/README.md) |
-| Current candidate packet | [Revision, reproduction, proposed contracts and tester return](SESSIONS/261222-MAC09-Candidate/README.md) |
+| Current working candidate | [Bounded discovery, evidence and tester return](SESSIONS/261222-MAC09-Bounded-Discovery/README.md) |
+| Previous candidate packet | [Revision, reproduction and proposed contracts](SESSIONS/261222-MAC09-Candidate/README.md) |
 | ADM01 parallel delivery | [Received packet at `6543f85`](https://github.com/LogicWizards/SwagWAF/blob/6543f85e1ddca67184e15065c18d1603c90d61ab/.HANDOFF/SESSIONS/261222-ADM01-Parallel-Delivery/README.md) |
 | MAC-09 critical-path priorities | [Pushed feedback at `00a8acd`](https://github.com/LogicWizards/SwagWAF/blob/00a8acd/.HANDOFF/SESSIONS/261218-ADM01-MAC09-Critical-Path/FEEDBACK.md) |
 | Relations-table example | [AI-Labs: session logs as training data](https://github.com/wwwizards/ai-labs/blob/main/observations/patterns/260527-pickaxe-session-logs-as-training-data.md) (remote path inferred; availability not verified) |
 
-## Current phase: parallel candidate continuation, 261222
+## Current phase: bounded discovery implementation, 261222
+
+The owner approved the discovery proposal's 32-VIP, five-second and fallback boundaries. The working tree now implements them, with revision and canary marker `0.4.1-rc.261222.2`; the [current packet](SESSIONS/261222-MAC09-Bounded-Discovery/README.md) records its working-file hash, local results, precise limitations and blocked gates. It is not yet a committed, independently reviewed or transferable candidate. No device action, control-bridge approval or notification approval is implied.
+
+## Earlier phase: parallel candidate continuation, 261222
 
 Fetched and read ADM01's `6543f85` packet and independent receipt. The new local source checkpoint is `d779583b1a1e659fcbfe38b450842675555908ae`, revision `0.4.1-rc.261222.1`, marker `v0.4.1-rc.261222.1` and LF SHA-256 `cf81a7de0f73be1bbe194efa9ed2ccd5a96129f8610b6680ba86c1d5aed9511a`. The post-commit macOS suite reports 80 passed and five skipped; the prior Windows candidate had one snapshot assertion failure. The [candidate packet](SESSIONS/261222-MAC09-Candidate/README.md) reproduces the old-block discovery gap and recommends bounded discovery, reset/control and notification contracts without claiming implementation or approvals. ADM01 owns deployment-helper and Windows snapshot work. The candidate commit is local until publication or transfer is verified.
 

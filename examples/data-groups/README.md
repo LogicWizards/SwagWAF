@@ -46,6 +46,24 @@ ltm data-group internal /Common/example-vip_DG {
 
 The VIP value is illustrative, not a recommended threshold. Supported keys are `max_requests`, `window_ms`, `violation_threshold`, `violation_window_seconds`, `block_seconds`, and `settings_cache_ms`; configured values must be positive integers. See the [settings contract](../../.HANDOFF/SPEC-v0.4.x.md#settings-and-source-policy).
 
+## Bounded cross-VIP discovery
+
+The local candidate reads `/Common/dg_swagwaf_block_participants`, a string data group of at most 32 partition-qualified VIP names. The record values are unused. This synthetic fixture is not authorization to change a device:
+
+```text
+ltm data-group internal /Common/dg_swagwaf_block_participants {
+    records {
+        "/Common/example-vip-a" { data "" }
+        "/Common/example-vip-b" { data "" }
+    }
+    type string
+}
+```
+
+Names must have at least two `/`-separated components; each component may contain ASCII letters, digits, `_`, `-`, and `.`. Nested folders are accepted. Missing, empty, wrong-type, unreadable, malformed, changing or oversized groups do not trigger a partial participant scan. A `DISCOVERY_INCOMPLETE` event is limited to one per detecting VIP per 60 seconds; existing local enforcement and the existing index continue. A VIP omitted from this inventory cannot be discovered by this scan.
+
+The candidate scans on a block-creation path and, for blocked retries, no more than once per client/VIP per five seconds. It uses non-touching block lookups and remaining-time checks, and retains the selected cross-VIP preference. A block can expire after its remaining-time check; concurrent block-creation paths may each scan; same-size configuration changes during enumeration may not be detected. Coordinate inventory updates and validate actual command, concurrency, load and high-availability behavior on the target. See the [candidate packet](../../.HANDOFF/SESSIONS/261222-MAC09-Bounded-Discovery/README.md).
+
 ---
 
 ## Quick Start
@@ -79,7 +97,7 @@ tmsh modify ltm rule SwagWAF { }
 
 Confirm in `/var/log/ltm`:
 ```
-SwagWAF: dg_swagwaf_jailbreak_patterns loaded OK (68 patterns)
+   SwagWAF: dg_swagwaf_jailbreak_patterns loaded OK (68 patterns)
 ```
 
 > The iRule uses `catch {class size $static::dg_name}` at RULE_INIT to detect the DG automatically. No manual flag change required.
