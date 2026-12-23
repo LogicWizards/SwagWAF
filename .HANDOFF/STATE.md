@@ -51,7 +51,7 @@
 
 ## Current handoff: owner-authorized fixed-timer review, 261223
 
-The owner requested that the existing fixed-window timer changes be wrapped and pushed for review on `design/261218-age-gist-bridge`; this authorizes publication of the scoped review package, not merge, release, deployment, or device testing. The implementation and focused Tcl-stub regressions are documented in the [session handoff](SESSIONS/261223-ac18-fixed-timers/README.md). Tests were not run: the authorized `TEST` terminal remained unresponsive after reinitialization, and VS Code test discovery found no matching test items. No BIG-IP compile, runtime, traffic, HA, or performance verification is claimed.
+The owner requested that the existing fixed-window timer changes be wrapped and pushed for review on `design/261218-age-gist-bridge`; the scoped package was published as commit `6b248f0` and the origin branch was confirmed up to date. This authorizes review, not merge, release, deployment, or device testing. The implementation and focused Tcl-stub regressions are documented in the [session handoff](SESSIONS/261223-ac18-fixed-timers/README.md). Tests were not run: the authorized `TEST` terminal remained unresponsive after reinitialization, and VS Code test discovery found no matching test items. No BIG-IP compile, runtime, traffic, HA, or performance verification is claimed.
 
 The scope is limited to fixed violation/block expiry and accurate remaining retry time. Explicit unblock/reset scopes and the IP-only cross-VIP contract remain open. The unrelated `examples/redaction/README.md` hunk and untracked QA helper/credential artifacts are excluded from publication.
 
@@ -63,7 +63,7 @@ The [owner's decisions](SESSIONS/261216-acceptance-discovery-gap-analysis/README
 
 **Next for MAC-09:** reconcile the owner's report that public-facing apps are healthy with the exact active source hash; the available QA record is a verify-only compile and does not identify a deployed candidate. Resolve the Windows snapshot ACL regression without weakening its security assertion, complete accepted timer/reset behavior, then run the full suite on the exact candidate. ADM01 cannot give a completion thumbs-up from the existing results: regression has one failure and five post-deploy skips. Independent review, approved visuals, tester handback and separately authorized device/rollback evidence remain open. The [AS-BUILT checklist](../docs/testing-v04-device.md#as-built-checklist) is not executed.
 
-**Working-tree provenance:** The edits to `src/iRule-SwagWAF.tcl` and `tests/python/test_irule_vip_isolation.py` originated as exploratory assistant work, not as the independently tested candidate or an accepted delivery. The owner explicitly authorized wrapping and pushing this scoped timer work for review on 261223; it remains unverified and is not release/deployment approval. The untracked QA helper scripts and result file are environment-specific and must remain out of publication.
+**Working-tree provenance:** The edits to `src/iRule-SwagWAF.tcl` and `tests/python/test_irule_vip_isolation.py` originated as exploratory assistant work, not as the independently tested candidate or an accepted delivery. The owner explicitly authorized wrapping and pushing this scoped timer work for review on 261223; commit `6b248f0` is published, remains unverified, and is not release/deployment approval. The unrelated redaction README hunk and untracked QA helper/credential artifacts remain excluded.
 
 ## Earlier phase: early QA handoff preparation
 

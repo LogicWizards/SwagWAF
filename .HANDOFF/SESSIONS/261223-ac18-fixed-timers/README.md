@@ -5,7 +5,7 @@
 # NOTES:    README.md
 # ABSTRACT: Owner-authorized review wrap for the SwagWAF timer candidate.
 # CREATED:  261223 BY: Joe Negron - LogicWizards
-# STATUS:   REVIEW BRANCH PUBLICATION; TESTS NOT RUN
+# STATUS:   REVIEW BRANCH PUBLISHED; TESTS NOT RUN
 # BRANCH:   design/261218-age-gist-bridge
 # TARGET:   SwagWAF v0.4.1 (draft)
 # --------------------------------------------------------------------------
@@ -24,7 +24,7 @@
 
 ## Situation
 
-The owner requested that the existing SwagWAF timer work be wrapped and pushed for review. The current branch was `design/261218-age-gist-bridge`, up to date with its upstream before this wrap. The owner will review and handle any later integration into a release branch and PR to DEV.
+The owner requested that the existing SwagWAF timer work be wrapped and pushed for review. Commit `6b248f0` is published on `design/261218-age-gist-bridge`, and the branch is confirmed up to date with origin. The owner will review and handle any later integration into a release branch and PR to DEV.
 
 ## Background
 

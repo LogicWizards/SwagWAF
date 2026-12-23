@@ -40,7 +40,7 @@ DISCOVER, DOCUMENT, DESIGN, and REVIEW sessions wrap and commit locally; do not 
 
 ### AC-18 fixed-window timer review
 
-**Status:** The owner authorized wrapping and pushing the timer implementation for review on `design/261218-age-gist-bridge`. The source and Tcl-stub regression changes cover fixed violation/block expiry and actual remaining retry time; they are not independently verified or accepted for release. Tests were not run because the authorized `TEST` terminal remained unresponsive after reinitialization, and VS Code test discovery found no matching test items. No target compile, runtime, traffic, HA, or performance evidence exists for this candidate.
+**Status:** Review package `6b248f0` is pushed to `design/261218-age-gist-bridge`, which is up to date with origin. The source and Tcl-stub regression changes cover fixed violation/block expiry and actual remaining retry time; they are not independently verified or accepted for release. Tests were not run because the authorized `TEST` terminal remained unresponsive after reinitialization, and VS Code test discovery found no matching test items. No target compile, runtime, traffic, HA, or performance evidence exists for this candidate.
 
 **Scope and exclusions:** Explicit unblock/reset scopes and IP-only cross-VIP semantics remain open. Exclude the unrelated `examples/redaction/README.md` hunk and all untracked QA helper/credential artifacts. See the [session handoff](.HANDOFF/SESSIONS/261223-ac18-fixed-timers/README.md) and [test record](.HANDOFF/SESSIONS/261223-ac18-fixed-timers/TESTING.md).
 
