@@ -20,7 +20,11 @@
 # UPDATED:  261219 BY: Joe Negron - LogicWizards - checkpoint preparation
 # UPDATED:  261219 BY: Copilot-SDK.VSCode - LogicWizards - Windows review
 # UPDATED:  261221 BY: Joe Negron - LogicWizards - anonymous canary handback
-# VERSION:  0.4.0.3
+# UPDATED:  261222 BY: Joe Negron - LogicWizards - anonymous-canary continuation
+# UPDATED:  261221 BY: Joe Negron - LogicWizards - ADM01 Windows receipt
+# UPDATED:  261222 BY: Joe Negron - LogicWizards - bounded deployment plan and handback terms
+# UPDATED:  261222 BY: Joe Negron - LogicWizards - parallel delivery packet
+# VERSION:  0.4.0.4
 # TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: JN
 # TECHLEAD: JN
@@ -32,6 +36,8 @@
 
 | Relation | Target |
 |---|---|
+| ADM01 candidate receipt | [Windows run, ACL evidence and device blockers](SESSIONS/261221-ADM01-Canary-Receive/README.md) |
+| Parallel MAC09 delivery | [Exact checkpoint, offline deliverables and decision boundaries](SESSIONS/261222-ADM01-Parallel-Delivery/README.md) |
 | Current requirements | [v0.4.x specification](SPEC-v0.4.x.md) |
 | Evidence and remaining gates | [Acceptance-to-evidence matrix](ACCEPTANCE-v0.4.x.md) |
 | Operator questions and comparisons | [FAQ](../FAQ.md) |
@@ -50,6 +56,7 @@
 | Latest independent QA handoff | [Device compile, regression and owner decisions](SESSIONS/261216-acceptance-discovery-gap-analysis/README.md#delivery-handoff-261218) |
 | QA processing handback | [Reconciliation, blockers and next actions](SESSIONS/261218-qa-handoff-processing/README.md) |
 | iRule timer correction | [Local implementation and test evidence](SESSIONS/261218-MAC09-iRule-Timers/README.md) |
+| Anonymous-canary continuation | [Provisional checklist, marker and blockers](SESSIONS/261222-MAC09-Canary/README.md) |
 | Latest ADM01 review | [Windows regression and delivery feedback](SESSIONS/261219-ADM01-v041-Review/README.md) |
 | ADM01 regression recheck | [Fresh pull and repeated Windows regression](SESSIONS/261219-ADM01-Regression-Recheck/README.md) |
 | Accelerated MAC-09 handback | [Frozen candidate and QA critical path](SESSIONS/261219-ADM01-Accelerated-Handback/README.md) |
@@ -57,14 +64,27 @@
 | MAC-09 critical-path priorities | [Pushed feedback at `00a8acd`](https://github.com/LogicWizards/SwagWAF/blob/00a8acd/.HANDOFF/SESSIONS/261218-ADM01-MAC09-Critical-Path/FEEDBACK.md) |
 | Relations-table example | [AI-Labs: session logs as training data](https://github.com/wwwizards/ai-labs/blob/main/observations/patterns/260527-pickaxe-session-logs-as-training-data.md) (remote path inferred; availability not verified) |
 
+
 ## Current phase: anonymous canary closeout, 261221
 - Protected-application login still fails with the iRule detached, but the existing anonymous root returns HTTP 200 through the test VIP. A subsequent benign probe and collector snapshot show a working baseline with a SwagWAF attachment again. Authentication troubleshooting is no longer a prerequisite for HTTP-level iRule checks. The [new delivery handback](SESSIONS/261221-ADM01-Anonymous-Canary-Handback/README.md) requests one frozen candidate, a non-secret canary build marker and a finite tester package; it does not claim release acceptance or authorize active tests. The test VIP is on a production cluster. Final source identity, scoped test approval and remaining acceptance gates still apply.
+## Current phase: ADM01 Windows receipt, 261221
+- **261222 parallel continuation:** owner requested ADM01's isolated helper/offline tests and asked what MAC09 can deliver meanwhile. The [self-contained packet](SESSIONS/261222-ADM01-Parallel-Delivery/README.md) assigns new candidate identity, bounded pre-existing-block reproduction/fix or proposal, precise control/notification contracts and acceptance reconciliation. It does not duplicate toolkit transport or grant live scope. This review branch carries the packet and independent receipt/evidence; MAC09 receipt and execution remain unconfirmed. Frozen policy source/tests remain unchanged.
+- **261222 owner planning direction:** keep policy readiness separate from the bounded deployment-tool enabler. Exact iRule source upload, preserved ordered attachments and the minimum safe plan/apply/readback/restore path belong in a separate v0.4 helper, with per-VIP record preservation. Full toolkit refactor, repository extraction, dashboard/VSIX/MCP and AAP/AS3 are not prerequisites. Existing SwagWAF acceptance items still require evidence or explicit owner disposition. See the [toolkit planning handoff](https://github.com/LogicWizards/a2m8-f5/blob/main/.HANDOFF/SESSIONS/261222-swagwaf-deployment-mvp.md) (to-be; local draft, not published).
+- **Owner protocol clarification:** wrap synchronizes local session/related 5-star/trestleboard records; a completed handback additionally includes a reviewed local commit, not necessarily publication. Explicitly name Git publication versus F5 deployment; save/sync and live test scope remain separate approvals. No implementation or live operation took place in this planning checkpoint.
+- Fetched delivery `00ddf0c`; source/tests match requested checkpoint `d47507b5ebfa13063d3b6b356f731560a2c8d762` and its stated LF SHA-256. Independent Windows suite: **78 passed, one failed, five skipped**, all 60 iRule stub tests passing. The snapshot POSIX-mode failure remains; a synthetic Temp-based DACL probe found no broad-principal ACEs but does not establish effective access or private permissions at every configurable destination. Final delivery documentation redaction checks passed with zero replacements.
+- Current collected attached source lacks the candidate marker and setting; anonymous HTTP 200 is not candidate acceptance. Compile/deployment/readback, marker opt-in and coordinated active tests remain BLOCKED. See the [ADM01 findings and consolidated operator actions](SESSIONS/261221-ADM01-Canary-Receive/README.md). No runtime source, device, IIS or directory configuration changed.
+
+## Earlier phase: anonymous-canary continuation, 261222
+- ADM01's [published handback](https://github.com/LogicWizards/SwagWAF/blob/488684f/.HANDOFF/SESSIONS/261221-ADM01-Anonymous-Canary-Handback/README.md) reports an anonymous IIS-backed VIP returning HTTP 200 on a production cluster, but the prior source was an experimental copy, not this candidate. Login troubleshooting is separate. The per-VIP-only marker and cache-freshness correction are in QA source checkpoint `d47507b5ebfa13063d3b6b356f731560a2c8d762`; the [post-commit local regression](SESSIONS/261222-MAC09-Canary/TESTING.md) reports 79 passes and five device-dependent skips. The narrow independent marker follow-up found no significant issues; final-release commit review remains open.
+- The [production-canary release candidate and tester package](SESSIONS/261222-MAC09-Canary/README.md) gives the checkpoint commit, source hash, fixture, bounded checks, rollback and requested return. The owner directed production-canary testing now; operators must coordinate the exact target and test scope. Scoped reset/control, notifications, the data-group pre-write guard, pre-existing-block discovery and other acceptance gates remain open. No target compile, deployment, runtime test, HA/rollback exercise, SIEM receipt or visual approval is claimed.
+
+## Earlier phase: MAC-09 development checkpoint preparation, 261219
+- This checkpoint was prepared on `feature/v0.4-policy-control`, based at `6862500`; verify current commit and publication status using Git. The previous source at `85b1c35de6da2e074a5be7291435e215052292c2` (blob SHA-256 `3b222f2a41a26e443b2a91dd497a48ca438fc1a3a60bde0f8c0336ac3c108ab5`) passed verify-only compilation, but that result does not cover the timer or cross-VIP preference changes. The candidate supports WARN_ONLY, LOCAL_ONLY and GLOBAL through shared settings and per-VIP overrides; GLOBAL honors destination exceptions. The full local PyST suite passes 76 tests with five post-deploy tests skipped and zero failures, including 57 iRule Tcl-stub tests. No target compile or runtime test of the changed source has been performed.
+- **Working-tree provenance:** The current uncommitted edits to `src/iRule-SwagWAF.tcl` and `tests/python/test_irule_vip_isolation.py` were made by the assistant in an earlier session, not by the owner. They are exploratory and are not part of the independently tested candidate or an accepted delivery. Keep them separate from this documentation session; do not stage or publish them without explicit owner direction. The untracked QA helper scripts and result file are environment-specific and must also remain out of publication.
 
 ## Earlier phase: ADM01 independent checkpoint review, 261219
 - The owner confirmed `WARN_ONLY` was already selected. The [accelerated handback](SESSIONS/261219-ADM01-Accelerated-Handback/README.md) prioritizes an exact candidate, explicit disposition of the warning discovery gap, and separately authorized isolated QA validation. It does not approve any scope deferral or production change.
 - **Next for MAC-09:** reconcile the owner's report that public-facing apps are healthy with the exact active source hash; the available QA record is a verify-only compile and does not identify a deployed candidate. Resolve the Windows snapshot ACL regression without weakening its security assertion, complete accepted timer/reset behavior, then run the full suite on the exact candidate. ADM01 cannot give a completion thumbs-up from the existing results: regression has one failure and five post-deploy skips. Independent review, approved visuals, tester handback and separately authorized device/rollback evidence remain open. The [AS-BUILT checklist](../docs/testing-v04-device.md#as-built-checklist) is not executed.
-
-**Working-tree provenance:** The current uncommitted edits to `src/iRule-SwagWAF.tcl` and `tests/python/test_irule_vip_isolation.py` were made by the assistant in an earlier session, not by the owner. They are exploratory and are not part of the independently tested candidate or an accepted delivery. Keep them separate from this documentation session; do not stage or publish them without explicit owner direction. The untracked QA helper scripts and result file are environment-specific and must also remain out of publication.
 - The subsequent [regression recheck](SESSIONS/261219-ADM01-Regression-Recheck/TESTING.md) confirmed the delivery remote was still at `08aac8a` and reproduced **75 passed, one failed, five skipped** on Windows. There was no new delivery delta or device evidence.
 - Delivery commit `08aac8a` was pulled and reviewed in a separate worktree. Windows PyST found **75 passed, one failed, five skipped**; all 57 iRule stub tests passed. The failure is the existing snapshot POSIX mode assertion, not an effective Windows ACL result. The iRule version header was bumped to `0.4.0.3` on the local review branch and the same regression result was reproduced; this metadata-only checkpoint is not a release or target validation. See [review evidence](SESSIONS/261219-ADM01-v041-Review/TESTING.md) and [MAC-09 feedback](SESSIONS/261219-ADM01-v041-Review/FEEDBACK.md).
 - The cross-VIP pre-existing-block discovery gap remains open. The delivery and design branches independently assigned Decision-42 to different topics; reconcile both decisions and their references before integration. The current candidate has not been compiled or run on BIG-IP.

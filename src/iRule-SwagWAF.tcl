@@ -46,6 +46,7 @@
 # UPDATED: 261217 BY: Joe Negron - LogicWizards - Tcl compatibility
 # UPDATED: 261218 BY: Joe Negron - LogicWizards - cross-VIP block warning
 # UPDATED: 261219 BY: Copilot-SDK.VSCode - LogicWizards - QA build checkpoint
+# UPDATED: 261221 BY: Joe Negron - LogicWizards - opt-in canary build marker
 #--------------------------------------------------------------------------
 # FEATURES:
 # - Bot detection via rate limiting (sliding window, violation tracking)
@@ -339,6 +340,32 @@ when HTTP_REQUEST {
     set violation_window_seconds $swag_settings_values_v041(violation_window_seconds)
     set block_seconds $swag_settings_values_v041(block_seconds)
     set cross_vip_action $swag_settings_values_v041(cross_vip_action)
+    set swag_canary_build_header 0
+    set canary_dg "${settings_vip}_DG"
+    set canary_invalid 0
+    if {[class exists $canary_dg]} {
+        if {[catch {class type $canary_dg} canary_type] ||
+            ![string equal -nocase $canary_type "string"] ||
+            [catch {class match -name -- canary_build_header equals $canary_dg} canary_name]} {
+            set canary_invalid 1
+        } elseif {$canary_name ne ""} {
+            if {[catch {class match -value -- canary_build_header equals $canary_dg} canary_value] ||
+                ($canary_value ne "" && [lsearch -exact {0 1} $canary_value] < 0)} {
+                set canary_invalid 1
+            } elseif {$canary_value ne ""} {
+                set swag_canary_build_header $canary_value
+            }
+        }
+    }
+    if {$canary_invalid} {
+        set settings_diag_key "swagwaf:v0.4:invalid-settings:$settings_vip"
+        if {[table incr -notouch $settings_diag_key] == 1} {
+            table timeout $settings_diag_key 60
+            log local0. "SWAGWAF|SETTINGS_INVALID|vip=$settings_vip|action=reject|policy=\"Invalid settings data group or value\""
+        }
+        HTTP::respond 503 content "{\"error\":\"invalid_security_policy\"}" "Content-Type" "application/json"
+        return
+    }
     set window_start [expr {$now - $window_ms}]
     HTTP::header remove x-forwarded-for
     HTTP::header insert x-forwarded-for $true_client
@@ -669,6 +696,10 @@ when HTTP_REQUEST_DATA {
 #--------------------------------------------------------------------------
 when HTTP_RESPONSE {
     if {$static::debug} {log local0. "SWAGWAF|TRACE|src=[IP::client_addr]:$sport|dst=[IP::local_addr]:$dport|vip=[virtual name]|event=RESPONSE_HEADERS|policy=\"response hardening\""}
+    if {[info exists swag_canary_build_header] && $swag_canary_build_header} {
+        HTTP::header remove "X-SwagWAF-Build"
+        HTTP::header insert "X-SwagWAF-Build" "v0.4.1-qa-261221-01"
+    }
  
     # Remove server fingerprinting headers
     HTTP::header remove "Server"
