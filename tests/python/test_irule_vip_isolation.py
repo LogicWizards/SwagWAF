@@ -7,7 +7,8 @@
 # UPDATED:  261215 BY: Joe Negron - LogicWizards
 # UPDATED:  261216 BY: Joe Negron - LogicWizards
 # UPDATED:  261218 BY: Joe Negron - LogicWizards
-# VERSION:  0.4.0.2
+# UPDATED:  261222 BY: Joe Negron - LogicWizards
+# VERSION:  0.4.1-rc.261222.2
 # TARGET:   SwagWAF v0.4.1 (draft)
 # --------------------------------------------------------------------------
 
@@ -92,12 +93,41 @@ proc HTTP::response_body {} {
     return [lindex $::response_args [expr {$index + 1}]]
 }
 set ::groups [dict create]
+set ::class_searches [dict create]
+set ::class_search_id 0
+set ::discovery_scans 0
 proc class {operation args} {
     if {$operation eq "exists"} {
         return [dict exists $::groups [lindex $args 0]]
     }
     if {$operation eq "type"} {
         return [dict get $::groups [lindex $args 0] type]
+    }
+    if {$operation eq "size"} {
+        return [dict size [dict get $::groups [lindex $args 0] records]]
+    }
+    if {$operation eq "startsearch"} {
+        set group [lindex $args 0]
+        set id [incr ::class_search_id]
+        dict set ::class_searches $id names [dict keys [dict get $::groups $group records]]
+        dict set ::class_searches $id position 0
+        incr ::discovery_scans
+        return $id
+    }
+    if {$operation eq "anymore"} {
+        set id [lindex $args end]
+        return [expr {[dict get $::class_searches $id position] <
+            [llength [dict get $::class_searches $id names]]}]
+    }
+    if {$operation eq "nextelement"} {
+        set id [lindex $args end]
+        set position [dict get $::class_searches $id position]
+        dict set ::class_searches $id position [expr {$position + 1}]
+        return [lindex [dict get $::class_searches $id names] $position]
+    }
+    if {$operation eq "donesearch"} {
+        dict unset ::class_searches [lindex $args end]
+        return
     }
     if {$operation ne "match"} { error "unsupported class operation: $operation" }
     set option [lindex $args 0]
@@ -655,7 +685,7 @@ class VipIsolationTests(unittest.TestCase):
             'puts "$control [HTTP::header count X-SwagWAF-Build] '
             '[HTTP::header X-SwagWAF-Build]"'
         )
-        self.assertEqual(output, "0 1 v0.4.1-qa-261221-01")
+        self.assertEqual(output, "0 1 v0.4.1-rc.261222.2")
 
     def test_invalid_canary_marker_setting_rejects_affected_vip(self):
         output = self.run_tcl(
@@ -1006,6 +1036,225 @@ class VipIsolationTests(unittest.TestCase):
             'puts "$first [llength [lsearch -all -inline $::messages "*MULTI_VIP_BLOCK_WARNING*"]]"'
         )
         self.assertEqual(output, "1 2")
+
+    def test_untouched_preexisting_block_is_invisible_until_retry(self):
+        output = self.run_tcl(
+            'table set "swagwaf:v0.4:block:[list /Common/app-a 192.0.2.10]" 1 600 600\n'
+            'set first [request /Common/app-b HTTP_REQUEST]\n'
+            'set blocked [request /Common/app-b HTTP_REQUEST]\n'
+            'set before [llength [lsearch -all -inline $::messages "*MULTI_VIP_BLOCK_WARNING*"]]\n'
+            'set retry [request /Common/app-a HTTP_REQUEST]\n'
+            'set after [llength [lsearch -all -inline $::messages "*MULTI_VIP_BLOCK_WARNING*"]]\n'
+            'puts "$first $blocked $before $retry $after"'
+        )
+        self.assertEqual(output, "200 429 0 429 1")
+
+    def test_configured_discovery_finds_untouched_block_without_renewal(self):
+        output = self.run_tcl(
+            'dict set ::groups /Common/dg_swagwaf_block_participants '
+            '[dict create type string records [dict create /Common/app-a {} /Common/app-b {}]]\n'
+            'table set "swagwaf:v0.4:block:[list /Common/app-a 192.0.2.10]" 1 600 600\n'
+            'set first [request /Common/app-b HTTP_REQUEST]\n'
+            'set blocked [request /Common/app-b HTTP_REQUEST]\n'
+            'set warnings [lsearch -all -inline $::messages "*MULTI_VIP_BLOCK_WARNING*"]\n'
+            'set remaining [table timeout -remaining '
+            '"swagwaf:v0.4:block:[list /Common/app-a 192.0.2.10]"]\n'
+            'puts "$first $blocked [llength $warnings] '
+            '[string match {*other_vip=/Common/app-a*action=warn_only*} [lindex $warnings 0]] '
+            '$remaining [request /Common/app-c HTTP_REQUEST]"'
+        )
+        self.assertEqual(output, "200 429 1 1 600 200")
+
+    def test_configured_discovery_activates_global_only_when_selected(self):
+        output = self.run_tcl(
+            'dict set ::groups /Common/dg_swagwaf_block_participants '
+            '[dict create type string records [dict create /Common/app-a {} /Common/app-b {}]]\n'
+            'dict set ::groups /Common/app-b_DG '
+            '[dict create type string records [dict create cross_vip_action GLOBAL]]\n'
+            'table set "swagwaf:v0.4:block:[list /Common/app-a 192.0.2.10]" 1 600 600\n'
+            'request /Common/app-b HTTP_REQUEST\n'
+            'set blocked [request /Common/app-b HTTP_REQUEST]\n'
+            'puts "$blocked [request /Common/app-c HTTP_REQUEST] '
+            '[llength [lsearch -all -inline $::messages "*MULTI_VIP_BLOCK_WARNING*action=global_block*"]]"'
+        )
+        self.assertEqual(output, "429 429 1")
+
+    def test_expired_peer_block_does_not_trigger_global_after_lookup(self):
+        output = self.run_tcl(
+            'dict set ::groups /Common/dg_swagwaf_block_participants '
+            '[dict create type string records [dict create /Common/app-a {} /Common/app-b {}]]\n'
+            'dict set ::groups /Common/app-b_DG '
+            '[dict create type string records [dict create cross_vip_action GLOBAL]]\n'
+            'set ::peer_key "swagwaf:v0.4:block:[list /Common/app-a 192.0.2.10]"\n'
+            'table set $::peer_key 1 600 600\n'
+            'rename table original_table\n'
+            'proc table {operation args} {\n'
+            '    set result [original_table $operation {*}$args]\n'
+            '    if {$operation eq "lookup" && [lindex $args end] eq $::peer_key && $result eq "1"} {\n'
+            '        original_table delete $::peer_key\n'
+            '    }\n'
+            '    return $result\n'
+            '}\n'
+            'request /Common/app-b HTTP_REQUEST\n'
+            'set blocked [request /Common/app-b HTTP_REQUEST]\n'
+            'puts "$blocked [request /Common/app-c HTTP_REQUEST] '
+            '[llength [lsearch -all -inline $::messages "*MULTI_VIP_BLOCK_WARNING*"]] '
+            '[table timeout -remaining "swagwaf:v0.4:block:[list /Common/app-b 192.0.2.10]"]"'
+        )
+        self.assertEqual(output, "429 200 0 600")
+
+    def test_configured_discovery_local_only_does_not_block_other_vips(self):
+        output = self.run_tcl(
+            'dict set ::groups /Common/dg_swagwaf_block_participants '
+            '[dict create type string records [dict create /Common/app-a {} /Common/app-b {}]]\n'
+            'dict set ::groups /Common/app-b_DG '
+            '[dict create type string records [dict create cross_vip_action LOCAL_ONLY]]\n'
+            'table set "swagwaf:v0.4:block:[list /Common/app-a 192.0.2.10]" 1 600 600\n'
+            'request /Common/app-b HTTP_REQUEST\n'
+            'set blocked [request /Common/app-b HTTP_REQUEST]\n'
+            'puts "$blocked [request /Common/app-c HTTP_REQUEST] '
+            '[llength [lsearch -all -inline $::messages "*MULTI_VIP_BLOCK_WARNING*action=local_block*"]]"'
+        )
+        self.assertEqual(output, "429 200 1")
+
+    def test_discovery_retry_is_limited_to_once_per_five_seconds(self):
+        output = self.run_tcl(
+            'table set "swagwaf:v0.4:block:[list /Common/app-a 192.0.2.10]" 1 600 600\n'
+            'request /Common/app-b HTTP_REQUEST\n'
+            'request /Common/app-b HTTP_REQUEST\n'
+            'dict set ::groups /Common/dg_swagwaf_block_participants '
+            '[dict create type string records [dict create /Common/app-a {} /Common/app-b {}]]\n'
+            'set ::test_now 1\n'
+            'request /Common/app-b HTTP_REQUEST\n'
+            'set ::test_now 4\n'
+            'request /Common/app-b HTTP_REQUEST\n'
+            'set early $::discovery_scans\n'
+            'set ::test_now 5\n'
+            'request /Common/app-b HTTP_REQUEST\n'
+            'puts "$early $::discovery_scans '
+            '[llength [lsearch -all -inline $::messages "*MULTI_VIP_BLOCK_WARNING*"]] '
+            '[table timeout -remaining "swagwaf:v0.4:block:[list /Common/app-a 192.0.2.10]"] '
+            '[table timeout -remaining "swagwaf:v0.4:block:[list /Common/app-b 192.0.2.10]"]"'
+        )
+        self.assertEqual(output, "0 1 1 595 595")
+
+    def test_new_block_scans_immediately_even_during_retry_interval(self):
+        output = self.run_tcl(
+            'table set "swagwaf:v0.4:block:[list /Common/app-a 192.0.2.10]" 1 600 600\n'
+            'request /Common/app-b HTTP_REQUEST\n'
+            'request /Common/app-b HTTP_REQUEST\n'
+            'dict set ::groups /Common/dg_swagwaf_block_participants '
+            '[dict create type string records [dict create /Common/app-a {} /Common/app-b {}]]\n'
+            'table delete "swagwaf:v0.4:block:[list /Common/app-b 192.0.2.10]"\n'
+            'set blocked [request /Common/app-b HTTP_REQUEST]\n'
+            'puts "$blocked $::discovery_scans '
+            '[llength [lsearch -all -inline $::messages "*MULTI_VIP_BLOCK_WARNING*"]]"'
+        )
+        self.assertEqual(output, "429 1 1")
+
+    def test_invalid_discovery_groups_do_not_scan_partially(self):
+        for scenario in (
+            'dict create type ip records [dict create /Common/app-a {}]',
+            'dict create type string records [dict create /Common/app-a {} invalid {}]',
+            'dict create type string records $records',
+        ):
+            with self.subTest(scenario=scenario):
+                output = self.run_tcl(
+                    'set records [dict create /Common/app-a {}]\n'
+                    'for {set i 0} {$i < 32} {incr i} '
+                    '{dict set records /Common/vip-$i {}}\n'
+                    'dict set ::groups /Common/dg_swagwaf_block_participants '
+                    f'[{scenario}]\n'
+                    'table set "swagwaf:v0.4:block:[list /Common/app-a 192.0.2.10]" 1 600 600\n'
+                    'request /Common/app-b HTTP_REQUEST\n'
+                    'set blocked [request /Common/app-b HTTP_REQUEST]\n'
+                    'request /Common/app-b HTTP_REQUEST\n'
+                    'puts "$blocked [llength [lsearch -all -inline $::messages '
+                    '"*DISCOVERY_INCOMPLETE*"]] '
+                    '[llength [lsearch -all -inline $::messages "*MULTI_VIP_BLOCK_WARNING*"]]"'
+                )
+                self.assertEqual(output, "429 1 0")
+
+    def test_missing_and_empty_discovery_diagnostics_are_rate_limited(self):
+        for setup, reason in (
+            ("", "missing"),
+            ('dict set ::groups /Common/dg_swagwaf_block_participants '
+             '[dict create type string records [dict create]]\n', "empty"),
+        ):
+            with self.subTest(reason=reason):
+                output = self.run_tcl(
+                    setup
+                    + 'request /Common/app-b HTTP_REQUEST\n'
+                    'set blocked [request /Common/app-b HTTP_REQUEST]\n'
+                    'set ::test_now 5\n'
+                    'request /Common/app-b HTTP_REQUEST\n'
+                    'set early [llength [lsearch -all -inline $::messages '
+                    '"*DISCOVERY_INCOMPLETE*"]]\n'
+                    'set ::test_now 60\n'
+                    'request /Common/app-b HTTP_REQUEST\n'
+                    'set diagnostics [lsearch -all -inline $::messages "*DISCOVERY_INCOMPLETE*"]\n'
+                    f'puts "$blocked $early [llength $diagnostics] '
+                    f'[string match *reason={reason}* [lindex $diagnostics 0]]"'
+                )
+                self.assertEqual(output, "429 1 2 1")
+
+    def test_group_read_failure_preserves_index_and_cleans_up_search(self):
+        output = self.run_tcl(
+            'dict set ::groups /Common/dg_swagwaf_block_participants '
+            '[dict create type string records [dict create /Common/app-a {} /Common/app-b {}]]\n'
+            'table set "swagwaf:v0.4:block:[list /Common/app-a 192.0.2.10]" 1 600 600\n'
+            'table set "swagwaf:v0.4:block:[list /Common/app-c 192.0.2.10]" 1 600 600\n'
+            'table set -subtable "swagwaf:v0.4:blocked-vips:192.0.2.10" /Common/app-c 1 600 600\n'
+            'rename class original_class\n'
+            'set ::next_calls 0\n'
+            'proc class {operation args} {\n'
+            '    if {$operation eq "nextelement" && [incr ::next_calls] == 2} {error "read failed"}\n'
+            '    return [original_class $operation {*}$args]\n'
+            '}\n'
+            'request /Common/app-b HTTP_REQUEST\n'
+            'set blocked [request /Common/app-b HTTP_REQUEST]\n'
+            'puts "$blocked [dict size $::class_searches] '
+            '[llength [lsearch -all -inline $::messages "*DISCOVERY_INCOMPLETE*reason=unreadable*"]] '
+            '[llength [lsearch -all -inline $::messages "*MULTI_VIP_BLOCK_WARNING*other_vip=/Common/app-a*"]] '
+            '[llength [lsearch -all -inline $::messages "*MULTI_VIP_BLOCK_WARNING*other_vip=/Common/app-c*"]]"'
+        )
+        self.assertEqual(output, "429 0 1 0 1")
+
+    def test_discovery_rejects_group_growth_during_enumeration(self):
+        output = self.run_tcl(
+            'dict set ::groups /Common/dg_swagwaf_block_participants '
+            '[dict create type string records [dict create /Common/app-a {} /Common/app-b {}]]\n'
+            'table set "swagwaf:v0.4:block:[list /Common/app-a 192.0.2.10]" 1 600 600\n'
+            'rename class original_class\n'
+            'proc class {operation args} {\n'
+            '    if {$operation eq "startsearch"} {\n'
+            '        for {set i 0} {$i < 31} {incr i} {\n'
+            '            dict set ::groups /Common/dg_swagwaf_block_participants records /Common/vip-$i {}\n'
+            '        }\n'
+            '    }\n'
+            '    return [original_class $operation {*}$args]\n'
+            '}\n'
+            'request /Common/app-b HTTP_REQUEST\n'
+            'set blocked [request /Common/app-b HTTP_REQUEST]\n'
+            'puts "$blocked [dict size $::class_searches] '
+            '[llength [lsearch -all -inline $::messages "*DISCOVERY_INCOMPLETE*reason=oversized*"]] '
+            '[llength [lsearch -all -inline $::messages "*MULTI_VIP_BLOCK_WARNING*"]]"'
+        )
+        self.assertEqual(output, "429 0 1 0")
+
+    def test_discovery_accepts_the_32_vip_boundary(self):
+        output = self.run_tcl(
+            'set records [dict create /Common/app-a {} /Common/app-b {}]\n'
+            'for {set i 0} {$i < 30} {incr i} {dict set records /Common/vip-$i {}}\n'
+            'dict set ::groups /Common/dg_swagwaf_block_participants '
+            '[dict create type string records $records]\n'
+            'table set "swagwaf:v0.4:block:[list /Common/app-a 192.0.2.10]" 1 600 600\n'
+            'request /Common/app-b HTTP_REQUEST\n'
+            'request /Common/app-b HTTP_REQUEST\n'
+            'puts "[llength [lsearch -all -inline $::messages "*MULTI_VIP_BLOCK_WARNING*"]] '
+            '[llength [lsearch -all -inline $::messages "*DISCOVERY_INCOMPLETE*"]]"'
+        )
+        self.assertEqual(output, "1 0")
 
     def test_payload_block_warns_when_another_vip_is_blocked(self):
         output = self.run_tcl(

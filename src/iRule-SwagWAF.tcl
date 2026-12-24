@@ -10,7 +10,7 @@
 # REPO: https://github.com/LogicWizards/SwagWAF
 # COPYRIGHT: 2026 Joe Negron
 # LICENSE: GPL-3.0-only (see LICENSE file in repo)
-# VERSION:  0.4.0.3
+# VERSION:  0.4.1-rc.261222.2
 # TARGET:  SwagWAF v0.4.1 (draft)
 # CREATED: 260310 FOR: AppWorld 2026 iRules Contest
 # UPDATED: 260708  BY: JN - BIG-IP v17.x compat: matches_regex removed;
@@ -47,6 +47,8 @@
 # UPDATED: 261218 BY: Joe Negron - LogicWizards - cross-VIP block warning
 # UPDATED: 261219 BY: Copilot-SDK.VSCode - LogicWizards - QA build checkpoint
 # UPDATED: 261221 BY: Joe Negron - LogicWizards - opt-in canary build marker
+# UPDATED: 261222 BY: Joe Negron - LogicWizards - candidate identity
+# UPDATED: 261222 BY: Joe Negron - LogicWizards - bounded block discovery
 #--------------------------------------------------------------------------
 # FEATURES:
 # - Bot detection via rate limiting (sliding window, violation tracking)
@@ -62,7 +64,7 @@
 # - JSON payload validation (AI API request inspection)
 #--------------------------------------------------------------------------
 
-proc swagwaf_warn_multi_vip_block {state_client vip context preference} {
+proc swagwaf_warn_multi_vip_block {state_client vip context preference new_block} {
     set block_key "swagwaf:v0.4:block:[list $vip $state_client]"
     if {[table lookup -notouch $block_key] ne "1"} {
         return
@@ -74,12 +76,82 @@ proc swagwaf_warn_multi_vip_block {state_client vip context preference} {
 
     set index "swagwaf:v0.4:blocked-vips:$state_client"
     table set -subtable $index $vip 1 $remaining $remaining
-    foreach other_vip [table keys -subtable $index -notouch] {
+    set other_vips [table keys -subtable $index -notouch]
+    set scan_key "swagwaf:v0.4:discovery-scan:[list $vip $state_client]"
+    set scan_count [table incr -notouch $scan_key]
+    if {$scan_count == 1} {
+        table timeout $scan_key 5
+        table lifetime $scan_key 5
+    }
+    if {$new_block || $scan_count == 1} {
+        set group "/Common/dg_swagwaf_block_participants"
+        set participants {}
+        set reason ""
+        set search_started 0
+        if {[catch {
+            if {![class exists $group]} {
+                set reason "missing"
+            } elseif {[class type $group] ne "string"} {
+                set reason "wrong_type"
+            } else {
+                set count [class size $group]
+                if {$count == 0} {
+                    set reason "empty"
+                } elseif {$count > 32} {
+                    set reason "oversized"
+                } else {
+                    set search_id [class startsearch $group]
+                    set search_started 1
+                    while {[class anymore $group $search_id]} {
+                        if {[llength $participants] >= 32} {
+                            set reason "oversized"
+                            break
+                        }
+                        set participant [class nextelement -name -- $group $search_id]
+                        if {![regexp {^(/[A-Za-z0-9_.-]+){2,}$} $participant] ||
+                            [lsearch -exact $participants $participant] >= 0} {
+                            set reason "malformed"
+                            break
+                        }
+                        lappend participants $participant
+                    }
+                    if {$reason eq "" &&
+                        ([llength $participants] != $count || [class size $group] != $count)} {
+                        set reason "changed"
+                    }
+                }
+            }
+        }]} {
+            set reason "unreadable"
+        }
+        if {$search_started && [catch {class donesearch $group $search_id}]} {
+            set reason "unreadable"
+        }
+        if {$reason ne ""} {
+            set diagnostic_key "swagwaf:v0.4:discovery-incomplete:[list $vip]"
+            if {[table incr -notouch $diagnostic_key] == 1} {
+                table timeout $diagnostic_key 60
+                table lifetime $diagnostic_key 60
+                log local0. "SWAGWAF|DISCOVERY_INCOMPLETE|$context|reason=$reason|policy=\"Participant discovery incomplete\""
+            }
+        } else {
+            foreach participant $participants {
+                if {[lsearch -exact $other_vips $participant] < 0} {
+                    lappend other_vips $participant
+                }
+            }
+        }
+    }
+    foreach other_vip $other_vips {
         if {$other_vip eq $vip} {
             continue
         }
         set other_key "swagwaf:v0.4:block:[list $other_vip $state_client]"
         if {[table lookup -notouch $other_key] ne "1"} {
+            continue
+        }
+        set other_remaining [table timeout -remaining $other_key]
+        if {$other_remaining eq "" || $other_remaining <= 0} {
             continue
         }
         set action "warn_only"
@@ -529,7 +601,7 @@ when HTTP_REQUEST {
         if {[table lookup -notouch $block_key] eq "1"} {
             set block_remaining [table timeout -remaining $block_key]
             if {$block_remaining ne "" && $block_remaining > 0} {
-                call swagwaf_warn_multi_vip_block $state_client $settings_vip $swag_ctx $cross_vip_action
+                call swagwaf_warn_multi_vip_block $state_client $settings_vip $swag_ctx $cross_vip_action 0
                 log local0. "SWAGWAF|BLOCKED_REPEAT|$swag_ctx|preference=$cross_vip_action|action=local_block|policy=\"Active block; retry after $block_remaining secs\""
                 HTTP::respond 429 content "{\n  \"error\": \"rate_limit_exceeded\",\n  \"message\": \"Temporarily blocked for repeated abuse\",\n  \"retry_after\": $block_remaining\n}" "Content-Type" "application/json" "Retry-After" $block_remaining
                 return
@@ -587,7 +659,7 @@ when HTTP_REQUEST {
                     if {$block_remaining eq "" || $block_remaining < 0} {
                         set block_remaining $block_seconds
                     }
-                    call swagwaf_warn_multi_vip_block $state_client $settings_vip $swag_ctx $cross_vip_action
+                    call swagwaf_warn_multi_vip_block $state_client $settings_vip $swag_ctx $cross_vip_action 1
                     log local0. "SWAGWAF|BLOCKED|$swag_ctx|violations=$v|reason=rate_limit|preference=$cross_vip_action|action=local_block|policy=\"Exceeded $req_count >= $max_requests; blocked $block_remaining secs after $v viol\""
                     HTTP::respond 429 content "{\n  \"error\": \"rate_limit_exceeded\",\n  \"message\": \"Blocked for repeated abuse\",\n  \"retry_after\": $block_remaining\n}" "Content-Type" "application/json" "Retry-After" $block_remaining
                     return
@@ -647,7 +719,7 @@ when HTTP_REQUEST_DATA {
                     log local0. "SWAGWAF|WOULD_BLOCK|$swag_ctx|$swag_source_cache_context|violations=$v|reason=injection_threshold|policy=\"Rate observe\""
                 } else {
                     table add "swagwaf:v0.4:block:$state_scope" 1 $block_seconds $block_seconds
-                    call swagwaf_warn_multi_vip_block $state_client $settings_vip $swag_ctx $cross_vip_action
+                    call swagwaf_warn_multi_vip_block $state_client $settings_vip $swag_ctx $cross_vip_action 1
                     log local0. "SWAGWAF|BLOCKED|$swag_ctx|violations=$v|reason=injection_threshold|preference=$cross_vip_action|action=local_block|policy=\"Malicious Payload; Threat Level: $threat_level; blocked $block_seconds secs\""
                 }
                 HTTP::respond 403 content "{\n  \"error\": \"forbidden\",\n  \"message\": \"Malicious payload detected\"\n}" "Content-Type" "application/json"
@@ -679,7 +751,7 @@ when HTTP_REQUEST_DATA {
                     log local0. "SWAGWAF|WOULD_BLOCK|$swag_ctx|$swag_source_cache_context|violations=$v|reason=injection_threshold|dg=static_fallback|policy=\"Rate observe\""
                 } else {
                     table add "swagwaf:v0.4:block:$state_scope" 1 $block_seconds $block_seconds
-                    call swagwaf_warn_multi_vip_block $state_client $settings_vip $swag_ctx $cross_vip_action
+                    call swagwaf_warn_multi_vip_block $state_client $settings_vip $swag_ctx $cross_vip_action 1
                     log local0. "SWAGWAF|BLOCKED|$swag_ctx|violations=$v|reason=injection_threshold|dg=static_fallback|preference=$cross_vip_action|action=local_block|policy=\"Malicious Payload; Threat Level: HIGH; blocked $block_seconds secs\""
                 }
                 HTTP::respond 403 content "{\n  \"error\": \"forbidden\",\n  \"message\": \"Malicious payload detected\"\n}" "Content-Type" "application/json"
@@ -698,7 +770,7 @@ when HTTP_RESPONSE {
     if {$static::debug} {log local0. "SWAGWAF|TRACE|src=[IP::client_addr]:$sport|dst=[IP::local_addr]:$dport|vip=[virtual name]|event=RESPONSE_HEADERS|policy=\"response hardening\""}
     if {[info exists swag_canary_build_header] && $swag_canary_build_header} {
         HTTP::header remove "X-SwagWAF-Build"
-        HTTP::header insert "X-SwagWAF-Build" "v0.4.1-qa-261221-01"
+        HTTP::header insert "X-SwagWAF-Build" "v0.4.1-rc.261222.2"
     }
  
     # Remove server fingerprinting headers

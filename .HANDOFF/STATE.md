@@ -61,13 +61,32 @@
 | ADM01 regression recheck | [Fresh pull and repeated Windows regression](SESSIONS/261219-ADM01-Regression-Recheck/README.md) |
 | Accelerated MAC-09 handback | [Frozen candidate and QA critical path](SESSIONS/261219-ADM01-Accelerated-Handback/README.md) |
 | Anonymous canary closeout | [Verified baseline, build marker and finite delivery](SESSIONS/261221-ADM01-Anonymous-Canary-Handback/README.md) |
+| Current working candidate | [Bounded discovery, evidence and tester return](SESSIONS/261222-MAC09-Bounded-Discovery/README.md) |
+| Previous candidate packet | [Revision, reproduction and proposed contracts](SESSIONS/261222-MAC09-Candidate/README.md) |
+| ADM01 parallel delivery | [Received packet at `6543f85`](https://github.com/LogicWizards/SwagWAF/blob/6543f85e1ddca67184e15065c18d1603c90d61ab/.HANDOFF/SESSIONS/261222-ADM01-Parallel-Delivery/README.md) |
 | MAC-09 critical-path priorities | [Pushed feedback at `00a8acd`](https://github.com/LogicWizards/SwagWAF/blob/00a8acd/.HANDOFF/SESSIONS/261218-ADM01-MAC09-Critical-Path/FEEDBACK.md) |
 | Relations-table example | [AI-Labs: session logs as training data](https://github.com/wwwizards/ai-labs/blob/main/observations/patterns/260527-pickaxe-session-logs-as-training-data.md) (remote path inferred; availability not verified) |
 
+## Current phase: anonymous-canary continuation, 261222
 
-## Current phase: anonymous canary closeout, 261221
+The owner approved the discovery proposal's 32-VIP, five-second and fallback boundaries. The working tree now implements them, with revision and canary marker `0.4.1-rc.261222.2`; the [current packet](SESSIONS/261222-MAC09-Bounded-Discovery/README.md) records its working-file hash, local results, precise limitations and blocked gates. It is not yet a committed, independently reviewed or transferable candidate. No device action, control-bridge approval or notification approval is implied.
+
+## Earlier phase: parallel candidate continuation, 261222
+
+## Earlier phase: anonymous-canary continuation, 261222
+The owner approved the discovery proposal's 32-VIP, five-second and fallback boundaries. The working tree now implements them, with revision and canary marker `0.4.1-rc.261222.2`; the [current packet](SESSIONS/261222-MAC09-Bounded-Discovery/README.md) records its working-file hash, local results, precise limitations and blocked gates. It is not yet a committed, independently reviewed or transferable candidate. No device action, control-bridge approval or notification approval is implied.
+
+## Earlier phase: parallel candidate continuation, 261222
+
+Fetched and read ADM01's `6543f85` packet and independent receipt. The new local source checkpoint is `d779583b1a1e659fcbfe38b450842675555908ae`, revision `0.4.1-rc.261222.1`, marker `v0.4.1-rc.261222.1` and LF SHA-256 `cf81a7de0f73be1bbe194efa9ed2ccd5a96129f8610b6680ba86c1d5aed9511a`. The post-commit macOS suite reports 80 passed and five skipped; the prior Windows candidate had one snapshot assertion failure. The [candidate packet](SESSIONS/261222-MAC09-Candidate/README.md) reproduces the old-block discovery gap and recommends bounded discovery, reset/control and notification contracts without claiming implementation or approvals. ADM01 owns deployment-helper and Windows snapshot work. The candidate commit is local until publication or transfer is verified.
+
+## Earlier phase: anonymous-canary continuation, 261222
+
+ADM01's [published handback](https://github.com/LogicWizards/SwagWAF/blob/488684f/.HANDOFF/SESSIONS/261221-ADM01-Anonymous-Canary-Handback/README.md) reports an anonymous IIS-backed VIP returning HTTP 200 on a production cluster, but the prior source was an experimental copy, not this candidate. Login troubleshooting is separate. The per-VIP-only marker and cache-freshness correction are in QA source checkpoint `d47507b5ebfa13063d3b6b356f731560a2c8d762`; the [post-commit local regression](SESSIONS/261222-MAC09-Canary/TESTING.md) reports 79 passes and five device-dependent skips. The narrow independent marker follow-up found no significant issues; final-release commit review remains open.
+
+## Earlier phase: anonymous canary closeout, 261221
 - Protected-application login still fails with the iRule detached, but the existing anonymous root returns HTTP 200 through the test VIP. A subsequent benign probe and collector snapshot show a working baseline with a SwagWAF attachment again. Authentication troubleshooting is no longer a prerequisite for HTTP-level iRule checks. The [new delivery handback](SESSIONS/261221-ADM01-Anonymous-Canary-Handback/README.md) requests one frozen candidate, a non-secret canary build marker and a finite tester package; it does not claim release acceptance or authorize active tests. The test VIP is on a production cluster. Final source identity, scoped test approval and remaining acceptance gates still apply.
-## Current phase: ADM01 Windows receipt, 261221
+## Earlier phase: ADM01 Windows receipt, 261221
 - **261222 parallel continuation:** owner requested ADM01's isolated helper/offline tests and asked what MAC09 can deliver meanwhile. The [self-contained packet](SESSIONS/261222-ADM01-Parallel-Delivery/README.md) assigns new candidate identity, bounded pre-existing-block reproduction/fix or proposal, precise control/notification contracts and acceptance reconciliation. It does not duplicate toolkit transport or grant live scope. This review branch carries the packet and independent receipt/evidence; MAC09 receipt and execution remain unconfirmed. Frozen policy source/tests remain unchanged.
 - **261222 owner planning direction:** keep policy readiness separate from the bounded deployment-tool enabler. Exact iRule source upload, preserved ordered attachments and the minimum safe plan/apply/readback/restore path belong in a separate v0.4 helper, with per-VIP record preservation. Full toolkit refactor, repository extraction, dashboard/VSIX/MCP and AAP/AS3 are not prerequisites. Existing SwagWAF acceptance items still require evidence or explicit owner disposition. See the [toolkit planning handoff](https://github.com/LogicWizards/a2m8-f5/blob/main/.HANDOFF/SESSIONS/261222-swagwaf-deployment-mvp.md) (to-be; local draft, not published).
 - **Owner protocol clarification:** wrap synchronizes local session/related 5-star/trestleboard records; a completed handback additionally includes a reviewed local commit, not necessarily publication. Explicitly name Git publication versus F5 deployment; save/sync and live test scope remain separate approvals. No implementation or live operation took place in this planning checkpoint.
