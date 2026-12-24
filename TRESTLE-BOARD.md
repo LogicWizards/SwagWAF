@@ -8,6 +8,7 @@
 # UPDATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards
 # UPDATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards - owner clarification
 # UPDATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards - MAC-09 critical path
+# UPDATED: 261223 BY: Joe Negron - LogicWizards - fixed-timer review handoff
 # --------------------------------------------------------------------------
 ```
 
@@ -36,6 +37,12 @@ The project owner is the final authority. Collaborate on design, diagnosis, and 
 DISCOVER, DOCUMENT, DESIGN, and REVIEW sessions wrap and commit locally; do not push until owner review and approval. DIAGNOSE and DELIVER sessions wrap and push their scoped work. Subagents, supervised machine-learning work, and MVx experiments require explicit approval for their goal and scope.
 
 ## Active work
+
+### AC-18 fixed-window timer review
+
+**Status:** Review package `6b248f0` is pushed to `design/261218-age-gist-bridge`, which is up to date with origin. The source and Tcl-stub regression changes cover fixed violation/block expiry and actual remaining retry time; they are not independently verified or accepted for release. Tests were not run because the authorized `TEST` terminal remained unresponsive after reinitialization, and VS Code test discovery found no matching test items. No target compile, runtime, traffic, HA, or performance evidence exists for this candidate.
+
+**Scope and exclusions:** Explicit unblock/reset scopes and IP-only cross-VIP semantics remain open. Exclude the unrelated `examples/redaction/README.md` hunk and all untracked QA helper/credential artifacts. See the [session handoff](.HANDOFF/SESSIONS/261223-ac18-fixed-timers/README.md) and [test record](.HANDOFF/SESSIONS/261223-ac18-fixed-timers/TESTING.md).
 
 ### v0.4.1 delivery and independent QA
 

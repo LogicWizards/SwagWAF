@@ -11,8 +11,8 @@
 # UPDATED:  261218 BY: Joe Negron - LogicWizards - timer implementation
 # UPDATED:  261219 BY: Joe Negron - LogicWizards
 # UPDATED:  261222 BY: Joe Negron - LogicWizards
-# UPDATED:  261219 BY: Copilot-SDK.VSCode - LogicWizards - Windows review
-# VERSION:  0.4.0.3
+# UPDATED:  261219 BY: Copilot-SDK.VSCode - LogicWizards - Windows review v0.4.0.3
+# UPDATED:  261223 BY: Joe Negron - LogicWizards v0.4.0.2
 # TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: Joe Negron - LogicWizards
 # TECHLEAD: Joe Negron - LogicWizards

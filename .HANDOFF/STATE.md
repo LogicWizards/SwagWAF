@@ -16,6 +16,7 @@
 # UPDATED:  261218 BY: Joe Negron - LogicWizards
 # UPDATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards - governance session and worktree provenance
 # UPDATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards - MAC-09 critical-path handoff
+<<<<<<< HEAD
 # UPDATED:  261218 BY: Joe Negron - LogicWizards - iRule timer correction
 # UPDATED:  261219 BY: Joe Negron - LogicWizards - checkpoint preparation
 # UPDATED:  261219 BY: Copilot-SDK.VSCode - LogicWizards - Windows review
@@ -25,6 +26,10 @@
 # UPDATED:  261222 BY: Joe Negron - LogicWizards - bounded deployment plan and handback terms
 # UPDATED:  261222 BY: Joe Negron - LogicWizards - parallel delivery packet
 # VERSION:  0.4.0.4
+=======
+# UPDATED: 261223 BY: Joe Negron - LogicWizards - timer review branch wrap
+# VERSION:  0.4.0.2
+>>>>>>> origin/design/261218-age-gist-bridge
 # TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: JN
 # TECHLEAD: JN
@@ -51,6 +56,7 @@
 | Current ADM01 design motion | [Age-encrypted Gist bridge proposal](SESSIONS/261218-ADM01-Age-Encrypted-Gist-Bridge-Design/README.md) |
 | MAC-09 expedited delivery feedback | [Critical-path handoff](SESSIONS/261218-ADM01-MAC09-Critical-Path/FEEDBACK.md) |
 | Delivery agent toolchain | [Shared terminal, test runner and publication checks](PROTOCOL.md#delivery-agent-toolchain) |
+| Fixed-window timer review wrap | [Owner-authorized review handoff](SESSIONS/261223-ac18-fixed-timers/README.md) |
 | Wrap test evidence | [Offline results and mock boundaries](SESSIONS/261216-v041-delivery-continuation/TESTING.md) |
 | Early QA snapshot | [Preflight and tester return template](SESSIONS/261217-v041-qa-preflight/README.md) |
 | Latest independent QA handoff | [Device compile, regression and owner decisions](SESSIONS/261216-acceptance-discovery-gap-analysis/README.md#delivery-handoff-261218) |
@@ -67,7 +73,17 @@
 | MAC-09 critical-path priorities | [Pushed feedback at `00a8acd`](https://github.com/LogicWizards/SwagWAF/blob/00a8acd/.HANDOFF/SESSIONS/261218-ADM01-MAC09-Critical-Path/FEEDBACK.md) |
 | Relations-table example | [AI-Labs: session logs as training data](https://github.com/wwwizards/ai-labs/blob/main/observations/patterns/260527-pickaxe-session-logs-as-training-data.md) (remote path inferred; availability not verified) |
 
+<<<<<<< HEAD
 ## Current phase: anonymous-canary continuation, 261222
+=======
+## Current handoff: owner-authorized fixed-timer review, 261223
+
+The owner requested that the existing fixed-window timer changes be wrapped and pushed for review on `design/261218-age-gist-bridge`; the scoped package was published as commit `6b248f0` and the origin branch was confirmed up to date. This authorizes review, not merge, release, deployment, or device testing. The implementation and focused Tcl-stub regressions are documented in the [session handoff](SESSIONS/261223-ac18-fixed-timers/README.md). Tests were not run: the authorized `TEST` terminal remained unresponsive after reinitialization, and VS Code test discovery found no matching test items. No BIG-IP compile, runtime, traffic, HA, or performance verification is claimed.
+
+The scope is limited to fixed violation/block expiry and accurate remaining retry time. Explicit unblock/reset scopes and the IP-only cross-VIP contract remain open. The unrelated `examples/redaction/README.md` hunk and untracked QA helper/credential artifacts are excluded from publication.
+
+## Previous phase: independent QA feedback, 261218
+>>>>>>> origin/design/261218-age-gist-bridge
 
 The owner approved the discovery proposal's 32-VIP, five-second and fallback boundaries. The working tree now implements them, with revision and canary marker `0.4.1-rc.261222.2`; the [current packet](SESSIONS/261222-MAC09-Bounded-Discovery/README.md) records its working-file hash, local results, precise limitations and blocked gates. It is not yet a committed, independently reviewed or transferable candidate. No device action, control-bridge approval or notification approval is implied.
 
@@ -76,6 +92,7 @@ The owner approved the discovery proposal's 32-VIP, five-second and fallback bou
 ## Earlier phase: anonymous-canary continuation, 261222
 The owner approved the discovery proposal's 32-VIP, five-second and fallback boundaries. The working tree now implements them, with revision and canary marker `0.4.1-rc.261222.2`; the [current packet](SESSIONS/261222-MAC09-Bounded-Discovery/README.md) records its working-file hash, local results, precise limitations and blocked gates. It is not yet a committed, independently reviewed or transferable candidate. No device action, control-bridge approval or notification approval is implied.
 
+<<<<<<< HEAD
 ## Earlier phase: parallel candidate continuation, 261222
 
 Fetched and read ADM01's `6543f85` packet and independent receipt. The new local source checkpoint is `d779583b1a1e659fcbfe38b450842675555908ae`, revision `0.4.1-rc.261222.1`, marker `v0.4.1-rc.261222.1` and LF SHA-256 `cf81a7de0f73be1bbe194efa9ed2ccd5a96129f8610b6680ba86c1d5aed9511a`. The post-commit macOS suite reports 80 passed and five skipped; the prior Windows candidate had one snapshot assertion failure. The [candidate packet](SESSIONS/261222-MAC09-Candidate/README.md) reproduces the old-block discovery gap and recommends bounded discovery, reset/control and notification contracts without claiming implementation or approvals. ADM01 owns deployment-helper and Windows snapshot work. The candidate commit is local until publication or transfer is verified.
@@ -110,6 +127,9 @@ ADM01's [published handback](https://github.com/LogicWizards/SwagWAF/blob/488684
 - This checkpoint was prepared on `feature/v0.4-policy-control`, based at `6862500`; verify current commit and publication status using Git. The previous source at `85b1c35de6da2e074a5be7291435e215052292c2` (blob SHA-256 `3b222f2a41a26e443b2a91dd497a48ca438fc1a3a60bde0f8c0336ac3c108ab5`) passed verify-only compilation, but that result does not cover the timer or cross-VIP preference changes. The candidate supports WARN_ONLY, LOCAL_ONLY and GLOBAL through shared settings and per-VIP overrides; GLOBAL honors destination exceptions. The full local PyST suite passes 76 tests with five post-deploy tests skipped and zero failures, including 57 iRule Tcl-stub tests. No target compile or runtime test of the changed source has been performed.
 - The [owner's decisions](SESSIONS/261216-acceptance-discovery-gap-analysis/README.md#owner-decisions-261217-for-the-delivery-agent) and [HA direction](SESSIONS/261216-acceptance-discovery-gap-analysis/HA-SYNC-ASSESSMENT.md#owner-direction-261217-1132-supersedes-the-open-abc-question) are reflected in the [specification](SPEC-v0.4.x.md), [design decisions](DESIGN.md#decision-40-timers-and-reset-scope) and [evidence matrix](ACCEPTANCE-v0.4.x.md). Independent warning review identified that untouched pre-existing blocks cannot be discovered by the new index; this remains an open detection gap, not proof that no other VIP is affected. Performance budget and short throttle are deferred to v0.4.2; notifications remain in v0.4.1. Reset-selector implementation is separate and remains untouched. Per the owner's direction, Windows snapshot handling is left to the Windows agents.
 - **Next:** the owner requested commit and push of the development handoff; verify publication using Git. A read-only pre-wrap review found no additional high-confidence timer or cross-VIP defects beyond the documented discovery gap. Target compilation and runtime validation require separate authorization. The reported live deployment identity is still unverified; only the QA candidate hash is available in the referenced session. Final delivery still needs all remaining implementation, complete regression, final-candidate independent review, approved visuals, tester handback and authorized device/rollback evidence. The [AS-BUILT checklist](../docs/testing-v04-device.md#as-built-checklist) is not executed. No deployment was performed.
+=======
+**Working-tree provenance:** The edits to `src/iRule-SwagWAF.tcl` and `tests/python/test_irule_vip_isolation.py` originated as exploratory assistant work, not as the independently tested candidate or an accepted delivery. The owner explicitly authorized wrapping and pushing this scoped timer work for review on 261223; commit `6b248f0` is published, remains unverified, and is not release/deployment approval. The unrelated redaction README hunk and untracked QA helper/credential artifacts remain excluded.
+>>>>>>> origin/design/261218-age-gist-bridge
 
 ## Earlier phase: early QA handoff preparation
 **Working-tree provenance:** The current uncommitted edits to `src/iRule-SwagWAF.tcl` and `tests/python/test_irule_vip_isolation.py` were made by the assistant in an earlier session, not by the owner. They are exploratory and are not part of the independently tested candidate or an accepted delivery. Keep them separate from this documentation session; do not stage or publish them without explicit owner direction. The untracked QA helper scripts and result file are environment-specific and must also remain out of publication.
