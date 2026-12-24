@@ -6,6 +6,7 @@
 # CREATED:  261214 BY: Joe Negron - LogicWizards
 # UPDATED:  261215 BY: Joe Negron - LogicWizards
 # UPDATED:  261216 BY: Joe Negron - LogicWizards
+# UPDATED:  261218 BY: Joe Negron - LogicWizards
 # VERSION:  0.4.0.2
 # TARGET:   SwagWAF v0.4.1 (draft)
 # --------------------------------------------------------------------------
@@ -24,6 +25,7 @@ namespace eval IP {}
 namespace eval TCP {}
 namespace eval HTTP {}
 proc when {event body} { set ::events($event) $body }
+proc call {name args} { uplevel 1 [linsert $args 0 $name] }
 set ::messages {}
 proc log {args} { lappend ::messages [lindex $args end] }
 proc virtual {arg} { return $::vip }
@@ -71,7 +73,20 @@ proc HTTP::header {args} {
     if {![dict exists $::headers $name]} { return "" }
     return [lindex [dict get $::headers $name] end]
 }
-proc HTTP::respond {status args} { set ::status $status }
+proc HTTP::respond {status args} {
+    set ::status $status
+    set ::response_args $args
+}
+proc HTTP::response_header {name} {
+    set index [lsearch -exact $::response_args $name]
+    if {$index < 0} { return "" }
+    return [lindex $::response_args [expr {$index + 1}]]
+}
+proc HTTP::response_body {} {
+    set index [lsearch -exact $::response_args "content"]
+    if {$index < 0} { return "" }
+    return [lindex $::response_args [expr {$index + 1}]]
+}
 set ::groups [dict create]
 proc class {operation args} {
     if {$operation eq "exists"} {
@@ -106,8 +121,31 @@ proc class {operation args} {
     }
 }
 set ::entries [dict create]
+set ::table_timeouts [dict create]
+set ::table_lifetimes [dict create]
+set ::test_now 0
+proc table_expire_if_needed {subtable key} {
+    foreach name {::table_timeouts ::table_lifetimes} {
+        upvar #0 $name timers
+        if {[dict exists $timers $subtable $key] &&
+            [dict get $timers $subtable $key] <= $::test_now} {
+            dict unset ::entries $subtable $key
+            if {[dict exists ::table_timeouts $subtable $key]} {
+                dict unset ::table_timeouts $subtable $key
+            }
+            if {[dict exists ::table_lifetimes $subtable $key]} {
+                dict unset ::table_lifetimes $subtable $key
+            }
+            return
+        }
+    }
+}
 proc table {operation args} {
     set subtable ""
+    set exclusive 0
+    set mustexist 0
+    set remaining 0
+    set notouch 0
     while {[llength $args] && [string index [lindex $args 0] 0] eq "-"} {
         set option [lindex $args 0]
         set args [lrange $args 1 end]
@@ -116,13 +154,23 @@ proc table {operation args} {
                 set subtable [lindex $args 0]
                 set args [lrange $args 1 end]
             }
-            -notouch {}
+            -notouch { set notouch 1 }
+            -excl { set exclusive 1 }
+            -mustexist { set mustexist 1 }
+            -remaining { set remaining 1 }
             default { error "unsupported table option: $option" }
         }
     }
     set key [lindex $args 0]
+    if {$operation ne "keys"} {
+        table_expire_if_needed $subtable $key
+    }
     switch -- $operation {
         keys {
+            if {![dict exists $::entries $subtable]} { return {} }
+            foreach entry [dict keys [dict get $::entries $subtable]] {
+                table_expire_if_needed $subtable $entry
+            }
             if {![dict exists $::entries $subtable]} { return {} }
             return [dict keys [dict get $::entries $subtable]]
         }
@@ -130,28 +178,74 @@ proc table {operation args} {
             if {![dict exists $::entries $subtable $key]} { return "" }
             return [dict get $::entries $subtable $key]
         }
-        set {
+        set -
+        add {
+            if {$operation eq "add"} {
+                if {$exclusive} { error "table add does not accept -excl" }
+                set exclusive 1
+            }
+            if {$exclusive && [dict exists $::entries $subtable $key]} {
+                return [dict get $::entries $subtable $key]
+            }
+            if {$mustexist && ![dict exists $::entries $subtable $key]} {
+                return ""
+            }
             set value [lindex $args 1]
             dict set ::entries $subtable $key $value
+            if {[llength $args] > 2} {
+                dict set ::table_timeouts $subtable $key \
+                    [expr {$::test_now + [lindex $args 2]}]
+            }
+            if {[llength $args] > 3} {
+                dict set ::table_lifetimes $subtable $key \
+                    [expr {$::test_now + [lindex $args 3]}]
+            }
             return $value
         }
         delete {
             if {[dict exists $::entries $subtable $key]} {
                 dict unset ::entries $subtable $key
             }
+            if {[dict exists $::table_timeouts $subtable $key]} {
+                dict unset ::table_timeouts $subtable $key
+            }
+            if {[dict exists $::table_lifetimes $subtable $key]} {
+                dict unset ::table_lifetimes $subtable $key
+            }
             return
         }
         incr {
             set delta [expr {[llength $args] > 1 ? [lindex $args 1] : 1}]
+            if {$mustexist && ![dict exists $::entries $subtable $key]} {
+                return ""
+            }
             if {![dict exists $::entries $subtable $key]} {
                 dict set ::entries $subtable $key 0
+                dict set ::table_timeouts $subtable $key [expr {$::test_now + 180}]
             }
             set value [dict get $::entries $subtable $key]
             incr value $delta
             dict set ::entries $subtable $key $value
+            if {!$notouch &&
+                [dict exists $::table_timeouts $subtable $key]} {
+                set remaining [expr {[dict get $::table_timeouts $subtable $key] - $::test_now}]
+                dict set ::table_timeouts $subtable $key [expr {$::test_now + $remaining}]
+            }
             return $value
         }
-        timeout { return }
+        timeout -
+        lifetime {
+            set timers [expr {$operation eq "timeout" ? "::table_timeouts" : "::table_lifetimes"}]
+            upvar #0 $timers timer_table
+            if {$remaining} {
+                if {![dict exists $timer_table $subtable $key]} { return -1 }
+                return [expr {[dict get $timer_table $subtable $key] - $::test_now}]
+            }
+            if {[llength $args] > 1} {
+                dict set timer_table $subtable $key [expr {$::test_now + [lindex $args 1]}]
+            }
+            return
+        }
         default { error "unsupported table operation: $operation" }
     }
 }
@@ -173,6 +267,7 @@ set ::swag_observe_mode 0
 proc request {vip event} {
     set ::vip $vip
     set ::status 200
+    set ::response_args {}
     set body $::events($event)
     if {$event eq "HTTP_REQUEST"} {
         set end [string first "# === AI-SPECIFIC: PROMPT INJECTION DETECTION ===" $body]
@@ -200,6 +295,131 @@ class VipIsolationTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stderr, "")
         return result.stdout.strip()
+
+    def test_block_retry_after_reports_remaining_seconds(self):
+        output = self.run_tcl(
+            'rename clock original_clock\n'
+            'proc clock {subcommand args} {\n'
+            '    if {$subcommand eq "clicks"} { return [expr {$::test_now * 1000}] }\n'
+            '    if {$subcommand eq "seconds"} { return $::test_now }\n'
+            '    return [original_clock $subcommand {*}$args]\n'
+            '}\n'
+            'set ::test_now 1000\n'
+            'set static::max_requests 1\n'
+            'set static::violation_threshold 1\n'
+            'set first [request /Common/app-a HTTP_REQUEST]\n'
+            'set blocked [request /Common/app-a HTTP_REQUEST]\n'
+            'set initial_header [HTTP::response_header "Retry-After"]\n'
+            'regexp {"retry_after": ([0-9]+)} [HTTP::response_body] -> initial_body\n'
+            'set ::test_now 1590\n'
+            'set repeated [request /Common/app-a HTTP_REQUEST]\n'
+            'set later_header [HTTP::response_header "Retry-After"]\n'
+            'regexp {"retry_after": ([0-9]+)} [HTTP::response_body] -> later_body\n'
+            'set ::test_now 1600\n'
+            'set expired [request /Common/app-a HTTP_REQUEST]\n'
+            'puts "$first $blocked $initial_header $initial_body $repeated '
+            '$later_header $later_body $expired"'
+        )
+        self.assertEqual(output, "200 429 600 600 429 10 10 200")
+
+    def test_violation_window_expires_from_first_violation(self):
+        output = self.run_tcl(
+            'rename clock original_clock\n'
+            'proc clock {subcommand args} {\n'
+            '    if {$subcommand eq "clicks"} { return [expr {$::test_now * 1000}] }\n'
+            '    if {$subcommand eq "seconds"} { return $::test_now }\n'
+            '    return [original_clock $subcommand {*}$args]\n'
+            '}\n'
+            'set ::test_now 1000\n'
+            'set static::max_requests 1\n'
+            'set static::violation_threshold 3\n'
+            'request /Common/app-a HTTP_REQUEST\n'
+            'request /Common/app-a HTTP_REQUEST\n'
+            'set key "swagwaf:v0.4:viol:$state_scope"\n'
+            'set first_count [table lookup -notouch $key]\n'
+            'set ::test_now 1025\n'
+            'request /Common/app-a HTTP_REQUEST\n'
+            'request /Common/app-a HTTP_REQUEST\n'
+            'set second_count [table lookup -notouch $key]\n'
+            'set ::test_now 1031\n'
+            'request /Common/app-a HTTP_REQUEST\n'
+            'request /Common/app-a HTTP_REQUEST\n'
+            'set final_count [table lookup -notouch $key]\n'
+            'set block_count [llength [lsearch -all -inline $::messages *BLOCKED*]]\n'
+            'puts "$first_count $second_count $final_count $block_count"'
+        )
+        self.assertEqual(output, "1 2 1 0")
+
+    def test_rate_limit_retry_after_reports_time_until_oldest_request_expires(self):
+        output = self.run_tcl(
+            'rename clock original_clock\n'
+            'proc clock {subcommand args} {\n'
+            '    if {$subcommand eq "clicks"} { return [expr {$::test_now * 1000}] }\n'
+            '    if {$subcommand eq "seconds"} { return $::test_now }\n'
+            '    return [original_clock $subcommand {*}$args]\n'
+            '}\n'
+            'set ::test_now 1000\n'
+            'set static::max_requests 1\n'
+            'set static::violation_threshold 3\n'
+            'set first [request /Common/app-a HTTP_REQUEST]\n'
+            'set immediate [request /Common/app-a HTTP_REQUEST]\n'
+            'set immediate_header [HTTP::response_header "Retry-After"]\n'
+            'regexp {"retry_after": ([0-9]+)} [HTTP::response_body] -> immediate_body\n'
+            'set ::test_now 1001\n'
+            'set later [request /Common/app-a HTTP_REQUEST]\n'
+            'set later_header [HTTP::response_header "Retry-After"]\n'
+            'regexp {"retry_after": ([0-9]+)} [HTTP::response_body] -> later_body\n'
+            'puts "$first $immediate $immediate_header $immediate_body '
+            '$later $later_header $later_body"'
+        )
+        self.assertEqual(output, "200 429 2 2 429 1 1")
+
+    def test_payload_violation_window_is_fixed_from_first_violation(self):
+        output = self.run_tcl(
+            'rename clock original_clock\n'
+            'proc clock {subcommand args} {\n'
+            '    if {$subcommand eq "clicks"} { return [expr {$::test_now * 1000}] }\n'
+            '    if {$subcommand eq "seconds"} { return $::test_now }\n'
+            '    return [original_clock $subcommand {*}$args]\n'
+            '}\n'
+            'set ::test_now 1000\n'
+            'set static::max_requests 100\n'
+            'set static::violation_threshold 7\n'
+            'request /Common/app-a HTTP_REQUEST\n'
+            'set first [request /Common/app-a HTTP_REQUEST_DATA]\n'
+            'set ::test_now 1025\n'
+            'request /Common/app-a HTTP_REQUEST\n'
+            'set second [request /Common/app-a HTTP_REQUEST_DATA]\n'
+            'set ::test_now 1031\n'
+            'request /Common/app-a HTTP_REQUEST\n'
+            'set third [request /Common/app-a HTTP_REQUEST_DATA]\n'
+            'set count [table lookup -notouch "swagwaf:v0.4:viol:$state_scope"]\n'
+            'set blocks [llength [lsearch -all -inline $::messages *BLOCKED*]]\n'
+            'puts "$first $second $third $count $blocks"'
+        )
+        self.assertEqual(output, "400 400 400 3 0")
+
+    def test_payload_block_uses_fixed_expiry(self):
+        output = self.run_tcl(
+            'rename clock original_clock\n'
+            'proc clock {subcommand args} {\n'
+            '    if {$subcommand eq "clicks"} { return [expr {$::test_now * 1000}] }\n'
+            '    if {$subcommand eq "seconds"} { return $::test_now }\n'
+            '    return [original_clock $subcommand {*}$args]\n'
+            '}\n'
+            'set ::test_now 1000\n'
+            'set static::max_requests 100\n'
+            'set static::violation_threshold 1\n'
+            'request /Common/app-a HTTP_REQUEST\n'
+            'set payload [request /Common/app-a HTTP_REQUEST_DATA]\n'
+            'set ::test_now 1590\n'
+            'set blocked [request /Common/app-a HTTP_REQUEST]\n'
+            'set remaining [HTTP::response_header "Retry-After"]\n'
+            'set ::test_now 1600\n'
+            'set expired [request /Common/app-a HTTP_REQUEST]\n'
+            'puts "$payload $blocked $remaining $expired"'
+        )
+        self.assertEqual(output, "403 429 10 200")
 
     def test_direct_spoof_is_ignored_and_all_aliases_are_replaced(self):
         output = self.run_tcl(
@@ -415,6 +635,108 @@ class VipIsolationTests(unittest.TestCase):
         )
         self.assertEqual(output, "200 200 200 200 429 200")
 
+    def test_cross_vip_preference_inherits_and_rejects_invalid_values(self):
+        output = self.run_tcl(
+            'request /Common/default HTTP_REQUEST\n'
+            'set fallback $cross_vip_action\n'
+            'dict set ::groups /Common/dg_swagwaf_defaults '
+            '[dict create type string records [dict create cross_vip_action GLOBAL]]\n'
+            'dict set ::groups /Common/local_DG '
+            '[dict create type string records [dict create cross_vip_action LOCAL_ONLY]]\n'
+            'dict set ::groups /Common/invalid_DG '
+            '[dict create type string records [dict create cross_vip_action UNSAFE]]\n'
+            'request /Common/global HTTP_REQUEST\n'
+            'set inherited $cross_vip_action\n'
+            'request /Common/local HTTP_REQUEST\n'
+            'set override $cross_vip_action\n'
+            'set invalid [request /Common/invalid HTTP_REQUEST]\n'
+            'puts "$fallback $inherited $override $invalid '
+            '[llength [lsearch -all -inline $::messages *SETTINGS_INVALID*]]"'
+        )
+        self.assertEqual(output, "WARN_ONLY GLOBAL LOCAL_ONLY 503 1")
+
+    def test_global_blocks_other_vips_only_after_overlap_until_fixed_expiry(self):
+        output = self.run_tcl(
+            'dict set ::groups /Common/dg_swagwaf_defaults '
+            '[dict create type string records [dict create cross_vip_action GLOBAL]]\n'
+            'request /Common/app-a HTTP_REQUEST\n'
+            'request /Common/app-a HTTP_REQUEST\n'
+            'set before [request /Common/app-c HTTP_REQUEST]\n'
+            'request /Common/app-b HTTP_REQUEST\n'
+            'request /Common/app-b HTTP_REQUEST\n'
+            'set ::test_now 100\n'
+            'dict set ::groups /Common/app-d_DG '
+            '[dict create type string records [dict create cross_vip_action WARN_ONLY]]\n'
+            'set blocked [request /Common/app-d HTTP_REQUEST]\n'
+            'set header [HTTP::response_header Retry-After]\n'
+            'regexp {"retry_after": ([0-9]+)} [HTTP::response_body] -> body\n'
+            'set warning [lindex [lsearch -all -inline $::messages "*MULTI_VIP_BLOCK_WARNING*"] 0]\n'
+            'set event [lindex [lsearch -all -inline $::messages "*GLOBAL_BLOCKED*"] 0]\n'
+            'set ::test_now 600\n'
+            'set after [request /Common/app-e HTTP_REQUEST]\n'
+            'puts "$before $blocked $header $body $after '
+            '[string match {*preference=GLOBAL|action=global_block*} $warning] '
+            '[string match {*preference=WARN_ONLY|action=global_block*} $event]"'
+        )
+        self.assertEqual(output, "200 429 500 500 200 1 1")
+
+    def test_warn_and_local_preferences_do_not_create_global_blocks(self):
+        for preference in ("WARN_ONLY", "LOCAL_ONLY"):
+            with self.subTest(preference=preference):
+                output = self.run_tcl(
+                    'dict set ::groups /Common/dg_swagwaf_defaults '
+                    '[dict create type string records [dict create cross_vip_action '
+                    + preference + ']]\n'
+                    'request /Common/app-a HTTP_REQUEST\n'
+                    'request /Common/app-a HTTP_REQUEST\n'
+                    'request /Common/app-b HTTP_REQUEST\n'
+                    'request /Common/app-b HTTP_REQUEST\n'
+                    'set warning [lindex [lsearch -all -inline $::messages "*MULTI_VIP_BLOCK_WARNING*"] 0]\n'
+                    'puts "[request /Common/app-c HTTP_REQUEST] '
+                    '[string match {*preference=' + preference + '|action=*} $warning]"'
+                )
+                self.assertEqual(output, "200 1")
+
+    def test_detecting_vip_override_controls_global_activation(self):
+        output = self.run_tcl(
+            'dict set ::groups /Common/dg_swagwaf_defaults '
+            '[dict create type string records [dict create cross_vip_action GLOBAL]]\n'
+            'dict set ::groups /Common/app-b_DG '
+            '[dict create type string records [dict create cross_vip_action WARN_ONLY]]\n'
+            'request /Common/app-a HTTP_REQUEST\n'
+            'request /Common/app-a HTTP_REQUEST\n'
+            'request /Common/app-b HTTP_REQUEST\n'
+            'request /Common/app-b HTTP_REQUEST\n'
+            'set before [request /Common/app-c HTTP_REQUEST]\n'
+            'request /Common/app-a HTTP_REQUEST\n'
+            'set after [request /Common/app-d HTTP_REQUEST]\n'
+            'puts "$before $after"'
+        )
+        self.assertEqual(output, "200 429")
+
+    def test_global_block_honors_trusted_and_rate_observe_exceptions(self):
+        output = self.run_tcl(
+            'dict set ::groups /Common/dg_swagwaf_defaults '
+            '[dict create type string records [dict create cross_vip_action GLOBAL]]\n'
+            'request /Common/app-a HTTP_REQUEST\n'
+            'request /Common/app-a HTTP_REQUEST\n'
+            'request /Common/app-b HTTP_REQUEST\n'
+            'request /Common/app-b HTTP_REQUEST\n'
+            'set static::trusted_sources_ready 1\n'
+            'set static::trusted_sources_dg /Common/trusted\n'
+            'dict set ::groups /Common/trusted '
+            '[dict create type ip name 192.0.2.0/24 data "owner=TEST"]\n'
+            'set trusted [request /Common/trusted-vip HTTP_REQUEST]\n'
+            'dict set ::groups /Common/observe_sources_DG '
+            '[dict create type ip name 192.0.2.0/24 data '
+            '"mode=rate-observe;owner=TEST;reason=shared;expires=2099-01-01T00:00:00Z"]\n'
+            'set observe [request /Common/observe HTTP_REQUEST]\n'
+            'set static::trusted_sources_ready 0\n'
+            'set enforced [request /Common/enforced HTTP_REQUEST]\n'
+            'puts "$trusted $observe $enforced"'
+        )
+        self.assertEqual(output, "200 200 429")
+
     def test_empty_setting_inherits_and_invalid_setting_rejects(self):
         output = self.run_tcl(
             'dict set ::groups /Common/dg_swagwaf_defaults '
@@ -587,6 +909,84 @@ class VipIsolationTests(unittest.TestCase):
             '[request /Common/app-b HTTP_REQUEST]"'
         )
         self.assertEqual(output, "403 200")
+
+    def test_overlapping_rate_blocks_warn_with_both_vips_without_unblocking(self):
+        output = self.run_tcl(
+            'request /Common/app-a HTTP_REQUEST\n'
+            'request /Common/app-a HTTP_REQUEST\n'
+            'set before [llength [lsearch -all -inline $::messages "*MULTI_VIP_BLOCK_WARNING*"]]\n'
+            'request /Other/app-b HTTP_REQUEST\n'
+            'request /Other/app-b HTTP_REQUEST\n'
+            'request /Other/app-b HTTP_REQUEST\n'
+            'set warnings [lsearch -all -inline $::messages "*MULTI_VIP_BLOCK_WARNING*"]\n'
+            'set warning [lindex $warnings 0]\n'
+            'puts "$before [llength $warnings] '
+            '[string match {*true_client=192.0.2.10*} $warning] '
+            '[string match {*vip=/Other/app-b*} $warning] '
+            '[string match {*WARNING: Potential Target: /Common/app-a*} $warning] '
+            '[request /Common/app-a HTTP_REQUEST] [request /Other/app-b HTTP_REQUEST]"'
+        )
+        self.assertEqual(output, "0 1 1 1 1 429 429")
+
+    def test_cleared_other_block_does_not_warn(self):
+        output = self.run_tcl(
+            'request /Common/app-a HTTP_REQUEST\n'
+            'request /Common/app-a HTTP_REQUEST\n'
+            'table delete "swagwaf:v0.4:block:[list /Common/app-a 192.0.2.10]"\n'
+            'request /Common/app-b HTTP_REQUEST\n'
+            'request /Common/app-b HTTP_REQUEST\n'
+            'puts [llength [lsearch -all -inline $::messages "*MULTI_VIP_BLOCK_WARNING*"]]'
+        )
+        self.assertEqual(output, "0")
+
+    def test_existing_blocks_are_indexed_on_retries_and_warnings_are_throttled(self):
+        output = self.run_tcl(
+            'table set "swagwaf:v0.4:block:[list /Common/app-a 192.0.2.10]" 1 600 600\n'
+            'table set "swagwaf:v0.4:block:[list /Common/app-b 192.0.2.10]" 1 600 600\n'
+            'request /Common/app-a HTTP_REQUEST\n'
+            'request /Common/app-b HTTP_REQUEST\n'
+            'request /Common/app-a HTTP_REQUEST\n'
+            'set first [llength [lsearch -all -inline $::messages "*MULTI_VIP_BLOCK_WARNING*"]]\n'
+            'set ::test_now 60\n'
+            'request /Common/app-b HTTP_REQUEST\n'
+            'puts "$first [llength [lsearch -all -inline $::messages "*MULTI_VIP_BLOCK_WARNING*"]]"'
+        )
+        self.assertEqual(output, "1 2")
+
+    def test_payload_block_warns_when_another_vip_is_blocked(self):
+        output = self.run_tcl(
+            'request /Common/app-a HTTP_REQUEST\n'
+            'request /Common/app-a HTTP_REQUEST\n'
+            'request /Common/app-b HTTP_REQUEST\n'
+            'request /Common/app-b HTTP_REQUEST_DATA\n'
+            'puts [llength [lsearch -all -inline $::messages "*MULTI_VIP_BLOCK_WARNING*"]]'
+        )
+        self.assertEqual(output, "1")
+
+    def test_data_group_payload_block_warns_when_another_vip_is_blocked(self):
+        output = self.run_tcl(
+            'set static::dg_jailbreak_ready 1\n'
+            'set static::dg_name /Common/patterns\n'
+            'dict set ::groups /Common/patterns [dict create type string name synthetic data HIGH]\n'
+            'request /Common/app-a HTTP_REQUEST\n'
+            'request /Common/app-a HTTP_REQUEST\n'
+            'request /Common/app-b HTTP_REQUEST\n'
+            'request /Common/app-b HTTP_REQUEST_DATA\n'
+            'puts [llength [lsearch -all -inline $::messages "*MULTI_VIP_BLOCK_WARNING*"]]'
+        )
+        self.assertEqual(output, "1")
+
+    def test_multi_vip_warning_does_not_match_different_clients(self):
+        output = self.run_tcl(
+            'request /Common/app-a HTTP_REQUEST\n'
+            'request /Common/app-a HTTP_REQUEST\n'
+            'rename IP::client_addr old_client_addr\n'
+            'proc IP::client_addr {} { return "192.0.2.11" }\n'
+            'request /Common/app-b HTTP_REQUEST\n'
+            'request /Common/app-b HTTP_REQUEST\n'
+            'puts [llength [lsearch -all -inline $::messages "*MULTI_VIP_BLOCK_WARNING*"]]'
+        )
+        self.assertEqual(output, "0")
 
     def test_injection_violations_are_isolated_between_vips(self):
         output = self.run_tcl(

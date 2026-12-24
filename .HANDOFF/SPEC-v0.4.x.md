@@ -9,6 +9,7 @@
 # UPDATED: 261215 BY: Joe Negron - LogicWizards
 # UPDATED: 261216 BY: Joe Negron - LogicWizards
 # UPDATED: 261218 BY: Joe Negron - LogicWizards
+# UPDATED: 261218 BY: Joe Negron - LogicWizards - timer contract clarification
 # ARCHITECT: Joe Negron - LogicWizards
 # TECHLEAD: Joe Negron - LogicWizards
 # VERSION: 0.4.0.2
@@ -43,7 +44,7 @@ Out of scope: dashboard integration, new identity platforms, automatic trust of 
 | Decision-1i (invalid settings) | Reject affected requests and emit a bounded diagnostic; missing or empty values inherit |
 | Decision-1j (settings refresh) | `settings_cache_ms` is positive, defaults to 1,000 ms, and can be overridden in shared or VIP settings; retain existing rate, violation and block state |
 | Decision-1k (proxy group errors) | Reject affected requests with a bounded diagnostic when the trusted-proxy group has the wrong type or cannot be read; an absent optional group uses the peer |
-| Decision-2 (state isolation) | Counters, violations and blocks isolated per VIP; no shared-scope opt-in approved |
+| Decision-2 (state isolation) | Counters, violations and ordinary blocks isolated per VIP; shared-scope blocking opt-in superseded in part by Decision-42 |
 | Decision-2a (legacy-state migration) | Start with empty per-VIP state; do not copy or delete legacy shared state |
 | Decision-3 (shared egress) | Temporary per-VIP rate-observe for identified shared egress; retain payload inspection and request rejection |
 | Decision-3a (shared-egress injection escalation) | Reject offending requests and emit would-block events rather than creating injection-triggered source-wide blocks for the exception |
@@ -113,6 +114,8 @@ Owner direction: block expiry is fixed from the initial block; later traffic can
 
 Explicit action and F5 target, with an explicit VIP, IP, or VIP+IP scope for unblock/reset. Any all-VIPs action requires an explicit flag and confirmation. Distinguish VIP IP from client IP and reject ambiguous IP/port/partition selectors; IP-only cross-VIP semantics need a precise contract.
 
+The owner's [Decision-42](DESIGN.md#decision-42-cross-vip-block-preference) selects `cross_vip_action` in the shared settings group and optional VIP override: `WARN_ONLY` (fallback; keep existing local enforcement), `LOCAL_ONLY` (local enforcement) or `GLOBAL` (block across participating VIPs after detecting overlapping blocks). Log the effective preference and action to `local0`. The detecting VIP's preference controls whether a global block is created; an active global block applies to subsequent requests on participating VIPs regardless of their preference, but trusted-source and rate-observe exceptions are honored there. A global block uses the detecting VIP's remaining fixed block interval and is not renewed by retries. An untouched pre-existing block is invisible until the updated rule observes a blocked request there; the index is not a complete cross-VIP inventory or a reset selector. Device correctness, concurrency, mirroring and log delivery remain unverified. This does not authorize or implement cross-VIP reset.
+
 Proposed actions: inspect, unblock-client, reset-vip, reset-swagwaf, upsert/remove-source-policy, snapshot-dg and copy-dg.
 
 - Specify clearing blocks, violations and rate counters independently. Omitting selectors must not cause a broad reset.
@@ -150,7 +153,7 @@ These are required behavior tests after approval, not claims of current success.
 | AC-15 | Deferred to v0.4.2: measured latency/throughput/TMM impact meets owner-approved numerical budget. Record device timings as evidence without a v0.4.1 pass/fail budget. |
 | AC-16 | PyST discovers/runs the complete required suite with zero failures/errors; required integration tests execute, not skip |
 | AC-17 | Approved infographic/runbook depicts implemented behavior using synthetic examples |
-| AC-18 | Approved timer behavior withstands repeated/concurrent violations; remaining duration decreases; control scopes unaffected |
+| AC-18 | Block expiry is fixed from initial creation; every 429 reports the remaining retry interval in JSON `retry_after` and the `Retry-After` header; the violation window is fixed from the first violation; repeated/concurrent behavior is verified and control scopes remain unaffected |
 | AC-19 | Configured notifications, deduplication, disabled SMTP, relay failures and retry limits pass |
 | AC-20 | Version-named dark launch/canaries do not double-enforce or change control VIPs; deployment identity and rollback verified |
 | AC-21 | Deferred to v0.4.2: bot-deterrence short throttle/recovery honors shared-source exceptions; no blocking waits or honeypot routing |
@@ -169,7 +172,7 @@ Before implementation, resolve:
 
 1. Additional DG setting keys and remaining schema, thresholds and maximum bounds.
 2. Source-policy precedence beyond the approved VIP observe and overlap cases.
-3. Implement and verify the decided block and violation windows and remaining retry time; short-throttle behavior is deferred.
+3. Verify the locally implemented fixed block and violation windows and remaining retry time on an authorized target; resolve the cross-VIP pre-existing-block discovery gap. Short-throttle behavior is deferred.
 4. Authenticated proxy topology, malformed-input policy and output aliases.
 5. Secure runtime bridge, reset semantics and SMTP architecture/trigger.
 6. Exact QA scope/window; the numerical performance budget is deferred.
