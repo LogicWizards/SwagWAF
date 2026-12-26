@@ -7,13 +7,10 @@
 # UPDATED:  261215 BY: Joe Negron - LogicWizards
 # UPDATED:  261216 BY: Joe Negron - LogicWizards
 # UPDATED:  261218 BY: Joe Negron - LogicWizards
-<<<<<<< HEAD
 # UPDATED:  261222 BY: Joe Negron - LogicWizards
-# VERSION:  0.4.1-rc.261222.2
-=======
 # UPDATED: 261223 BY: Joe Negron - LogicWizards
-# VERSION:  0.4.0.2
->>>>>>> origin/design/261218-age-gist-bridge
+# UPDATED: 261224 BY: JN::MAC09.AI-Labs-Toolkit-v0.4.4::ghCopilot-SDK.VSCode.Fusion::BASHER.SwagWAF - reconcile timer tests
+# VERSION:  0.4.1-rc.261224.1
 # TARGET:   SwagWAF v0.4.1 (draft)
 # --------------------------------------------------------------------------
 
@@ -87,7 +84,6 @@ proc HTTP::respond {status args} {
     set ::status $status
     set ::response_args $args
 }
-<<<<<<< HEAD
 proc HTTP::response_header {name} {
     set index [lsearch -exact $::response_args $name]
     if {$index < 0} { return "" }
@@ -98,8 +94,6 @@ proc HTTP::response_body {} {
     if {$index < 0} { return "" }
     return [lindex $::response_args [expr {$index + 1}]]
 }
-=======
->>>>>>> origin/design/261218-age-gist-bridge
 set ::groups [dict create]
 set ::class_searches [dict create]
 set ::class_search_id 0
@@ -163,7 +157,6 @@ proc class {operation args} {
     }
 }
 set ::entries [dict create]
-<<<<<<< HEAD
 set ::table_timeouts [dict create]
 set ::table_lifetimes [dict create]
 set ::test_now 0
@@ -189,14 +182,6 @@ proc table {operation args} {
     set mustexist 0
     set remaining 0
     set notouch 0
-=======
-set ::expiry [dict create]
-set ::table_now 0
-proc table {operation args} {
-    set subtable ""
-    set remaining 0
-    set mustexist 0
->>>>>>> origin/design/261218-age-gist-bridge
     while {[llength $args] && [string index [lindex $args 0] 0] eq "-"} {
         set option [lindex $args 0]
         set args [lrange $args 1 end]
@@ -205,29 +190,16 @@ proc table {operation args} {
                 set subtable [lindex $args 0]
                 set args [lrange $args 1 end]
             }
-<<<<<<< HEAD
             -notouch { set notouch 1 }
             -excl { set exclusive 1 }
             -mustexist { set mustexist 1 }
             -remaining { set remaining 1 }
-=======
-            -notouch {}
-            -remaining { set remaining 1 }
-            -mustexist { set mustexist 1 }
->>>>>>> origin/design/261218-age-gist-bridge
             default { error "unsupported table option: $option" }
         }
     }
     set key [lindex $args 0]
-<<<<<<< HEAD
     if {$operation ne "keys"} {
         table_expire_if_needed $subtable $key
-=======
-    if {[dict exists $::expiry $subtable $key] &&
-        [dict get $::expiry $subtable $key] <= $::table_now} {
-        dict unset ::entries $subtable $key
-        dict unset ::expiry $subtable $key
->>>>>>> origin/design/261218-age-gist-bridge
     }
     switch -- $operation {
         keys {
@@ -257,27 +229,12 @@ proc table {operation args} {
             set value [lindex $args 1]
             dict set ::entries $subtable $key $value
             if {[llength $args] > 2} {
-<<<<<<< HEAD
                 dict set ::table_timeouts $subtable $key \
                     [expr {$::test_now + [lindex $args 2]}]
             }
             if {[llength $args] > 3} {
                 dict set ::table_lifetimes $subtable $key \
                     [expr {$::test_now + [lindex $args 3]}]
-=======
-                dict set ::expiry $subtable $key [expr {$::table_now + [lindex $args 2]}]
-            }
-            return $value
-        }
-        add {
-            if {[dict exists $::entries $subtable $key]} {
-                return [dict get $::entries $subtable $key]
-            }
-            set value [lindex $args 1]
-            dict set ::entries $subtable $key $value
-            if {[llength $args] > 2} {
-                dict set ::expiry $subtable $key [expr {$::table_now + [lindex $args 2]}]
->>>>>>> origin/design/261218-age-gist-bridge
             }
             return $value
         }
@@ -285,16 +242,11 @@ proc table {operation args} {
             if {[dict exists $::entries $subtable $key]} {
                 dict unset ::entries $subtable $key
             }
-<<<<<<< HEAD
             if {[dict exists $::table_timeouts $subtable $key]} {
                 dict unset ::table_timeouts $subtable $key
             }
             if {[dict exists $::table_lifetimes $subtable $key]} {
                 dict unset ::table_lifetimes $subtable $key
-=======
-            if {[dict exists $::expiry $subtable $key]} {
-                dict unset ::expiry $subtable $key
->>>>>>> origin/design/261218-age-gist-bridge
             }
             return
         }
@@ -318,27 +270,17 @@ proc table {operation args} {
             }
             return $value
         }
-<<<<<<< HEAD
         timeout -
         lifetime {
             set timers [expr {$operation eq "timeout" ? "::table_timeouts" : "::table_lifetimes"}]
             upvar #0 $timers timer_table
+            if {![dict exists $::entries $subtable $key]} { return "" }
             if {$remaining} {
                 if {![dict exists $timer_table $subtable $key]} { return -1 }
                 return [expr {[dict get $timer_table $subtable $key] - $::test_now}]
             }
             if {[llength $args] > 1} {
                 dict set timer_table $subtable $key [expr {$::test_now + [lindex $args 1]}]
-=======
-        timeout {
-            if {![dict exists $::entries $subtable $key]} { return "" }
-            if {$remaining} {
-                if {![dict exists $::expiry $subtable $key]} { return -1 }
-                return [expr {[dict get $::expiry $subtable $key] - $::table_now}]
-            }
-            if {[llength $args] > 1} {
-                dict set ::expiry $subtable $key [expr {$::table_now + [lindex $args 1]}]
->>>>>>> origin/design/261218-age-gist-bridge
             }
             return
         }
@@ -392,7 +334,6 @@ class VipIsolationTests(unittest.TestCase):
         self.assertEqual(result.stderr, "")
         return result.stdout.strip()
 
-<<<<<<< HEAD
     def test_block_retry_after_reports_remaining_seconds(self):
         output = self.run_tcl(
             'rename clock original_clock\n'
@@ -517,19 +458,18 @@ class VipIsolationTests(unittest.TestCase):
             'puts "$payload $blocked $remaining $expired"'
         )
         self.assertEqual(output, "403 429 10 200")
-=======
     def test_block_retry_reports_remaining_and_payload_does_not_extend_it(self):
         output = self.run_tcl(
             'request /Common/app-a HTTP_REQUEST\n'
             'set first [request /Common/app-a HTTP_REQUEST]\n'
-            'set ::table_now 100\n'
+            'set ::test_now 100\n'
             'set retry [request /Common/app-a HTTP_REQUEST]\n'
             'regexp {"retry_after": ([0-9]+)} [lindex $::response_args 1] _ body_remaining\n'
             'set header_remaining [lindex $::response_args end]\n'
             'set payload [request /Common/app-a HTTP_REQUEST_DATA]\n'
             'set key "swagwaf:v0.4:block:$state_scope"\n'
             'set after_payload [table timeout -remaining $key]\n'
-            'set ::table_now 600\n'
+            'set ::test_now 600\n'
             'puts "$first $retry $body_remaining $header_remaining $payload $after_payload '
             '[table lookup -notouch $key]"'
         )
@@ -542,15 +482,15 @@ class VipIsolationTests(unittest.TestCase):
             'request /Common/app-a HTTP_REQUEST\n'
             'set results {}\n'
             'foreach mode {0 1} {\n'
-            '    set ::table_now 0\n'
+            '    set ::test_now 0\n'
             '    set swag_observe_mode $mode\n'
             '    request /Common/app-a HTTP_REQUEST_DATA\n'
-            '    set ::table_now 20\n'
+            '    set ::test_now 20\n'
             '    request /Common/app-a HTTP_REQUEST_DATA\n'
             '    set prefix [expr {$mode ? "observe-viol" : "viol"}]\n'
             '    set key "swagwaf:v0.4:$prefix:$state_scope"\n'
             '    lappend results [table lookup -notouch $key] [table timeout -remaining $key]\n'
-            '    set ::table_now 30\n'
+            '    set ::test_now 30\n'
             '    request /Common/app-a HTTP_REQUEST_DATA\n'
             '    lappend results [table lookup -notouch $key] [table timeout -remaining $key]\n'
             '}\n'
@@ -564,11 +504,11 @@ class VipIsolationTests(unittest.TestCase):
             'set static::violation_threshold 100\n'
             'request /Common/app-a HTTP_REQUEST\n'
             'request /Common/app-a HTTP_REQUEST\n'
-            'set ::table_now 20\n'
+            'set ::test_now 20\n'
             'request /Common/app-a HTTP_REQUEST\n'
             'set key "swagwaf:v0.4:viol:$state_scope"\n'
             'set results [list [table lookup -notouch $key] [table timeout -remaining $key]]\n'
-            'set ::table_now 30\n'
+            'set ::test_now 30\n'
             'request /Common/app-a HTTP_REQUEST\n'
             'lappend results [table lookup -notouch $key] [table timeout -remaining $key]\n'
             'puts $results'
@@ -583,7 +523,7 @@ class VipIsolationTests(unittest.TestCase):
             'dict set ::groups /Common/patterns [dict create name synthetic data MEDIUM]\n'
             'request /Common/app-a HTTP_REQUEST\n'
             'request /Common/app-a HTTP_REQUEST_DATA\n'
-            'set ::table_now 20\n'
+            'set ::test_now 20\n'
             'request /Common/app-a HTTP_REQUEST_DATA\n'
             'set key "swagwaf:v0.4:viol:$state_scope"\n'
             'puts "[table lookup -notouch $key] [table timeout -remaining $key]"'
@@ -614,7 +554,28 @@ class VipIsolationTests(unittest.TestCase):
             'puts "$result [llength [lsearch -all -inline $::messages *VIOLATION_STATE_EXPIRED*]]"'
         )
         self.assertEqual(output, "503 1")
->>>>>>> origin/design/261218-age-gist-bridge
+
+    def test_expired_violation_does_not_trigger_discovery_or_global_block(self):
+        output = self.run_tcl(
+            'dict set ::groups /Common/dg_swagwaf_block_participants '
+            '[dict create type string records [dict create /Common/app-a {} /Common/app-b {}]]\n'
+            'dict set ::groups /Common/app-b_DG '
+            '[dict create type string records [dict create cross_vip_action GLOBAL]]\n'
+            'table set "swagwaf:v0.4:block:[list /Common/app-a 192.0.2.10]" 1 600 600\n'
+            'request /Common/app-b HTTP_REQUEST\n'
+            'rename table original_table\n'
+            'proc table {operation args} {\n'
+            '    if {$operation eq "incr" && [lindex $args 1] eq "-mustexist"} {\n'
+            '        original_table delete [lindex $args 2]\n'
+            '    }\n'
+            '    return [original_table $operation {*}$args]\n'
+            '}\n'
+            'set result [request /Common/app-b HTTP_REQUEST]\n'
+            'puts "$result $::discovery_scans '
+            '[llength [lsearch -all -inline $::messages "*MULTI_VIP_BLOCK_WARNING*"]] '
+            '[table lookup -notouch "swagwaf:v0.4:global-block:192.0.2.10"]"'
+        )
+        self.assertEqual(output, "503 0 0")
 
     def test_direct_spoof_is_ignored_and_all_aliases_are_replaced(self):
         output = self.run_tcl(
@@ -846,7 +807,7 @@ class VipIsolationTests(unittest.TestCase):
             'puts "$control [HTTP::header count X-SwagWAF-Build] '
             '[HTTP::header X-SwagWAF-Build]"'
         )
-        self.assertEqual(output, "0 1 v0.4.1-rc.261222.2")
+        self.assertEqual(output, "0 1 v0.4.1-rc.261224.1")
 
     def test_invalid_canary_marker_setting_rejects_affected_vip(self):
         output = self.run_tcl(

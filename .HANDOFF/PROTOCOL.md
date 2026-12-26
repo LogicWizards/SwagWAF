@@ -12,6 +12,7 @@
 # UPDATED:  261214 BY: Joe Negron - LogicWizards
 # UPDATED:  261216 BY: Joe Negron - LogicWizards
 # UPDATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards - ADM01 workflow and project instructions
+# UPDATED:  261224 BY: JN::MAC09.AI-Labs-Toolkit-v0.4.4::ghCopilot-SDK.VSCode.Fusion::BASHER.SwagWAF - compact handoffs and provenance
 # VERSION:  0.4.0.2
 # TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: JN
@@ -46,6 +47,14 @@ Read these files at the start of substantive work:
    multiple releases and ownership boundaries.
 3. The existing flat `STATE.md` path is retained to avoid a migration during active QA.
 4. Session records use `SESSIONS/YYMMDD-<STUB>-Title/README.md` for GitHub preview. Add `TESTING.md`, `ANALYSIS.md`, `FEEDBACK.md`, or other records where the work requires them.
+5. Aim for 200–300 lines in core handoff files and put the current candidate, decisions, blockers, next actions and evidence links first. Use concise lists for human and bot navigation; retain detailed or historical evidence in linked session records. This is a target, not a hard cap or a substitute for reading necessary linked evidence.
+
+## Agent provenance
+
+- Record the current session's designation in the `UPDATED:` header of files changed in that session. The designation combines the owner's initials, host, toolkit/version, SDK/agent, available verified model information, terminal when relevant, and project; do not guess missing components.
+- Each agent determines its own designation for its actual session, verifies available identifiers, and updates its associated user memory when authorized and appropriate. User memory is a convenience, not the source of truth; cold starts must be able to use the repository handoff.
+- Put the designation in a `Agent-Designation:` commit trailer as well as any platform-required attribution. A `Co-authored-by:` trailer should use an actual contributor and an account-associated email only when verified; a fabricated UUID address is not proof of GitHub attribution. Never expose credentials or private email.
+- Current MAC09 session designation: `JN::MAC09.AI-Labs-Toolkit-v0.4.4::ghCopilot-SDK.VSCode.Fusion::BASHER.SwagWAF` (provided by the owner). Other agents must not reuse it as their own.
 
 ## Delivery workflow
 

@@ -10,6 +10,7 @@
 # UPDATED: 261216 BY: Joe Negron - LogicWizards
 # UPDATED: 261218 BY: Joe Negron - LogicWizards
 # UPDATED: 261218 BY: Joe Negron - LogicWizards - timer contract clarification
+# UPDATED: 261224 BY: JN::MAC09.AI-Labs-Toolkit-v0.4.4::ghCopilot-SDK.VSCode.Fusion::BASHER.SwagWAF - discovery contract
 # ARCHITECT: Joe Negron - LogicWizards
 # TECHLEAD: Joe Negron - LogicWizards
 # VERSION: 0.4.0.2
@@ -114,7 +115,7 @@ Owner direction: block expiry is fixed from the initial block; later traffic can
 
 Explicit action and F5 target, with an explicit VIP, IP, or VIP+IP scope for unblock/reset. Any all-VIPs action requires an explicit flag and confirmation. Distinguish VIP IP from client IP and reject ambiguous IP/port/partition selectors; IP-only cross-VIP semantics need a precise contract.
 
-The owner's [Decision-42](DESIGN.md#decision-42-cross-vip-block-preference) selects `cross_vip_action` in the shared settings group and optional VIP override: `WARN_ONLY` (fallback; keep existing local enforcement), `LOCAL_ONLY` (local enforcement) or `GLOBAL` (block across participating VIPs after detecting overlapping blocks). Log the effective preference and action to `local0`. The detecting VIP's preference controls whether a global block is created; an active global block applies to subsequent requests on participating VIPs regardless of their preference, but trusted-source and rate-observe exceptions are honored there. A global block uses the detecting VIP's remaining fixed block interval and is not renewed by retries. An untouched pre-existing block is invisible until the updated rule observes a blocked request there; the index is not a complete cross-VIP inventory or a reset selector. Device correctness, concurrency, mirroring and log delivery remain unverified. This does not authorize or implement cross-VIP reset.
+The owner's [Decision-42](DESIGN.md#decision-42-cross-vip-block-preference) selects `cross_vip_action` in the shared settings group and optional VIP override: `WARN_ONLY` (fallback; keep existing local enforcement), `LOCAL_ONLY` (local enforcement) or `GLOBAL` (block across participating VIPs after detecting overlapping blocks). Log the effective preference and action to `local0`. The detecting VIP's preference controls whether a global block is created; an active global block applies to subsequent requests on participating VIPs regardless of their preference, but trusted-source and rate-observe exceptions are honored there. A global block uses the detecting VIP's remaining fixed block interval and is not renewed by retries. [Decision-43](DESIGN.md#decision-43-bounded-participant-discovery) adds bounded discovery of configured participants' pre-existing blocks; missing or invalid inventory is incomplete, and omitted VIPs remain undiscoverable by that scan. The index is not a complete cross-VIP inventory or reset selector. Device correctness, concurrency, mirroring and log delivery remain unverified. This does not authorize or implement cross-VIP reset.
 
 Proposed actions: inspect, unblock-client, reset-vip, reset-swagwaf, upsert/remove-source-policy, snapshot-dg and copy-dg.
 

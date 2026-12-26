@@ -10,7 +10,7 @@
 # REPO: https://github.com/LogicWizards/SwagWAF
 # COPYRIGHT: 2026 Joe Negron
 # LICENSE: GPL-3.0-only (see LICENSE file in repo)
-# VERSION:  0.4.1-rc.261222.2
+# VERSION:  0.4.1-rc.261224.1
 # TARGET:  SwagWAF v0.4.1 (draft)
 # CREATED: 260310 FOR: AppWorld 2026 iRules Contest
 # UPDATED: 260708  BY: JN - BIG-IP v17.x compat: matches_regex removed;
@@ -44,15 +44,13 @@
 # UPDATED: 261215 BY: Joe Negron - LogicWizards - align checkpoint version
 # UPDATED: 261216 BY: Joe Negron - LogicWizards
 # UPDATED: 261217 BY: Joe Negron - LogicWizards - Tcl compatibility
-<<<<<<< HEAD
 # UPDATED: 261218 BY: Joe Negron - LogicWizards - cross-VIP block warning
 # UPDATED: 261219 BY: Copilot-SDK.VSCode - LogicWizards - QA build checkpoint
 # UPDATED: 261221 BY: Joe Negron - LogicWizards - opt-in canary build marker
 # UPDATED: 261222 BY: Joe Negron - LogicWizards - candidate identity
 # UPDATED: 261222 BY: Joe Negron - LogicWizards - bounded block discovery
-=======
 # UPDATED: 261223 BY: Joe Negron - LogicWizards - fixed timer review candidate
->>>>>>> origin/design/261218-age-gist-bridge
+# UPDATED: 261224 BY: JN::MAC09.AI-Labs-Toolkit-v0.4.4::ghCopilot-SDK.VSCode.Fusion::BASHER.SwagWAF - reconcile discovery and timers
 #--------------------------------------------------------------------------
 # FEATURES:
 # - Bot detection via rate limiting (sliding window, violation tracking)
@@ -601,10 +599,14 @@ when HTTP_REQUEST {
     } else {
         # === CHECK IF IP IS BLOCKED ===
         # -notouch prevents blocked retries from extending the idle timeout.
-<<<<<<< HEAD
         set block_key "swagwaf:v0.4:block:$state_scope"
         if {[table lookup -notouch $block_key] eq "1"} {
             set block_remaining [table timeout -remaining $block_key]
+            if {$block_remaining ne "" && $block_remaining < 0} {
+                log local0. "SWAGWAF|BLOCK_TIMER_INVALID|$swag_ctx|action=reject|policy=\"Block has no finite timeout\""
+                HTTP::respond 503 content "{\"error\":\"invalid_security_policy\"}" "Content-Type" "application/json"
+                return
+            }
             if {$block_remaining ne "" && $block_remaining > 0} {
                 call swagwaf_warn_multi_vip_block $state_client $settings_vip $swag_ctx $cross_vip_action 0
                 log local0. "SWAGWAF|BLOCKED_REPEAT|$swag_ctx|preference=$cross_vip_action|action=local_block|policy=\"Active block; retry after $block_remaining secs\""
@@ -622,19 +624,6 @@ when HTTP_REQUEST {
                     return
                 }
             }
-=======
-        if {[table lookup -notouch "swagwaf:v0.4:block:$state_scope"] eq "1"} {
-            set block_remaining [table timeout -remaining "swagwaf:v0.4:block:$state_scope"]
-            if {$block_remaining eq ""} { set block_remaining 0 }
-            if {$block_remaining < 0} {
-                log local0. "SWAGWAF|BLOCK_TIMER_INVALID|$swag_ctx|action=reject|policy=\"Block has no finite timeout\""
-                HTTP::respond 503 content "{\"error\":\"invalid_security_policy\"}" "Content-Type" "application/json"
-                return
-            }
-            log local0. "SWAGWAF|BLOCKED_REPEAT|$swag_ctx|policy=\"Active block; retry after $block_remaining secs\""
-            HTTP::respond 429 content "{\n  \"error\": \"rate_limit_exceeded\",\n  \"message\": \"Temporarily blocked for repeated abuse\",\n  \"retry_after\": $block_remaining\n}" "Content-Type" "application/json" "Retry-After" $block_remaining
-            return
->>>>>>> origin/design/261218-age-gist-bridge
         }
         # === CLEANUP AND COUNT REQUEST TIMESTAMPS ===
         set req_count 0
@@ -661,10 +650,6 @@ when HTTP_REQUEST {
             # Record violation
             if {$swag_observe_mode} {
                 set violation_key "swagwaf:v0.4:observe-viol:$state_scope"
-<<<<<<< HEAD
-                table add $violation_key 0 $violation_window_seconds $violation_window_seconds
-                set v [table incr -notouch $violation_key]
-=======
                 # Initialize once; later increments must not extend the first violation's window.
                 table add -notouch $violation_key 0 $violation_window_seconds $violation_window_seconds
                 set v [table incr -notouch -mustexist $violation_key]
@@ -673,25 +658,12 @@ when HTTP_REQUEST {
                     HTTP::respond 503 content "{\"error\":\"violation_state_expired\"}" "Content-Type" "application/json"
                     return
                 }
->>>>>>> origin/design/261218-age-gist-bridge
                 log local0. "SWAGWAF|WOULD_THROTTLE|$swag_ctx|$swag_source_cache_context|violations=$v|policy=\"Rate observe\""
                 if {$v >= $violation_threshold} {
                     log local0. "SWAGWAF|WOULD_BLOCK|$swag_ctx|$swag_source_cache_context|violations=$v|reason=rate_limit|policy=\"Rate observe\""
                 }
             } else {
                 set violation_key "swagwaf:v0.4:viol:$state_scope"
-<<<<<<< HEAD
-                table add $violation_key 0 $violation_window_seconds $violation_window_seconds
-                set v [table incr -notouch $violation_key]
-                if {$v >= $violation_threshold} {
-                    table add $block_key 1 $block_seconds $block_seconds
-                    set block_remaining [table timeout -remaining $block_key]
-                    if {$block_remaining eq "" || $block_remaining < 0} {
-                        set block_remaining $block_seconds
-                    }
-                    call swagwaf_warn_multi_vip_block $state_client $settings_vip $swag_ctx $cross_vip_action 1
-                    log local0. "SWAGWAF|BLOCKED|$swag_ctx|violations=$v|reason=rate_limit|preference=$cross_vip_action|action=local_block|policy=\"Exceeded $req_count >= $max_requests; blocked $block_remaining secs after $v viol\""
-=======
                 table add -notouch $violation_key 0 $violation_window_seconds $violation_window_seconds
                 set v [table incr -notouch -mustexist $violation_key]
                 if {$v eq ""} {
@@ -704,14 +676,13 @@ when HTTP_REQUEST {
                     set block_key "swagwaf:v0.4:block:$state_scope"
                     table add -notouch $block_key 1 $block_seconds $block_seconds
                     set block_remaining [table timeout -remaining $block_key]
-                    if {$block_remaining eq ""} { set block_remaining 0 }
-                    if {$block_remaining < 0} {
+                    if {$block_remaining eq "" || $block_remaining <= 0} {
                         log local0. "SWAGWAF|BLOCK_TIMER_INVALID|$swag_ctx|action=reject|policy=\"Block has no finite timeout\""
                         HTTP::respond 503 content "{\"error\":\"invalid_security_policy\"}" "Content-Type" "application/json"
                         return
                     }
-                    log local0. "SWAGWAF|BLOCKED|$swag_ctx|violations=$v|reason=rate_limit|policy=\"Exceeded $req_count >= $max_requests; block remaining $block_remaining secs after $v viol\""
->>>>>>> origin/design/261218-age-gist-bridge
+                    call swagwaf_warn_multi_vip_block $state_client $settings_vip $swag_ctx $cross_vip_action 1
+                    log local0. "SWAGWAF|BLOCKED|$swag_ctx|violations=$v|reason=rate_limit|preference=$cross_vip_action|action=local_block|policy=\"Exceeded $req_count >= $max_requests; block remaining $block_remaining secs after $v viol\""
                     HTTP::respond 429 content "{\n  \"error\": \"rate_limit_exceeded\",\n  \"message\": \"Blocked for repeated abuse\",\n  \"retry_after\": $block_remaining\n}" "Content-Type" "application/json" "Retry-After" $block_remaining
                     return
                 }
@@ -763,10 +734,6 @@ when HTTP_REQUEST_DATA {
         log local0. "SWAGWAF|INJECTION_ATTEMPT|$swag_ctx|phrase=\"$matched_phrase\"|threat=$threat_level|policy=\"Threat Level: $threat_level\""
 
         if {$threat_level eq "HIGH"} {
-<<<<<<< HEAD
-            table add $violation_key 0 $violation_window_seconds $violation_window_seconds
-            set v [table incr -notouch $violation_key 3]
-=======
             table add -notouch $violation_key 0 $violation_window_seconds $violation_window_seconds
             set v [table incr -notouch -mustexist $violation_key 3]
             if {$v eq ""} {
@@ -774,19 +741,13 @@ when HTTP_REQUEST_DATA {
                 HTTP::respond 503 content "{\"error\":\"violation_state_expired\"}" "Content-Type" "application/json"
                 return
             }
->>>>>>> origin/design/261218-age-gist-bridge
             if {$v >= $violation_threshold} {
                 if {$swag_observe_mode} {
                     log local0. "SWAGWAF|WOULD_BLOCK|$swag_ctx|$swag_source_cache_context|violations=$v|reason=injection_threshold|policy=\"Rate observe\""
                 } else {
-<<<<<<< HEAD
-                    table add "swagwaf:v0.4:block:$state_scope" 1 $block_seconds $block_seconds
+                    table add -notouch "swagwaf:v0.4:block:$state_scope" 1 $block_seconds $block_seconds
                     call swagwaf_warn_multi_vip_block $state_client $settings_vip $swag_ctx $cross_vip_action 1
                     log local0. "SWAGWAF|BLOCKED|$swag_ctx|violations=$v|reason=injection_threshold|preference=$cross_vip_action|action=local_block|policy=\"Malicious Payload; Threat Level: $threat_level; blocked $block_seconds secs\""
-=======
-                    table add -notouch "swagwaf:v0.4:block:$state_scope" 1 $block_seconds $block_seconds
-                    log local0. "SWAGWAF|BLOCKED|$swag_ctx|violations=$v|reason=injection_threshold|policy=\"Malicious Payload; Threat Level: $threat_level; blocked $block_seconds secs\""
->>>>>>> origin/design/261218-age-gist-bridge
                 }
                 HTTP::respond 403 content "{\n  \"error\": \"forbidden\",\n  \"message\": \"Malicious payload detected\"\n}" "Content-Type" "application/json"
                 return
@@ -794,10 +755,6 @@ when HTTP_REQUEST_DATA {
             HTTP::respond 403 content "{\n  \"error\": \"forbidden\",\n  \"message\": \"Request rejected by security policy\"\n}" "Content-Type" "application/json"
             return
         } elseif {$threat_level eq "MEDIUM"} {
-<<<<<<< HEAD
-            table add $violation_key 0 $violation_window_seconds $violation_window_seconds
-            set v [table incr -notouch $violation_key 1]
-=======
             table add -notouch $violation_key 0 $violation_window_seconds $violation_window_seconds
             set v [table incr -notouch -mustexist $violation_key 1]
             if {$v eq ""} {
@@ -805,7 +762,6 @@ when HTTP_REQUEST_DATA {
                 HTTP::respond 503 content "{\"error\":\"violation_state_expired\"}" "Content-Type" "application/json"
                 return
             }
->>>>>>> origin/design/261218-age-gist-bridge
             HTTP::respond 400 content "{\n  \"error\": \"invalid_request\",\n  \"message\": \"Request rejected by security policy\"\n}" "Content-Type" "application/json"
             return
         } else {
@@ -820,10 +776,6 @@ when HTTP_REQUEST_DATA {
     foreach pattern $static::injection_patterns {
         if {[string match -nocase "*$pattern*" $payload_lower]} {
             log local0. "SWAGWAF|INJECTION_ATTEMPT|$swag_ctx|phrase=\"$pattern\"|threat=HIGH|dg=static_fallback|policy=\"Threat Level: HIGH\""
-<<<<<<< HEAD
-            table add $violation_key 0 $violation_window_seconds $violation_window_seconds
-            set v [table incr -notouch $violation_key 3]
-=======
             table add -notouch $violation_key 0 $violation_window_seconds $violation_window_seconds
             set v [table incr -notouch -mustexist $violation_key 3]
             if {$v eq ""} {
@@ -831,19 +783,13 @@ when HTTP_REQUEST_DATA {
                 HTTP::respond 503 content "{\"error\":\"violation_state_expired\"}" "Content-Type" "application/json"
                 return
             }
->>>>>>> origin/design/261218-age-gist-bridge
             if {$v >= $violation_threshold} {
                 if {$swag_observe_mode} {
                     log local0. "SWAGWAF|WOULD_BLOCK|$swag_ctx|$swag_source_cache_context|violations=$v|reason=injection_threshold|dg=static_fallback|policy=\"Rate observe\""
                 } else {
-<<<<<<< HEAD
-                    table add "swagwaf:v0.4:block:$state_scope" 1 $block_seconds $block_seconds
+                    table add -notouch "swagwaf:v0.4:block:$state_scope" 1 $block_seconds $block_seconds
                     call swagwaf_warn_multi_vip_block $state_client $settings_vip $swag_ctx $cross_vip_action 1
                     log local0. "SWAGWAF|BLOCKED|$swag_ctx|violations=$v|reason=injection_threshold|dg=static_fallback|preference=$cross_vip_action|action=local_block|policy=\"Malicious Payload; Threat Level: HIGH; blocked $block_seconds secs\""
-=======
-                    table add -notouch "swagwaf:v0.4:block:$state_scope" 1 $block_seconds $block_seconds
-                    log local0. "SWAGWAF|BLOCKED|$swag_ctx|violations=$v|reason=injection_threshold|dg=static_fallback|policy=\"Malicious Payload; Threat Level: HIGH; blocked $block_seconds secs\""
->>>>>>> origin/design/261218-age-gist-bridge
                 }
                 HTTP::respond 403 content "{\n  \"error\": \"forbidden\",\n  \"message\": \"Malicious payload detected\"\n}" "Content-Type" "application/json"
                 return
@@ -861,7 +807,7 @@ when HTTP_RESPONSE {
     if {$static::debug} {log local0. "SWAGWAF|TRACE|src=[IP::client_addr]:$sport|dst=[IP::local_addr]:$dport|vip=[virtual name]|event=RESPONSE_HEADERS|policy=\"response hardening\""}
     if {[info exists swag_canary_build_header] && $swag_canary_build_header} {
         HTTP::header remove "X-SwagWAF-Build"
-        HTTP::header insert "X-SwagWAF-Build" "v0.4.1-rc.261222.2"
+        HTTP::header insert "X-SwagWAF-Build" "v0.4.1-rc.261224.1"
     }
  
     # Remove server fingerprinting headers

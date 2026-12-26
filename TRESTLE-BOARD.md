@@ -3,12 +3,17 @@
 ```
 # --------------------------------------------------------------------------
 # NOTES:    TRESTLE-BOARD.md
+# --------------------------------------------------------------------------
 # ABSTRACT: Active work, ownership, and handoff status for SwagWAF.
 # CREATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards
 # UPDATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards
 # UPDATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards - owner clarification
 # UPDATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards - MAC-09 critical path
 # UPDATED: 261223 BY: Joe Negron - LogicWizards - fixed-timer review handoff
+# UPDATED: 261224 BY: JN::MAC09.AI-Labs-Toolkit-v0.4.4::ghCopilot-SDK.VSCode.Fusion::BASHER.SwagWAF - merge reconciliation
+# VERSION:  0.4.1-rc.261224.1
+# ARCHITECT: JN
+# TECHLEAD: JN
 # --------------------------------------------------------------------------
 ```
 
@@ -37,6 +42,10 @@ The project owner is the final authority. Collaborate on design, diagnosis, and 
 DISCOVER, DOCUMENT, DESIGN, and REVIEW sessions wrap and commit locally; do not push until owner review and approval. DIAGNOSE and DELIVER sessions wrap and push their scoped work. Subagents, supervised machine-learning work, and MVx experiments require explicit approval for their goal and scope.
 
 ## Active work
+
+### v0.4.1 merge reconciliation and ADM01 handoff
+
+**Status:** The owner-approved reconciliation is in progress on `bugfix/v041-merged-conflict-reconciliation` from `81611e56`. Candidate identity, local test evidence, review steps and the complete ADM01 return are in the [current AutoExec handoff](.HANDOFF/SESSIONS/261224-MAC09-Merge-Reconciliation/AutoExec.Bot.md). The working tree must be reviewed and committed before it is transferable; production-device authorization and release acceptance remain separate.
 
 ### AC-18 fixed-window timer review
 

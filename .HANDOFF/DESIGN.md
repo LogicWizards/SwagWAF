@@ -13,6 +13,7 @@
 # UPDATED:  261215 BY: Joe Negron - LogicWizards
 # UPDATED:  261218 BY: Joe Negron - LogicWizards
 # UPDATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards - project agent workflow
+# UPDATED:  261224 BY: JN::MAC09.AI-Labs-Toolkit-v0.4.4::ghCopilot-SDK.VSCode.Fusion::BASHER.SwagWAF - clarify decision title
 # VERSION:  0.4.0.1
 # TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: JN
@@ -216,7 +217,8 @@ Propagation, timing and concurrent HTTP/2 behavior require device verification.
 - The owner deferred the short-throttle feature and numerical performance budget to v0.4.2, while retaining notifications in v0.4.1 and requesting that device timings be recorded without a v0.4.1 budget gate. SwagWAF tools must not trigger config-sync; sync is an operator action through the console or dashboard. The proposed pre-write guard and replaceable state reader, and their outstanding authorization and discovery, are recorded in the [HA assessment](SESSIONS/261216-acceptance-discovery-gap-analysis/HA-SYNC-ASSESSMENT.md#owner-direction-261217-1132-supersedes-the-open-abc-question). Rollout uses blue/green cutover and an isolated-VIP canary with separately authorized rollback.
 - The repository root contains a concise `AGENTS.md` for editor-agnostic agent instructions, alongside a human FAQ. `.HANDOFF/` remains authoritative for durable project decisions and process; the root `TRESTLE-BOARD.md` is the project-specific active queue and handoff view. Work follows the owner-approved roles: MAC09 delivers implementation, ADM01 conducts independent QA and design-drift review, and GPT6 independently reviews each candidate version and updates the cheatsheet infographic. DISCOVER, DOCUMENT, DESIGN, and REVIEW sessions are committed locally and held for owner review before push; DIAGNOSE and DELIVER sessions are wrapped and pushed. This supersedes D-08's earlier decision not to maintain a root `AGENTS.md`; that decision is retained as historical context. Subagents, supervised machine-learning work, and MVx experiments remain limited to the specific scope the owner authorizes.
 
-## Decision-42: Project Agent Instructions and Work Ownership
+## Decision-42: Cross-VIP Block Preference
+- A merge combined two separate historical Decision-42 headings. Project agent instructions and work ownership are retained under Decision-41 above; this heading describes the cross-VIP decision below.
 - The owner selected `WARN_ONLY` as the default, with `LOCAL_ONLY` and `GLOBAL` as configurable alternatives in shared defaults and per-VIP overrides. `WARN_ONLY` preserves existing local rate and payload enforcement; `LOCAL_ONLY` limits the configured response to the detecting VIP. `GLOBAL` is triggered only after overlapping blocks are detected and applies to participating VIPs on subsequent requests while honoring their trusted-source and rate-observe exceptions. Log the effective preference and action. This supersedes Decision-2's prohibition on opt-in shared-scope blocking, not the requirement for per-VIP counters or the explicit authorization of administrative reset. 
 - A CAPTCHA challenge was discussed but not approved or implemented.
 
