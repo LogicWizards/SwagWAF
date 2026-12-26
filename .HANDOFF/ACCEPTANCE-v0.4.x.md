@@ -11,8 +11,10 @@
 # UPDATED:  261218 BY: Joe Negron - LogicWizards - timer implementation
 # UPDATED:  261219 BY: Joe Negron - LogicWizards
 # UPDATED:  261222 BY: Joe Negron - LogicWizards
+# UPDATED:  261224 BY: JN::MAC09.AI-Labs-Toolkit-v0.4.4::ghCopilot-SDK.VSCode.Fusion::BASHER.SwagWAF - merge reconciliation evidence
 # UPDATED:  261219 BY: Copilot-SDK.VSCode - LogicWizards - Windows review v0.4.0.3
 # UPDATED:  261223 BY: Joe Negron - LogicWizards v0.4.0.2
+# VERSION:  0.4.1-rc.261224.1
 # TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: Joe Negron - LogicWizards
 # TECHLEAD: Joe Negron - LogicWizards
@@ -22,7 +24,7 @@
 The [specification](SPEC-v0.4.x.md#topic-5-acceptance-criteria) is authoritative. **Not code-complete or accepted.** The Evidence column is observed evidence, not a list of planned passes. The last column maps to [test cases and verdicts](../docs/testing-v04-device.md#test-evidence-and-verdicts) for the authorized tester or owner. The [independent QA return](SESSIONS/261216-acceptance-discovery-gap-analysis/TESTING.md) reports a successful compile preflight and a failing Windows regression; it does not establish runtime acceptance.
 
 ## Local evidence
-- The [current working-candidate packet](SESSIONS/261222-MAC09-Bounded-Discovery/README.md) records the approved bounded-discovery implementation, working-file identity and local evidence. It is not yet committed or independently reviewed; no exact-candidate device validation is claimed. The [previous packet](SESSIONS/261222-MAC09-Candidate/README.md) records committed source `d779583b1a1e659fcbfe38b450842675555908ae`, the reproduced gap and its [post-commit macOS run](SESSIONS/261222-MAC09-Candidate/TESTING.md): **85 discovered, 80 passed, five skipped, exit 0**.
+- The [current reconciliation handoff](SESSIONS/261224-MAC09-Merge-Reconciliation/AutoExec.Bot.md) identifies the working source, test results and outstanding freeze. The previously tested bounded-discovery candidate was committed as `1a68221`; its [historical packet](SESSIONS/261222-MAC09-Bounded-Discovery/README.md) predates that commit and is not the identity of the reconciled source. No exact-candidate device validation is claimed.
 - The [anonymous-canary continuation](SESSIONS/261222-MAC09-Canary/README.md) records ADM01's benign baseline, QA checkpoint marker identity, independent marker-review disposition and tester checklist. Its [local full run](SESSIONS/261222-MAC09-Canary/TESTING.md) reported **84 discovered, 79 passed, five skipped** after source and tests were committed as `d47507b5ebfa13063d3b6b356f731560a2c8d762`. This supersedes older local counts only; it is not device or final-release evidence. The target is a production cluster and all active tests and changes require scoped authorization.
 - The restricted log `swagwaf-test-kTLGwCYG` covers the [52-test baseline and iRule hash](SESSIONS/261216-v041-delivery-continuation/README.md#261216-ipv6-state-identity). The [wrap run](SESSIONS/261216-v041-delivery-continuation/TESTING.md) confirmed the 261217 01:49:06 UTC rerun totals: **65 discovered, 60 passed, zero failed, five skipped, exit 0**. The [iRule tests](../tests/python/test_irule_vip_isolation.py) use local Tcl stubs (41 passed). The [data-group tests](../tests/python/test_update_dg.py) cover parsing (six passed) and validation and mocked reconciliation (13 passed). All five [post-deploy tests](../tests/python/test_post_deploy.py) skipped without a target. These results do not establish device semantics.
 

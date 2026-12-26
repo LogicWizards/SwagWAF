@@ -10,6 +10,7 @@
 # UPDATED:  261217 BY: Joe Negron - LogicWizards
 # UPDATED:  261218 BY: Joe Negron - LogicWizards
 # UPDATED:  261222 BY: Joe Negron - LogicWizards
+# UPDATED:  261224 BY: JN::MAC09.AI-Labs-Toolkit-v0.4.4::ghCopilot-SDK.VSCode.Fusion::BASHER.SwagWAF - reconcile handoff
 # VERSION:  0.4.0.2
 # TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: Joe Negron - LogicWizards
@@ -21,7 +22,7 @@
 
 This is a test handoff, not permission to query, deploy, or test a device. The v0.4.1 candidate is **not code-complete**. Do not execute a test whose feature, policy choice, instrumentation, or approval is missing; mark it **BLOCKED**, not passed.
 
-The [current working-candidate packet](../.HANDOFF/SESSIONS/261222-MAC09-Bounded-Discovery/README.md) identifies the changed source and bounded-discovery fixture. It is uncommitted and must not be transferred as a frozen candidate. Its local results are not device or acceptance evidence. ADM01 owns the deployment helper and Windows snapshot investigation.
+The [current reconciliation handoff](../.HANDOFF/SESSIONS/261224-MAC09-Merge-Reconciliation/AutoExec.Bot.md) identifies the working candidate and bounded-discovery fixture. It is uncommitted and must not be transferred as a frozen candidate. Local results are not device or acceptance evidence. ADM01 owns the deployment helper and Windows snapshot investigation.
 
 The owner cannot authorize the Mac agent to execute code on F5 appliances. The separately authorized device tester must confirm the target, source, test window, approvals, and SIEM markers before any device query, mutation, or security test. An environment variable is not approval.
 
@@ -47,9 +48,9 @@ Saving an iRule to compile it can change configuration. A standby node or separa
 4. [ ] **Snapshot and rehearse recovery.** Save the existing attachments, original source, exact destination DG contents or confirmed absence, configuration and HA status. Check integrity and the authorized restore procedure before applying. Record which temporary objects may be removed. DG backups do not restore transient counters, violations or blocks.
 5. [ ] **Approve the exact diff.** Bind approval to the reviewed preview, snapshot, candidate digest, controls and rollback plan. Recheck the baseline immediately before mutation. If it or the scope changed, stop and renew the preview and approval. Skip writes when already converged.
 6. [ ] **Apply once, then read back.** Use only the approved interface and isolated destination. Record each result. For an ambiguous outcome stop writes, reconcile by readback and escalate; never switch transports to retry. Verify version-named rule save/compile, source, DG type and complete records, attachments, effective values, control VIP and actual HA sync against the preview. A successful transport status is insufficient.
-7. [ ] **Verify the observed outcome.** Use isolated replay for dark launch unless coexistence is proven safe. Only after approval use one QA canary. Run the applicable cases below and the complete PyST suite. Correlate request, backend and SIEM records with the same marker. Compare latency, throughput, errors and traffic-management CPU against the approved baseline. Stop on an unexpected control change, double action, failed readback, lost correlation or a breached stop limit.
+7. [ ] **Verify the observed outcome.** The owner selected direct production-canary testing; separate dark-launch and QA stages are not prerequisites. Run applicable cases below and the complete PyST suite only within the approved scope. Correlate request, backend and SIEM records with the same marker. Compare latency, throughput, errors and traffic-management CPU against the approved baseline. Stop on an unexpected control change, double action, failed readback, lost correlation or a breached stop limit.
 8. [ ] **Prove rollback.** On a stop condition invoke the authorized rollback owner; on success perform the planned QA recovery exercise. Restore the recorded attachment order, destination policy and prior service state. Read back both HA members, sync and health, then repeat the baseline and control checks. Record residual transient state; never clear unrelated tables. Escalate an unverified restore rather than declaring recovery.
-9. [ ] **Clean up and return evidence.** Remove only approved temporary objects, fixtures, captures, privileges and test switches; verify removal and normal telemetry. Retain protected snapshots/logs per the change record. Return per-case verdicts, times, evidence references, deviations, rollback and cleanup results to the owner and implementer. Attach the approver's disposition. Production requires a separate decision, window and checklist for one canary using the same tested source.
+9. [ ] **Clean up and return evidence.** Remove only approved temporary objects, fixtures, captures, privileges and test switches; verify removal and normal telemetry. Retain protected snapshots/logs per the change record. Return per-case verdicts, times, evidence references, deviations, rollback and cleanup results to the owner and implementer. Attach the approver's disposition.
 
 ## Test evidence and verdicts
 
