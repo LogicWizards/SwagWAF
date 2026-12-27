@@ -11,6 +11,7 @@
 # UPDATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards - MAC-09 critical path
 # UPDATED: 261223 BY: Joe Negron - LogicWizards - fixed-timer review handoff
 # UPDATED: 261224 BY: JN::MAC09.AI-Labs-Toolkit-v0.4.4::ghCopilot-SDK.VSCode.Fusion::BASHER.SwagWAF - merge reconciliation
+# UPDATED: 261227 BY: JN::MAC09.AI-Labs-Toolkit-v0.4.4::ghCopilot-SDK.VSCode.Fusion::BASHER.SwagWAF - ADM01 regression handoff
 # VERSION:  0.4.1-rc.261224.1
 # ARCHITECT: JN
 # TECHLEAD: JN
@@ -45,7 +46,7 @@ DISCOVER, DOCUMENT, DESIGN, and REVIEW sessions wrap and commit locally; do not 
 
 ### v0.4.1 merge reconciliation and ADM01 handoff
 
-**Status:** The owner-approved reconciliation is in progress on `bugfix/v041-merged-conflict-reconciliation` from `81611e56`. Candidate identity, local test evidence, review steps and the complete ADM01 return are in the [current AutoExec handoff](.HANDOFF/SESSIONS/261224-MAC09-Merge-Reconciliation/AutoExec.Bot.md). The working tree must be reviewed and committed before it is transferable; production-device authorization and release acceptance remain separate.
+**Status:** The owner merged the reconciliation; published `dev` at `8ac95c52` matched the tracked tree of tested commit `486d184`. Candidate identity, local test evidence, review steps and the ADM01 return are in the [current AutoExec handoff](.HANDOFF/SESSIONS/261227-MAC09-ADM01-Handoff/AutoExec.Bot.md). Production-device authorization and release acceptance remain separate.
 
 ### AC-18 fixed-window timer review
 
