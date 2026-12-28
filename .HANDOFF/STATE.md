@@ -26,6 +26,7 @@
 # UPDATED:  261222 BY: Joe Negron - LogicWizards - parallel delivery packet
 # UPDATED: 261223 BY: Joe Negron - LogicWizards - timer review branch wrap
 # UPDATED: 261224 BY: JN::MAC09.AI-Labs-Toolkit-v0.4.4::ghCopilot-SDK.VSCode.Fusion::BASHER.SwagWAF - reconcile candidate
+# UPDATED: 261227 BY: JN::MAC09.AI-Labs-Toolkit-v0.4.4::ghCopilot-SDK.VSCode.Fusion::BASHER.SwagWAF - current ADM01 handoff
 # VERSION:  0.4.1-rc.261224.1
 # TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: JN
@@ -38,6 +39,7 @@
 
 | Relation | Target |
 |---|---|
+| Current ADM01 bootstrap | [Candidate identity, test order and return](SESSIONS/261227-MAC09-ADM01-Handoff/AutoExec.Bot.md) |
 | ADM01 candidate receipt | [Windows run, ACL evidence and device blockers](SESSIONS/261221-ADM01-Canary-Receive/README.md) |
 | Parallel MAC09 delivery | [Exact checkpoint, offline deliverables and decision boundaries](SESSIONS/261222-ADM01-Parallel-Delivery/README.md) |
 | Current requirements | [v0.4.x specification](SPEC-v0.4.x.md) |
@@ -64,17 +66,23 @@
 | ADM01 regression recheck | [Fresh pull and repeated Windows regression](SESSIONS/261219-ADM01-Regression-Recheck/README.md) |
 | Accelerated MAC-09 handback | [Frozen candidate and QA critical path](SESSIONS/261219-ADM01-Accelerated-Handback/README.md) |
 | Anonymous canary closeout | [Verified baseline, build marker and finite delivery](SESSIONS/261221-ADM01-Anonymous-Canary-Handback/README.md) |
-| Current working candidate | [Merge reconciliation and ADM01 bootstrap](SESSIONS/261224-MAC09-Merge-Reconciliation/AutoExec.Bot.md) |
+| Historical reconciliation | [Prior merge reconciliation and device cases](SESSIONS/261224-MAC09-Merge-Reconciliation/AutoExec.Bot.md) |
 | Earlier discovery candidate | [Bounded discovery, prior evidence and tester return](SESSIONS/261222-MAC09-Bounded-Discovery/README.md) |
 | Previous candidate packet | [Revision, reproduction and proposed contracts](SESSIONS/261222-MAC09-Candidate/README.md) |
 | ADM01 parallel delivery | [Received packet at `6543f85`](https://github.com/LogicWizards/SwagWAF/blob/6543f85e1ddca67184e15065c18d1603c90d61ab/.HANDOFF/SESSIONS/261222-ADM01-Parallel-Delivery/README.md) |
 | MAC-09 critical-path priorities | [Pushed feedback at `00a8acd`](https://github.com/LogicWizards/SwagWAF/blob/00a8acd/.HANDOFF/SESSIONS/261218-ADM01-MAC09-Critical-Path/FEEDBACK.md) |
 | Relations-table example | [AI-Labs: session logs as training data](https://github.com/wwwizards/ai-labs/blob/main/observations/patterns/260527-pickaxe-session-logs-as-training-data.md) (remote path inferred; availability not verified) |
 
-## Current phase: merge reconciliation, 261224
+## Current phase: ADM01 regression handoff, 261227
 
-- **Branch:** `bugfix/v041-merged-conflict-reconciliation`, based on merge `81611e56ccf074b49cb80230c5bdbc9b4fbec564`. The owner approved careful reconciliation of committed conflict markers, preserving both discovery and fixed-timer behavior; review and commit remain pending.
-- **Candidate:** working source revision and opt-in marker `0.4.1-rc.261224.1`; its exact tested hash and outcomes are recorded in the [current handoff](SESSIONS/261224-MAC09-Merge-Reconciliation/AutoExec.Bot.md). The working tree is not a transferable, frozen commit.
+- **Published candidate:** `dev` was verified at `8ac95c52fe0f9100ea2b0b94b7305a5b8b282d33`, with the same tracked tree as locally tested `486d1840a05b8181dfcf0731081c177bc23be937`. A later handoff-only commit must be distinguished from this tested commit.
+- **Local evidence:** the post-commit run at `486d184` reported 98 passed and five skips; the committed iRule SHA-256 is `cec1b1cbfb1335bcceb5042aeea7d3f1973623346aa49d1e6d1af7ed4be39d2f`. See the [current ADM01 bootstrap](SESSIONS/261227-MAC09-ADM01-Handoff/AutoExec.Bot.md) and [test record](SESSIONS/261227-MAC09-ADM01-Handoff/TESTING.md).
+- **Open gates:** independent review, Windows regression and ACL, authorized BIG-IP compile/runtime and HA, SIEM, rollback, scoped reset/control, notifications, AS-BUILT and owner-approved visual. `WARN_ONLY` remains selected; active device work needs separate authorization. Five legacy post-deploy skips require applicability assessment and are not the complete device plan.
+
+## Earlier phase: merge reconciliation, 261224
+
+- **Historical branch state:** `bugfix/v041-merged-conflict-reconciliation`, based on merge `81611e56ccf074b49cb80230c5bdbc9b4fbec564`; the reconciliation was subsequently committed and merged.
+- **Historical candidate:** working source revision and opt-in marker `0.4.1-rc.261224.1`; its prior working-tree state is recorded in the [historical handoff](SESSIONS/261224-MAC09-Merge-Reconciliation/AutoExec.Bot.md). Its unpublished-candidate statements are superseded by the current phase above.
 - **Open gates:** independent review of final commit, Windows regression and snapshot ACL, authorized BIG-IP compile/runtime and HA, SIEM, rollback, scoped reset/control, notifications, AS-BUILT and owner-approved visual. `WARN_ONLY` remains the selected production-canary preference; active device work requires separate scope approval.
 - **Review:** the structured lists and near-top relations aid scanning, but the committed merge included conflict markers, duplicate and stale entries, and a source differing from the earlier locally tested candidate. This update preserves the historical material while removing the conflict markers.
 
