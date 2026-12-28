@@ -12,6 +12,10 @@
 # UPDATED: 261223 BY: Joe Negron - LogicWizards - fixed-timer review handoff
 # UPDATED: 261224 BY: JN::MAC09.AI-Labs-Toolkit-v0.4.4::ghCopilot-SDK.VSCode.Fusion::BASHER.SwagWAF - merge reconciliation
 # UPDATED: 261227 BY: JN::MAC09.AI-Labs-Toolkit-v0.4.4::ghCopilot-SDK.VSCode.Fusion::BASHER.SwagWAF - ADM01 regression handoff
+# UPDATED: 261228 BY: Joe Negron - LogicWizards - Windows regression return
+# UPDATED: 261228 BY: Joe Negron - LogicWizards - owner-requested self-canary tests
+# UPDATED: 261228 BY: Joe Negron - LogicWizards - overnight wrap boundary
+# AGENT: JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
 # VERSION:  0.4.1-rc.261224.1
 # ARCHITECT: JN
 # TECHLEAD: JN
@@ -43,6 +47,24 @@ The project owner is the final authority. Collaborate on design, diagnosis, and 
 DISCOVER, DOCUMENT, DESIGN, and REVIEW sessions wrap and commit locally; do not push until owner review and approval. DIAGNOSE and DELIVER sessions wrap and push their scoped work. Subagents, supervised machine-learning work, and MVx experiments require explicit approval for their goal and scope.
 
 ## Active work
+
+### Overnight QA/UAT wrap; next session separate, 261228
+
+**Start here:** [self-handoff](.HANDOFF/SESSIONS/261228-ADM01-Overnight-Wrap/README.md) and [wrap verification](.HANDOFF/SESSIONS/261228-ADM01-Overnight-Wrap/TESTING.md). Owner directs a local commit of the scoped overnight changes on `bugfix/261228-canary-tests`, using the ADM01 designation and only `ADM01.QA`; no push or merge. Earlier uncommitted-status entries below are historical.
+
+**Next session:** reconcile the absent build marker/cached attached source under owner direction, then clean-only preflight and the approved bounded cases. No further operational testing is part of the closed overnight session. Known Windows snapshot and release blockers remain recorded; stop and ask if any issue arises.
+
+### Self-canary tests written; deployed-source gate identified, 261228
+
+**Tests ready, live identity BLOCKED:** [five strengthened tests](tests/README.md) target our existing anonymous IIS root. Focused offline validation: **13 passed, zero failed, five live skips**, with all five cases also exercised in the simulated flow. One real TLS-verified canary GET returned 200 without a build marker; preflight stopped before payloads. The collector cache shows attached source lacking marker code although the per-VIP opt-in is already `1`.
+
+**Next:** reconcile deployed source/readback with the frozen candidate, then clean-only preflight and bounded observer-backed cases. See the [handback](.HANDOFF/SESSIONS/261228-ADM01-Canary-Tests/README.md). Local branch is `bugfix/261228-canary-tests`, including preserved uncommitted prior QA docs. No deployment, fixture mutation, IIS/auth change, commit or push. Windows snapshot and other release gates remain separate.
+
+### ADM01 Windows regression return, 261228
+
+**FAIL, not accepted:** exact fetched `dev` commit `a57b50b` has the expected committed source SHA-256 and only handoff-document differences from MAC09's tested `486d184`. Full offline PyST: **103 discovered, 97 passed, one failed, five skipped, exit 1**; all 79 iRule stubs pass. The existing Windows snapshot mode assertion still fails (`0o666` versus `0o600`). A limited synthetic DACL probe is not effective-access acceptance.
+
+**Next:** owner reviews the [criterion return](.HANDOFF/SESSIONS/261228-ADM01-Windows-Regression/README.md) and [test evidence](.HANDOFF/SESSIONS/261228-ADM01-Windows-Regression/TESTING.md); agree Windows snapshot policy and the five legacy endpoint cases, arrange independent candidate/visual review and separately authorize live scope. No source/test changes, device access, traffic, commit or push. Local documentation is on `review/261228-adm01-regression`.
 
 ### v0.4.1 merge reconciliation and ADM01 handoff
 

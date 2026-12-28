@@ -1,0 +1,476 @@
+{
+  "candidate": "a57b50b61f6688ea22a5c69f296c641a0f3b7228",
+  "testedBase": "486d1840a05b8181dfcf0731081c177bc23be937",
+  "committedSourceSha256": "cec1b1cbfb1335bcceb5042aeea7d3f1973623346aa49d1e6d1af7ed4be39d2f",
+  "workingSourceSha256": "58bb5c23258628e2e782566e2f037b3d65544d9e3f68a17ab3b8934b6efdc37f",
+  "workingMatchesCommittedAfterCrLfNormalization": true,
+  "documentationOnlyChanges": [
+    ".HANDOFF/SESSIONS/261227-MAC09-ADM01-Handoff/AutoExec.Bot.md",
+    ".HANDOFF/SESSIONS/261227-MAC09-ADM01-Handoff/README.md",
+    ".HANDOFF/SESSIONS/261227-MAC09-ADM01-Handoff/TESTING.md",
+    ".HANDOFF/STATE.md",
+    "TRESTLE-BOARD.md"
+  ],
+  "startedUtc": "2026-12-28T08:20:58.5330129Z",
+  "endedUtc": "2026-12-28T08:21:17.5983410Z",
+  "unittestDurationSeconds": 18.281,
+  "runtime": {
+    "os": "Windows-2022Server-10.0.20348-SP0",
+    "python": "3.14.11 (tags/v3.14.11:28de0e3, Dec  8 2026, 12:52:58) [MSC v.1944 64 bit (AMD64)]",
+    "tcl": "8.6.18",
+    "pyst": "pyst 0.1.4"
+  },
+  "deviceSwitchesUnset": true,
+  "worktreeCleanAfterSuite": true,
+  "suiteExit": 1,
+  "discovered": 103,
+  "counts": {
+    "PASS": 97,
+    "SKIPPED": 5,
+    "FAIL": 1
+  },
+  "sourceLogSha256": "bf9d133b30bd61b5a3555a893473ddc142849c06452a6f99a492a8c4479091a2",
+  "acceptance": "NOT ACCEPTED; offline results only",
+  "snapshotAclProbe": {
+    "Timestamp": "2026-12-28T03:21:33.6076796-05:00",
+    "SyntheticOnly": true,
+    "PosixMode": "0o666",
+    "Observations": [
+      {
+        "Kind": "TemporaryParent",
+        "ProtectedDacl": true,
+        "BroadPrincipalRules": []
+      },
+      {
+        "Kind": "SnapshotDirectory",
+        "ProtectedDacl": true,
+        "BroadPrincipalRules": []
+      },
+      {
+        "Kind": "SnapshotFile",
+        "ProtectedDacl": false,
+        "BroadPrincipalRules": []
+      }
+    ],
+    "Limitation": "DACL inspection is not a complete effective-access evaluation. No directory query or real snapshot data used."
+  },
+  "cases": [
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_block_retry_after_reports_remaining_seconds",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_block_retry_reports_remaining_and_payload_does_not_extend_it",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_cached_exception_expires_before_cache_timeout",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_canary_marker_changes_without_waiting_for_settings_cache",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_canary_marker_is_per_vip_and_replaces_backend_duplicates",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_cleared_other_block_does_not_warn",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_client_identity_event_is_emitted_for_clean_request",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_configured_discovery_activates_global_only_when_selected",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_configured_discovery_finds_untouched_block_without_renewal",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_configured_discovery_local_only_does_not_block_other_vips",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_cross_vip_preference_inherits_and_rejects_invalid_values",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_data_group_payload_block_warns_when_another_vip_is_blocked",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_deleted_override_inherits_after_cache_refresh",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_detecting_vip_override_controls_global_activation",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_dg_high_injection_rejected_without_observe_block",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_direct_spoof_is_ignored_and_all_aliases_are_replaced",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_discovery_accepts_the_32_vip_boundary",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_discovery_rejects_group_growth_during_enumeration",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_discovery_retry_is_limited_to_once_per_five_seconds",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_empty_setting_inherits_and_invalid_setting_rejects",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_equivalent_ipv6_clients_share_rate_violations_and_block_per_vip",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_exception_removal_takes_effect_after_cache_refresh",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_existing_block_is_honored_when_observe_is_enabled",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_existing_blocks_are_indexed_on_retries_and_warnings_are_throttled",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_expired_peer_block_does_not_trigger_global_after_lookup",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_expired_timestamp_counts_are_removed",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_expired_violation_does_not_trigger_discovery_or_global_block",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_expired_violation_during_update_rejects_without_recreating_state",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_forwarded_claim_does_not_change_rate_enforcement_peer",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_forwarded_xff_client_is_logged_and_sent_to_backend",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_global_block_honors_trusted_and_rate_observe_exceptions",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_global_blocks_other_vips_only_after_overlap_until_fixed_expiry",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_group_read_failure_preserves_index_and_cleans_up_search",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_identity_log_bounds_forwarded_chain_and_request_uri",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_indefinite_block_is_not_reported_as_a_finite_retry",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_injection_block_does_not_block_another_vip",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_injection_violations_are_isolated_between_vips",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_invalid_canary_marker_setting_rejects_affected_vip",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_invalid_discovery_groups_do_not_scan_partially",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_invalid_forwarded_value_falls_back_with_diagnostic",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_invalid_metadata_and_group_type_do_not_grant_exception",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_ipv6_forwarded_client_and_duplicate_headers_are_normalized",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_ipv6_payload_state_preserves_route_domain_and_address_family",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_legacy_blocks_are_not_migrated_or_deleted",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_malformed_exception_enforces_even_for_trusted_source",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_malformed_header_value_does_not_break_request",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_medium_injection_uses_fixed_violation_window",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_missing_and_empty_discovery_diagnostics_are_rate_limited",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_missing_forwarded_client_uses_peer_in_log_and_headers",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_multi_vip_warning_does_not_match_different_clients",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_new_block_scans_immediately_even_during_retry_interval",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_overlapping_rate_blocks_warn_with_both_vips_without_unblocking",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_payload_block_uses_fixed_expiry",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_payload_block_warns_when_another_vip_is_blocked",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_payload_violation_window_is_fixed_from_first_violation",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_proxy_address_comparison_error_rejects_with_bounded_diagnostic",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_proxy_clients_have_separate_payload_block_state",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_proxy_does_not_inherit_peer_trusted_source_bypass",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_proxy_group_lookup_failure_rejects",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_proxy_ipv6_peer_spelling_does_not_grant_trusted_bypass",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_proxy_source_exception_applies_to_resolved_client_only",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_rate_limit_retry_after_reports_time_until_oldest_request_expires",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_rate_state_is_isolated_between_vips",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_rate_violation_window_does_not_slide",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_requests_in_same_millisecond_are_all_counted",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_settings_cache_override_refresh_and_block_retention",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_settings_inherit_shared_and_sparse_vip_override",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_shared_source_observes_rate_and_rejects_payload",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_trusted_proxy_invalid_header_uses_peer_with_bounded_diagnostic",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_trusted_proxy_resolves_each_client_and_isolates_rate_state",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_trusted_proxy_valid_ipv6_and_missing_input",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_unmatched_peer_cannot_use_client_header",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_untouched_preexisting_block_is_invisible_until_retry",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_valid_exception_overrides_trusted_source_bypass",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_violation_window_expires_from_first_violation",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_violation_window_starts_at_first_payload_violation",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_warn_and_local_preferences_do_not_create_global_blocks",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_wrong_proxy_group_type_rejects_with_bounded_diagnostic",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_irule_vip_isolation.VipIsolationTests.test_wrong_type_settings_group_rejects_without_changing_other_vip",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_post_deploy.TrustedSourcePostDeployTests.test_10_clean_trusted_request_is_not_blocked",
+      "outcome": "SKIPPED",
+      "reason": "Set SWAGWAF_VIP to the approved QA target URL"
+    },
+    {
+      "id": "tests.python.test_post_deploy.TrustedSourcePostDeployTests.test_20_client_xff_request_is_not_blocked",
+      "outcome": "SKIPPED",
+      "reason": "Set SWAGWAF_VIP to the approved QA target URL"
+    },
+    {
+      "id": "tests.python.test_post_deploy.TrustedSourcePostDeployTests.test_30_low_risk_payload_is_logged_without_blocking",
+      "outcome": "SKIPPED",
+      "reason": "Set SWAGWAF_VIP to the approved QA target URL"
+    },
+    {
+      "id": "tests.python.test_post_deploy.TrustedSourcePostDeployTests.test_40_medium_risk_payload_is_rejected",
+      "outcome": "SKIPPED",
+      "reason": "Set SWAGWAF_VIP to the approved QA target URL"
+    },
+    {
+      "id": "tests.python.test_post_deploy.TrustedSourcePostDeployTests.test_90_high_risk_payload_is_rejected",
+      "outcome": "SKIPPED",
+      "reason": "Set SWAGWAF_VIP to the approved QA target URL"
+    },
+    {
+      "id": "tests.python.test_update_dg.DataGroupParserTests.test_escaped_role_keys_are_preserved",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_update_dg.DataGroupParserTests.test_inline_malformed_record_rejects_partial_replacement",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_update_dg.DataGroupParserTests.test_malformed_record_rejects_partial_replacement",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_update_dg.DataGroupParserTests.test_shipped_pattern_data_group_has_68_records",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_update_dg.DataGroupParserTests.test_source_exception_timestamp_and_metadata_are_preserved",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_update_dg.DataGroupParserTests.test_trusted_source_metadata_is_preserved",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_update_dg.SafeApplyTests.test_ambiguous_mutation_is_not_retried_or_redirected",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_update_dg.SafeApplyTests.test_apply_snapshots_then_mutates_once_then_reads_back",
+      "outcome": "FAIL"
+    },
+    {
+      "id": "tests.python.test_update_dg.SafeApplyTests.test_destination_type_mismatch_blocks_the_change",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_update_dg.SafeApplyTests.test_invalid_conf_fails_before_prompt_or_network",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_update_dg.SafeApplyTests.test_matching_destination_is_a_noop_even_with_apply",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_update_dg.SafeApplyTests.test_missing_destination_creates_with_a_single_post",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_update_dg.SafeApplyTests.test_preview_is_read_only_by_default",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_update_dg.SafeApplyTests.test_readback_mismatch_is_reported",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_update_dg.SafeApplyTests.test_server_error_is_ambiguous_and_never_retried",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_update_dg.SafeApplyTests.test_shipped_data_groups_pass_validation",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_update_dg.SafeApplyTests.test_snapshot_failure_blocks_the_change",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_update_dg.SafeApplyTests.test_unverified_ha_sync_is_reported",
+      "outcome": "PASS"
+    },
+    {
+      "id": "tests.python.test_update_dg.SafeApplyTests.test_vanished_destination_is_not_recreated_by_fallback",
+      "outcome": "PASS"
+    }
+  ]
+}
