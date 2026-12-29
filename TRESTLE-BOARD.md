@@ -16,6 +16,7 @@
 # UPDATED: 261228 BY: Joe Negron - LogicWizards - owner-requested self-canary tests
 # UPDATED: 261228 BY: Joe Negron - LogicWizards - overnight wrap boundary
 # UPDATED: 261228 BY: Joe Negron - LogicWizards - dashboard sandbox
+# UPDATED: 261228 BY: Joe Negron - LogicWizards - standalone deployment design wrap
 # AGENT: JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
 # VERSION:  0.4.1-rc.261224.1
 # ARCHITECT: JN
@@ -48,6 +49,14 @@ The project owner is the final authority. Collaborate on design, diagnosis, and 
 DISCOVER, DOCUMENT, DESIGN, and REVIEW sessions wrap and commit locally; do not push until owner review and approval. DIAGNOSE and DELIVER sessions wrap and push their scoped work. Subagents, supervised machine-learning work, and MVx experiments require explicit approval for their goal and scope.
 
 ## Active work
+
+### Standalone deployment design wrap; feature delivery next, 261228
+
+**Start here:** [delivery self-handoff](.HANDOFF/SESSIONS/261228-ADM01-Standalone-Deployment-Design/AutoExec.Bot.md), [design wrap](.HANDOFF/SESSIONS/261228-ADM01-Standalone-Deployment-Design/README.md) and [Decision-44](.HANDOFF/DESIGN.md#decision-44-standalone-deployment-and-dashboard-ownership). Design branch `design/261228-standalone-deployment-contract` starts from `4b4dcee`; next branch `feature/261228-standalone-canary-deployment` starts at the local design wrap commit. No integration merge prerequisite.
+
+**Ownership:** standalone SwagWAF CLI/artifact mapping here; generic reusable deployment in F5-Libs v0.4 with a pinned minimal distribution; dashboard/backend in its approved toolkit/dashboard repo. First build/test the standalone SSH/SCP/TMSH contract, then separately approve live scope, reconcile/read back the canary, run observer-backed cases and verify recovery. Move dashboard-only assets in a separate repository round, not the QA/test branch history.
+
+**Boundary:** no runtime implementation, credentials, device/IIS changes, relocation, push or merge in this design round. Original historical branch/owner artifacts and other worktrees preserved. Use `ADM01.QA`, the session designation and feature-only commits; stop and ask on any issue. Windows snapshot, full/device acceptance and release gates stay open.
 
 ### Dashboard local sandbox wrap, 261228
 

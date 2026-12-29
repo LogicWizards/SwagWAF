@@ -31,6 +31,7 @@
 # UPDATED: 261228 BY: Joe Negron - LogicWizards - bounded self-canary tests and preflight
 # UPDATED: 261228 BY: Joe Negron - LogicWizards - overnight wrap and self-handoff
 # UPDATED: 261228 BY: Joe Negron - LogicWizards - dashboard sandbox
+# UPDATED: 261228 BY: Joe Negron - LogicWizards - standalone deployment design wrap
 # AGENT: JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
 # VERSION:  0.4.1-rc.261224.1
 # TARGET:   SwagWAF v0.4.1 (draft)
@@ -44,6 +45,8 @@
 
 | Relation | Target |
 |---|---|
+| Next delivery self-handoff | [Standalone deployment AutoExec](SESSIONS/261228-ADM01-Standalone-Deployment-Design/AutoExec.Bot.md) |
+| Approved deployment ownership | [Decision-44](DESIGN.md#decision-44-standalone-deployment-and-dashboard-ownership) |
 | Current dashboard sandbox | [Local planning UI and download-verification blocker](SESSIONS/261228-ADM01-Dashboard-Sandbox/README.md) |
 | Current ADM01 bootstrap | [Candidate identity, test order and return](SESSIONS/261227-MAC09-ADM01-Handoff/AutoExec.Bot.md) |
 | Current ADM01 Windows return | [97 passes, snapshot failure, five skips and remaining gates](SESSIONS/261228-ADM01-Windows-Regression/README.md) |
@@ -82,7 +85,13 @@
 | MAC-09 critical-path priorities | [Pushed feedback at `00a8acd`](https://github.com/LogicWizards/SwagWAF/blob/00a8acd/.HANDOFF/SESSIONS/261218-ADM01-MAC09-Critical-Path/FEEDBACK.md) |
 | Relations-table example | [AI-Labs: session logs as training data](https://github.com/wwwizards/ai-labs/blob/main/observations/patterns/260527-pickaxe-session-logs-as-training-data.md) (remote path inferred; availability not verified) |
 
-## Current checkpoint: dashboard sandbox continuation, 261228
+## Current checkpoint: standalone deployment design wrapped, 261228
+
+The owner approved a standalone SwagWAF CLI backed by the generic F5 v0.4 library, with toolkit/dashboard UI and server-side integration in their own repository. [Decision-44](DESIGN.md#decision-44-standalone-deployment-and-dashboard-ownership) records ownership, pinned minimal distribution, SSH/SCP/TMSH-first sequencing, preservation/consumer-aware recovery and deferred dashboard relocation. The [design wrap](SESSIONS/261228-ADM01-Standalone-Deployment-Design/README.md) starts from sandbox `4b4dcee` on `design/261228-standalone-deployment-contract`; the next clean branch is `feature/261228-standalone-canary-deployment` at the design wrap commit. Start with [AutoExec](SESSIONS/261228-ADM01-Standalone-Deployment-Design/AutoExec.Bot.md). No merge into dev is required to begin.
+
+Local implementation preparation is approved; live credentials/discovery, appliance changes/traffic, publication and release remain separate gates. The owner reports one canary VIP/one iRule; authoritative state is not checked. Shared-DG/multiple-consumer behavior in other clusters requires stricter scoped plans. The standalone CLI is not implemented, GUI is not live-capable, Windows snapshot failure and observer-backed/device acceptance remain open. No source/test/dashboard changes or cross-repository relocation occurred in this design session.
+
+## Earlier checkpoint: dashboard sandbox continuation, 261228
 
 Owner selected local dashboard work with no device access. New branch `design/261228-swagwaf-dashboard-sandbox` starts from QA wrap `8d96489`. Canonical source now lives in `dashboard/`, with a narrow hash-verifying publisher for the existing IIS-DEV copy. Actual candidate names/keys, local JSON planning, numeric validation and terminal simulation are implemented. Browser interaction, hover, 390-pixel layout and asset/script/network checks passed. The download-event timeout was reconciled under owner direction: the actual saved JSON exactly matched the preview hash, with no repeated download or application fix. See the [local wrap](SESSIONS/261228-ADM01-Dashboard-Sandbox/README.md). No credentials or devices were accessed. Owner visual review and IIS HTTP/authentication remain separate; live backend and deployment are not wired.
 
