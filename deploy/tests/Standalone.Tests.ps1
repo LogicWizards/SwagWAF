@@ -17,7 +17,7 @@ BeforeAll {
     $script:package = Join-Path $TestDrive 'package'
     & (Join-Path $script:root 'deploy\Build-SwagWafStandalone.ps1') -F5Repository $script:f5 -OutputDirectory $script:package
     $script:cli = Join-Path $script:package 'Invoke-SwagWafDeployment.ps1'
-    . (Join-Path $script:package 'Functions-F5Object-Libs-v0.4.ps1')
+    . (Join-Path $script:package 'Functions-F5API-Libs-v0.4.ps1')
     $script:private = Join-Path $TestDrive 'private'
     $null = New-Item -ItemType Directory -Path $script:private
     $acl = [Security.AccessControl.DirectorySecurity]::new()
@@ -46,11 +46,11 @@ BeforeAll {
 
 Describe 'Standalone package and candidate-bound plans' {
     It 'builds a pinned self-contained library bundle and rejects replacement' {
-        (Get-FileHash (Join-Path $script:package 'Functions-F5Object-Libs-v0.4.ps1')).Hash.ToLowerInvariant() |
-            Should -BeExactly '0f1512d5b4ff667f20b1c648170a75a59ab91d0c4854c1396fb29fc61d5f28a7'
+        (Get-FileHash (Join-Path $script:package 'Functions-F5API-Libs-v0.4.ps1')).Hash.ToLowerInvariant() |
+            Should -BeExactly 'a672e90086f6fc260da0d20d0f5a3136cf0a5930e861cdb336ff96d1c1879ddf'
         $manifest = Get-Content -LiteralPath (Join-Path $script:package 'manifest.json') -Raw | ConvertFrom-Json
-        $manifest.f5Commit | Should -BeExactly '08b11567ffdef3c12cfc80f6bb447bda72038656'
-        $manifest.f5BlobSha256 | Should -BeExactly '0f1512d5b4ff667f20b1c648170a75a59ab91d0c4854c1396fb29fc61d5f28a7'
+        $manifest.f5Commit | Should -BeExactly 'eacd9d6851f85e85946e91d28c428a0a63d8db5f'
+        $manifest.f5BlobSha256 | Should -BeExactly 'a672e90086f6fc260da0d20d0f5a3136cf0a5930e861cdb336ff96d1c1879ddf'
         $manifest.liveAcceptance | Should -BeFalse
         { & (Join-Path $script:root 'deploy\Build-SwagWafStandalone.ps1') -F5Repository $script:f5 -OutputDirectory $script:package } |
             Should -Throw '*already exists*'

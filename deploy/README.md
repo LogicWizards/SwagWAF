@@ -21,7 +21,7 @@
 | Approved ownership and safety contract | [Decision-44](../.HANDOFF/DESIGN.md#decision-44-standalone-deployment-and-dashboard-ownership) |
 | Delivery evidence and current limitations | [Delivery session](../.HANDOFF/SESSIONS/261229-ADM01-Standalone-Delivery/README.md) |
 | Five bounded canary cases | [Test procedure](../tests/README.md) |
-| Shared F5 library implementation | [A2M8-F5 object core](https://github.com/LogicWizards/a2m8-f5/blob/08b11567ffdef3c12cfc80f6bb447bda72038656/pwsh/Functions-F5Object-Libs-v0.4.ps1) (to-be: local commit not pushed) |
+| Shared F5 library implementation | [A2M8-F5 consolidated API library](https://github.com/LogicWizards/a2m8-f5/blob/eacd9d6851f85e85946e91d28c428a0a63d8db5f/pwsh/Functions-F5API-Libs-v0.4.ps1) (to-be: local commit not pushed) |
 
 ## Readiness
 
@@ -37,7 +37,7 @@ From the SwagWAF checkout, supply any local Git repository containing the pinned
 pwsh -File .\deploy\Build-SwagWafStandalone.ps1 -F5Repository <f5-git-repo> -OutputDirectory <new-bundle-directory>
 ```
 
-Pinned A2M8-F5 commit: `08b11567ffdef3c12cfc80f6bb447bda72038656`; object-core blob SHA-256: `0f1512d5b4ff667f20b1c648170a75a59ab91d0c4854c1396fb29fc61d5f28a7`. This commit is local and not yet available to other users until reviewed and published through its own repository. The public distribution mechanism, source rights and dependency licensing review remain open; the bundle is not a published release.
+Pinned A2M8-F5 commit: `eacd9d6851f85e85946e91d28c428a0a63d8db5f`; consolidated API blob SHA-256: `a672e90086f6fc260da0d20d0f5a3136cf0a5930e861cdb336ff96d1c1879ddf`. The bundle includes the complete API library, not the earlier object-only subset; its additional legacy entry points are not certified for live use. This commit is local and not yet available to other users until reviewed and published through its own repository. The public distribution mechanism, source rights and dependency licensing review remain open; the bundle is not a published release.
 
 ## Operation contract
 

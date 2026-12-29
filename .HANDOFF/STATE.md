@@ -35,6 +35,7 @@
 # UPDATED: 261229 BY: Joe Negron - LogicWizards - standalone delivery offline checkpoint
 # UPDATED: 261229 BY: Joe Negron - LogicWizards - coordination design wrap
 # UPDATED: 261229 BY: Joe Negron - LogicWizards - shared toolkit core integration
+# UPDATED: 261229 BY: Joe Negron - LogicWizards - consolidated v0.4 dependency
 # AGENT: JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
 # VERSION:  0.4.1-rc.261224.1
 # TARGET:   SwagWAF v0.4.1 (draft)
@@ -48,6 +49,7 @@
 
 | Relation | Target |
 |---|---|
+| Current dependency pin | [Consolidated v0.4 integration](SESSIONS/261229-ADM01-V04-Consolidation/README.md) |
 | Latest offline integration | [Shared core integration and test evidence](SESSIONS/261229-ADM01-Shared-Core-Integration/README.md) |
 | Latest design and next delivery | [Coordination design and tool-integration handoff](SESSIONS/261229-ADM01-Coordination-Design/README.md) |
 | Current standalone delivery | [Offline checkpoint, disabled live mutation and next steps](SESSIONS/261229-ADM01-Standalone-Delivery/README.md) |

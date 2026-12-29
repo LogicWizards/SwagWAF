@@ -20,6 +20,7 @@
 # UPDATED: 261229 BY: Joe Negron - LogicWizards - standalone delivery offline checkpoint
 # UPDATED: 261229 BY: Joe Negron - LogicWizards - coordination design wrap
 # UPDATED: 261229 BY: Joe Negron - LogicWizards - shared toolkit core integration
+# UPDATED: 261229 BY: Joe Negron - LogicWizards - consolidated v0.4 dependency
 # AGENT: JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
 # VERSION:  0.4.1-rc.261224.1
 # ARCHITECT: JN
@@ -52,6 +53,12 @@ The project owner is the final authority. Collaborate on design, diagnosis, and 
 DISCOVER, DOCUMENT, DESIGN, and REVIEW sessions wrap and commit locally; do not push until owner review and approval. DIAGNOSE and DELIVER sessions wrap and push their scoped work. Subagents, supervised machine-learning work, and MVx experiments require explicit approval for their goal and scope.
 
 ## Active work
+
+### Consolidated v0.4 dependency, 261229
+
+**Current:** [consolidation handoff](.HANDOFF/SESSIONS/261229-ADM01-V04-Consolidation/README.md) and [verification](.HANDOFF/SESSIONS/261229-ADM01-V04-Consolidation/TESTING.md). The standalone bundle pins the complete A2M8-F5 API library at local commit `eacd9d6`; product package/plan tests passed 7/7. Toolkit and automation compatibility tests passed 33/33 and 28/28.
+
+**Gates:** Apply/Restore remain disabled; source rights/disclosure, AutoDoc, consumer discovery, target interoperability, Windows snapshot and live acceptance remain open. The original toolkit checkout rename is blocked by Windows access denial; its partial move was reversed and verified. No live access or push.
 
 ### Shared F5 core integration, 261229
 

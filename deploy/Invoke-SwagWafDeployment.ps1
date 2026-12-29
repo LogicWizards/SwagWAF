@@ -14,7 +14,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][ValidateSet('Discover', 'Plan', 'Apply', 'Verify', 'Restore')][string]$Action,
-    [string]$LibraryPath = (Join-Path $PSScriptRoot 'Functions-F5Object-Libs-v0.4.ps1'),
+    [string]$LibraryPath = (Join-Path $PSScriptRoot 'Functions-F5API-Libs-v0.4.ps1'),
     [string]$StatePath,
     [string]$PlanPath,
     [string]$ChangesPath,
@@ -34,7 +34,7 @@ param(
     [switch]$EnableExperimentalLiveTransport
 )
 $ErrorActionPreference = 'Stop'
-$pin = '0f1512d5b4ff667f20b1c648170a75a59ab91d0c4854c1396fb29fc61d5f28a7'
+$pin = 'a672e90086f6fc260da0d20d0f5a3136cf0a5930e861cdb336ff96d1c1879ddf'
 if (-not (Test-Path -LiteralPath $LibraryPath -PathType Leaf)) { throw 'Pinned F5 library is missing. Build the standalone package first.' }
 if ((Get-FileHash -LiteralPath $LibraryPath -Algorithm SHA256).Hash -ine $pin) { throw 'F5 library SHA-256 does not match the pinned dependency.' }
 . $LibraryPath
