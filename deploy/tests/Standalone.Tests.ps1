@@ -1,8 +1,14 @@
 # --------------------------------------------------------------------------
 # SCRIPT: Standalone.Tests.ps1
 # ABSTRACT: Offline package and SwagWAF CLI planning contract.
+# PURPOSE: Verify packaging, planning and disabled live actions without devices.
+# USAGE: Run through deploy\Test-SwagWafStandalone.ps1.
 # CREATED: 261229 BY: Joe Negron - LogicWizards
+# UPDATED: 261229 BY: Joe Negron - LogicWizards
 # AGENT: JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
+# ARCHITECT: JN
+# TECHLEAD: JN
+# VERSION: 0.1.0
 # --------------------------------------------------------------------------
 BeforeAll {
     $script:root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
@@ -11,7 +17,7 @@ BeforeAll {
     $script:package = Join-Path $TestDrive 'package'
     & (Join-Path $script:root 'deploy\Build-SwagWafStandalone.ps1') -F5Repository $script:f5 -OutputDirectory $script:package
     $script:cli = Join-Path $script:package 'Invoke-SwagWafDeployment.ps1'
-    . (Join-Path $script:package 'Functions-F5API-Libs-v0.4.ps1')
+    . (Join-Path $script:package 'Functions-F5Object-Libs-v0.4.ps1')
     $script:private = Join-Path $TestDrive 'private'
     $null = New-Item -ItemType Directory -Path $script:private
     $acl = [Security.AccessControl.DirectorySecurity]::new()
@@ -40,8 +46,12 @@ BeforeAll {
 
 Describe 'Standalone package and candidate-bound plans' {
     It 'builds a pinned self-contained library bundle and rejects replacement' {
-        (Get-FileHash (Join-Path $script:package 'Functions-F5API-Libs-v0.4.ps1')).Hash.ToLowerInvariant() |
-            Should -BeExactly 'f1bdab7becc911649174d992cb730c6a4b33575a38fcfd87af3999f8b7cfa01f'
+        (Get-FileHash (Join-Path $script:package 'Functions-F5Object-Libs-v0.4.ps1')).Hash.ToLowerInvariant() |
+            Should -BeExactly '0f1512d5b4ff667f20b1c648170a75a59ab91d0c4854c1396fb29fc61d5f28a7'
+        $manifest = Get-Content -LiteralPath (Join-Path $script:package 'manifest.json') -Raw | ConvertFrom-Json
+        $manifest.f5Commit | Should -BeExactly '08b11567ffdef3c12cfc80f6bb447bda72038656'
+        $manifest.f5BlobSha256 | Should -BeExactly '0f1512d5b4ff667f20b1c648170a75a59ab91d0c4854c1396fb29fc61d5f28a7'
+        $manifest.liveAcceptance | Should -BeFalse
         { & (Join-Path $script:root 'deploy\Build-SwagWafStandalone.ps1') -F5Repository $script:f5 -OutputDirectory $script:package } |
             Should -Throw '*already exists*'
     }

@@ -34,6 +34,7 @@
 # UPDATED: 261228 BY: Joe Negron - LogicWizards - standalone deployment design wrap
 # UPDATED: 261229 BY: Joe Negron - LogicWizards - standalone delivery offline checkpoint
 # UPDATED: 261229 BY: Joe Negron - LogicWizards - coordination design wrap
+# UPDATED: 261229 BY: Joe Negron - LogicWizards - shared toolkit core integration
 # AGENT: JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
 # VERSION:  0.4.1-rc.261224.1
 # TARGET:   SwagWAF v0.4.1 (draft)
@@ -47,6 +48,7 @@
 
 | Relation | Target |
 |---|---|
+| Latest offline integration | [Shared core integration and test evidence](SESSIONS/261229-ADM01-Shared-Core-Integration/README.md) |
 | Latest design and next delivery | [Coordination design and tool-integration handoff](SESSIONS/261229-ADM01-Coordination-Design/README.md) |
 | Current standalone delivery | [Offline checkpoint, disabled live mutation and next steps](SESSIONS/261229-ADM01-Standalone-Delivery/README.md) |
 | Next delivery self-handoff | [Standalone deployment AutoExec](SESSIONS/261228-ADM01-Standalone-Deployment-Design/AutoExec.Bot.md) |
@@ -89,7 +91,11 @@
 | MAC-09 critical-path priorities | [Pushed feedback at `00a8acd`](https://github.com/LogicWizards/SwagWAF/blob/00a8acd/.HANDOFF/SESSIONS/261218-ADM01-MAC09-Critical-Path/FEEDBACK.md) |
 | Relations-table example | [AI-Labs: session logs as training data](https://github.com/wwwizards/ai-labs/blob/main/observations/patterns/260527-pickaxe-session-logs-as-training-data.md) (remote path inferred; availability not verified) |
 
-## Current checkpoint: coordination design wrap and tool integration, 261229
+## Current checkpoint: shared F5 core integration, 261229
+
+The standalone package now pins the locally committed A2M8-F5 object core `08b11567ffdef3c12cfc80f6bb447bda72038656`; the generic suite passed 24/24 and the product package/plan suite passed 7/7. See the [integration handoff](SESSIONS/261229-ADM01-Shared-Core-Integration/README.md) and [test evidence](SESSIONS/261229-ADM01-Shared-Core-Integration/TESTING.md). This is an offline dependency change, not a dashboard relocation or device acceptance. Apply and Restore remain disabled. AutoDoc consumption, source rights, publication, consumer coverage, device interoperability and the previously recorded Windows/full acceptance gates remain open.
+
+## Earlier checkpoint: coordination design wrap and tool integration, 261229
 
 The owner selected a local design wrap and a separate SwagWAF tool-integration delivery round. [Coordination handoff](SESSIONS/261229-ADM01-Coordination-Design/README.md) records the board/state relationship, renewal cadence, completion preservation and the next offline integration slice. The existing dashboard JSON is simulation-only and is not the CLI's flat changes input; no automatic conversion or live execution is implied. Existing deployment ownership and all device gates remain in force.
 

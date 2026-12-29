@@ -19,6 +19,7 @@
 # UPDATED: 261228 BY: Joe Negron - LogicWizards - standalone deployment design wrap
 # UPDATED: 261229 BY: Joe Negron - LogicWizards - standalone delivery offline checkpoint
 # UPDATED: 261229 BY: Joe Negron - LogicWizards - coordination design wrap
+# UPDATED: 261229 BY: Joe Negron - LogicWizards - shared toolkit core integration
 # AGENT: JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
 # VERSION:  0.4.1-rc.261224.1
 # ARCHITECT: JN
@@ -52,15 +53,21 @@ DISCOVER, DOCUMENT, DESIGN, and REVIEW sessions wrap and commit locally; do not 
 
 ## Active work
 
-### Coordination design wrap; offline tool integration next, 261229
+### Shared F5 core integration, 261229
 
-**Handoff:** [coordination design](.HANDOFF/SESSIONS/261229-ADM01-Coordination-Design/README.md). Continue with a bounded offline SwagWAF/F5 v0.4 integration session, reusing the pinned generic library. Dashboard sample JSON remains non-executable and is not the CLI's flat changes input.
+**Current:** [integration handoff](.HANDOFF/SESSIONS/261229-ADM01-Shared-Core-Integration/README.md) and [test evidence](.HANDOFF/SESSIONS/261229-ADM01-Shared-Core-Integration/TESTING.md). The standalone bundle pins local A2M8-F5 commit `08b1156`; generic and product offline PSST suites passed 24/24 and 7/7. The toolkit is the intended shared core home; dashboard modules remain future work.
+
+**Gates:** Apply/Restore remain disabled. AutoDoc ingestion, rights and disclosure review, authoritative consumers, device compatibility, Windows snapshot and live acceptance remain open. No live access or push.
+
+### Earlier: coordination design wrap, 261229
+
+**Handoff:** [coordination design](.HANDOFF/SESSIONS/261229-ADM01-Coordination-Design/README.md). Its bounded offline integration continued in the newer session above. Dashboard sample JSON remains non-executable and is not the CLI's flat changes input.
 
 **Gates:** Live Apply/Restore remain disabled; consumer discovery, target interoperability, Windows snapshot and release acceptance remain open. No device, credentials, traffic, push or merge in this design round.
 
-### Standalone deployment offline checkpoint, 261229
+### Earlier: standalone deployment offline checkpoint, 261229
 
-**Current:** [delivery handoff](.HANDOFF/SESSIONS/261229-ADM01-Standalone-Delivery/README.md), [testing](.HANDOFF/SESSIONS/261229-ADM01-Standalone-Delivery/TESTING.md) and [standalone CLI](deploy/README.md). Local generic F5 commits `b4d5ec9` and `5af7168` supply the pinned v0.4 SSH adapter and conservative consumer guard. Product CLI builds a portable package and candidate-bound offline plan. Generic PSST 24/24, product PSST 7/7, focused canary PyST 13 passed/five skipped.
+**Historical:** [delivery handoff](.HANDOFF/SESSIONS/261229-ADM01-Standalone-Delivery/README.md), [testing](.HANDOFF/SESSIONS/261229-ADM01-Standalone-Delivery/TESTING.md) and [standalone CLI](deploy/README.md). Local generic F5 commits `b4d5ec9` and `5af7168` supplied the earlier v0.4 SSH adapter and conservative consumer guard; the pin was replaced in the newer session above. Product CLI builds a portable package and candidate-bound offline plan. Generic PSST 24/24, product PSST 7/7, focused canary PyST 13 passed/five skipped.
 
 **Blocked for live use:** apply/restore are explicitly disabled until authoritative consumer discovery and target interoperability are verified. The guard blocks another VIP with any attached rule, potentially blocking the production cluster; no non-VIP consumer or target behavior is proven. Only per-VIP String settings are modeled; shared and pattern DG provisioning remains separate. No credentials/device/traffic/sync, dashboard relocation, push or merge. Earlier Windows snapshot failure and release gates remain open.
 

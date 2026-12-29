@@ -2,14 +2,19 @@
 # --------------------------------------------------------------------------
 # SCRIPT: Invoke-SwagWafDeployment.ps1
 # ABSTRACT: Standalone SwagWAF planning and explicit SSH deployment.
+# PURPOSE: Create candidate-bound plans and guard experimental live actions.
+# USAGE: See deploy\README.md for action-specific requirements and limitations.
 # CREATED: 261229 BY: Joe Negron - LogicWizards
+# UPDATED: 261229 BY: Joe Negron - LogicWizards
 # AGENT: JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
+# ARCHITECT: JN
+# TECHLEAD: JN
 # VERSION: 0.1.0
 # --------------------------------------------------------------------------
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][ValidateSet('Discover', 'Plan', 'Apply', 'Verify', 'Restore')][string]$Action,
-    [string]$LibraryPath = (Join-Path $PSScriptRoot 'Functions-F5API-Libs-v0.4.ps1'),
+    [string]$LibraryPath = (Join-Path $PSScriptRoot 'Functions-F5Object-Libs-v0.4.ps1'),
     [string]$StatePath,
     [string]$PlanPath,
     [string]$ChangesPath,
@@ -29,7 +34,7 @@ param(
     [switch]$EnableExperimentalLiveTransport
 )
 $ErrorActionPreference = 'Stop'
-$pin = 'f1bdab7becc911649174d992cb730c6a4b33575a38fcfd87af3999f8b7cfa01f'
+$pin = '0f1512d5b4ff667f20b1c648170a75a59ab91d0c4854c1396fb29fc61d5f28a7'
 if (-not (Test-Path -LiteralPath $LibraryPath -PathType Leaf)) { throw 'Pinned F5 library is missing. Build the standalone package first.' }
 if ((Get-FileHash -LiteralPath $LibraryPath -Algorithm SHA256).Hash -ine $pin) { throw 'F5 library SHA-256 does not match the pinned dependency.' }
 . $LibraryPath

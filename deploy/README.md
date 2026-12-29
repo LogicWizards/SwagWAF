@@ -21,7 +21,7 @@
 | Approved ownership and safety contract | [Decision-44](../.HANDOFF/DESIGN.md#decision-44-standalone-deployment-and-dashboard-ownership) |
 | Delivery evidence and current limitations | [Delivery session](../.HANDOFF/SESSIONS/261229-ADM01-Standalone-Delivery/README.md) |
 | Five bounded canary cases | [Test procedure](../tests/README.md) |
-| Shared F5 library implementation | [F5 v0.4 library](https://dev.azure.com/FITCloudServices/Automation/_git/F5?path=/pwsh/Functions-F5API-Libs-v0.4.ps1&version=GBfeature/261229-ssh-object-deployment) (to-be: local branch not pushed) |
+| Shared F5 library implementation | [A2M8-F5 object core](https://github.com/LogicWizards/a2m8-f5/blob/08b11567ffdef3c12cfc80f6bb447bda72038656/pwsh/Functions-F5Object-Libs-v0.4.ps1) (to-be: local commit not pushed) |
 
 ## Readiness
 
@@ -37,7 +37,7 @@ From the SwagWAF checkout, supply any local Git repository containing the pinned
 pwsh -File .\deploy\Build-SwagWafStandalone.ps1 -F5Repository <f5-git-repo> -OutputDirectory <new-bundle-directory>
 ```
 
-Pinned F5 commit: `5af7168f70be0669882265e3ae504698a19a22b1`; blob SHA-256: `f1bdab7becc911649174d992cb730c6a4b33575a38fcfd87af3999f8b7cfa01f`. This commit is local and not yet available to other users until reviewed and published through its own repository. The public distribution mechanism and dependency licensing review remain open; the bundle is not a published release.
+Pinned A2M8-F5 commit: `08b11567ffdef3c12cfc80f6bb447bda72038656`; object-core blob SHA-256: `0f1512d5b4ff667f20b1c648170a75a59ab91d0c4854c1396fb29fc61d5f28a7`. This commit is local and not yet available to other users until reviewed and published through its own repository. The public distribution mechanism, source rights and dependency licensing review remain open; the bundle is not a published release.
 
 ## Operation contract
 
