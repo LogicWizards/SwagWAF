@@ -18,6 +18,7 @@
 # UPDATED: 261228 BY: Joe Negron - LogicWizards - dashboard sandbox
 # UPDATED: 261228 BY: Joe Negron - LogicWizards - standalone deployment design wrap
 # UPDATED: 261229 BY: Joe Negron - LogicWizards - standalone delivery offline checkpoint
+# UPDATED: 261229 BY: Joe Negron - LogicWizards - coordination design wrap
 # AGENT: JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
 # VERSION:  0.4.1-rc.261224.1
 # ARCHITECT: JN
@@ -50,6 +51,12 @@ The project owner is the final authority. Collaborate on design, diagnosis, and 
 DISCOVER, DOCUMENT, DESIGN, and REVIEW sessions wrap and commit locally; do not push until owner review and approval. DIAGNOSE and DELIVER sessions wrap and push their scoped work. Subagents, supervised machine-learning work, and MVx experiments require explicit approval for their goal and scope.
 
 ## Active work
+
+### Coordination design wrap; offline tool integration next, 261229
+
+**Handoff:** [coordination design](.HANDOFF/SESSIONS/261229-ADM01-Coordination-Design/README.md). Continue with a bounded offline SwagWAF/F5 v0.4 integration session, reusing the pinned generic library. Dashboard sample JSON remains non-executable and is not the CLI's flat changes input.
+
+**Gates:** Live Apply/Restore remain disabled; consumer discovery, target interoperability, Windows snapshot and release acceptance remain open. No device, credentials, traffic, push or merge in this design round.
 
 ### Standalone deployment offline checkpoint, 261229
 

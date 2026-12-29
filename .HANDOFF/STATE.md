@@ -33,6 +33,7 @@
 # UPDATED: 261228 BY: Joe Negron - LogicWizards - dashboard sandbox
 # UPDATED: 261228 BY: Joe Negron - LogicWizards - standalone deployment design wrap
 # UPDATED: 261229 BY: Joe Negron - LogicWizards - standalone delivery offline checkpoint
+# UPDATED: 261229 BY: Joe Negron - LogicWizards - coordination design wrap
 # AGENT: JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
 # VERSION:  0.4.1-rc.261224.1
 # TARGET:   SwagWAF v0.4.1 (draft)
@@ -46,6 +47,7 @@
 
 | Relation | Target |
 |---|---|
+| Latest design and next delivery | [Coordination design and tool-integration handoff](SESSIONS/261229-ADM01-Coordination-Design/README.md) |
 | Current standalone delivery | [Offline checkpoint, disabled live mutation and next steps](SESSIONS/261229-ADM01-Standalone-Delivery/README.md) |
 | Next delivery self-handoff | [Standalone deployment AutoExec](SESSIONS/261228-ADM01-Standalone-Deployment-Design/AutoExec.Bot.md) |
 | Approved deployment ownership | [Decision-44](DESIGN.md#decision-44-standalone-deployment-and-dashboard-ownership) |
@@ -87,7 +89,11 @@
 | MAC-09 critical-path priorities | [Pushed feedback at `00a8acd`](https://github.com/LogicWizards/SwagWAF/blob/00a8acd/.HANDOFF/SESSIONS/261218-ADM01-MAC09-Critical-Path/FEEDBACK.md) |
 | Relations-table example | [AI-Labs: session logs as training data](https://github.com/wwwizards/ai-labs/blob/main/observations/patterns/260527-pickaxe-session-logs-as-training-data.md) (remote path inferred; availability not verified) |
 
-## Current checkpoint: standalone delivery offline, 261229
+## Current checkpoint: coordination design wrap and tool integration, 261229
+
+The owner selected a local design wrap and a separate SwagWAF tool-integration delivery round. [Coordination handoff](SESSIONS/261229-ADM01-Coordination-Design/README.md) records the board/state relationship, renewal cadence, completion preservation and the next offline integration slice. The existing dashboard JSON is simulation-only and is not the CLI's flat changes input; no automatic conversion or live execution is implied. Existing deployment ownership and all device gates remain in force.
+
+## Earlier checkpoint: standalone delivery offline, 261229
 
 The standalone product CLI/package and generic F5 SSH adapter are implemented to an offline checkpoint, not a live deployment. F5 branch `feature/261229-ssh-object-deployment` at local `5af7168` is pinned by Git blob and is not pushed; the product branch is `feature/261228-standalone-canary-deployment`. Generic PSST **24/24**, package/plan PSST **7/7**, focused canary PyST **13 passed/five live skips**. Apply/restore are explicitly disabled pending authoritative consumer coverage and target interoperability. See [delivery handoff](SESSIONS/261229-ADM01-Standalone-Delivery/README.md) and [testing](SESSIONS/261229-ADM01-Standalone-Delivery/TESTING.md).
 
