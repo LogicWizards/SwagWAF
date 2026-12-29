@@ -30,6 +30,7 @@
 # UPDATED: 261228 BY: Joe Negron - LogicWizards - independent Windows regression
 # UPDATED: 261228 BY: Joe Negron - LogicWizards - bounded self-canary tests and preflight
 # UPDATED: 261228 BY: Joe Negron - LogicWizards - overnight wrap and self-handoff
+# UPDATED: 261228 BY: Joe Negron - LogicWizards - dashboard sandbox
 # AGENT: JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
 # VERSION:  0.4.1-rc.261224.1
 # TARGET:   SwagWAF v0.4.1 (draft)
@@ -43,6 +44,7 @@
 
 | Relation | Target |
 |---|---|
+| Current dashboard sandbox | [Local planning UI and download-verification blocker](SESSIONS/261228-ADM01-Dashboard-Sandbox/README.md) |
 | Current ADM01 bootstrap | [Candidate identity, test order and return](SESSIONS/261227-MAC09-ADM01-Handoff/AutoExec.Bot.md) |
 | Current ADM01 Windows return | [97 passes, snapshot failure, five skips and remaining gates](SESSIONS/261228-ADM01-Windows-Regression/README.md) |
 | Current self-canary tests | [Strengthened five cases and actual missing-marker preflight](SESSIONS/261228-ADM01-Canary-Tests/README.md) |
@@ -80,7 +82,11 @@
 | MAC-09 critical-path priorities | [Pushed feedback at `00a8acd`](https://github.com/LogicWizards/SwagWAF/blob/00a8acd/.HANDOFF/SESSIONS/261218-ADM01-MAC09-Critical-Path/FEEDBACK.md) |
 | Relations-table example | [AI-Labs: session logs as training data](https://github.com/wwwizards/ai-labs/blob/main/observations/patterns/260527-pickaxe-session-logs-as-training-data.md) (remote path inferred; availability not verified) |
 
-## Current checkpoint: overnight QA/UAT wrapped, 261228
+## Current checkpoint: dashboard sandbox continuation, 261228
+
+Owner selected local dashboard work with no device access. New branch `design/261228-swagwaf-dashboard-sandbox` starts from QA wrap `8d96489`. Canonical source now lives in `dashboard/`, with a narrow hash-verifying publisher for the existing IIS-DEV copy. Actual candidate names/keys, local JSON planning, numeric validation and terminal simulation are implemented. Browser interaction, hover, 390-pixel layout and asset/script/network checks passed. The download-event timeout was reconciled under owner direction: the actual saved JSON exactly matched the preview hash, with no repeated download or application fix. See the [local wrap](SESSIONS/261228-ADM01-Dashboard-Sandbox/README.md). No credentials or devices were accessed. Owner visual review and IIS HTTP/authentication remain separate; live backend and deployment are not wired.
+
+## Earlier checkpoint: overnight QA/UAT wrapped, 261228
 
 The owner requested that overnight QA stop at this boundary, wrap and commit locally on the assigned branch. [Start the next session with the self-handoff](SESSIONS/261228-ADM01-Overnight-Wrap/README.md). Local commit scope is the overnight QA/test/status/evidence work on `bugfix/261228-canary-tests`, with the ADM01 designation and exclusive `ADM01.QA` terminal; no push, merge or deployment. Earlier uncommitted-status statements remain historical.
 

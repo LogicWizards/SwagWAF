@@ -15,6 +15,7 @@
 # UPDATED: 261228 BY: Joe Negron - LogicWizards - Windows regression return
 # UPDATED: 261228 BY: Joe Negron - LogicWizards - owner-requested self-canary tests
 # UPDATED: 261228 BY: Joe Negron - LogicWizards - overnight wrap boundary
+# UPDATED: 261228 BY: Joe Negron - LogicWizards - dashboard sandbox
 # AGENT: JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
 # VERSION:  0.4.1-rc.261224.1
 # ARCHITECT: JN
@@ -47,6 +48,12 @@ The project owner is the final authority. Collaborate on design, diagnosis, and 
 DISCOVER, DOCUMENT, DESIGN, and REVIEW sessions wrap and commit locally; do not push until owner review and approval. DIAGNOSE and DELIVER sessions wrap and push their scoped work. Subagents, supervised machine-learning work, and MVx experiments require explicit approval for their goal and scope.
 
 ## Active work
+
+### Dashboard local sandbox wrap, 261228
+
+**Current:** [canonical source](dashboard/README.md), [session](.HANDOFF/SESSIONS/261228-ADM01-Dashboard-Sandbox/README.md) and [validation](.HANDOFF/SESSIONS/261228-ADM01-Dashboard-Sandbox/TESTING.md). Branch `design/261228-swagwaf-dashboard-sandbox` starts from `8d96489`; existing IIS-DEV SwagWAF files are a hash-verified deployed copy, not another source fork. Candidate-aligned global/VIP sample planning, local JSON export and clearly labeled terminal simulation pass local browser checks, including hover descriptions and mobile width. Actual saved download matches preview SHA-256; missing automation event reconciled under owner direction.
+
+**Next:** owner visual review; keep source edits in this repository and publish with the narrow script. No device, Credential Manager, DNS, IIS configuration or production change. HTTP/authentication and live backend/readback/diff/recovery are separate unimplemented gates. Wrap locally with the assigned designation through `ADM01.QA`; no push or merge.
 
 ### Overnight QA/UAT wrap; next session separate, 261228
 
