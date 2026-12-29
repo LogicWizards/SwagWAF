@@ -17,6 +17,7 @@
 # UPDATED: 261228 BY: Joe Negron - LogicWizards - overnight wrap boundary
 # UPDATED: 261228 BY: Joe Negron - LogicWizards - dashboard sandbox
 # UPDATED: 261228 BY: Joe Negron - LogicWizards - standalone deployment design wrap
+# UPDATED: 261229 BY: Joe Negron - LogicWizards - standalone delivery offline checkpoint
 # AGENT: JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
 # VERSION:  0.4.1-rc.261224.1
 # ARCHITECT: JN
@@ -49,6 +50,12 @@ The project owner is the final authority. Collaborate on design, diagnosis, and 
 DISCOVER, DOCUMENT, DESIGN, and REVIEW sessions wrap and commit locally; do not push until owner review and approval. DIAGNOSE and DELIVER sessions wrap and push their scoped work. Subagents, supervised machine-learning work, and MVx experiments require explicit approval for their goal and scope.
 
 ## Active work
+
+### Standalone deployment offline checkpoint, 261229
+
+**Current:** [delivery handoff](.HANDOFF/SESSIONS/261229-ADM01-Standalone-Delivery/README.md), [testing](.HANDOFF/SESSIONS/261229-ADM01-Standalone-Delivery/TESTING.md) and [standalone CLI](deploy/README.md). Local generic F5 commits `b4d5ec9` and `5af7168` supply the pinned v0.4 SSH adapter and conservative consumer guard. Product CLI builds a portable package and candidate-bound offline plan. Generic PSST 24/24, product PSST 7/7, focused canary PyST 13 passed/five skipped.
+
+**Blocked for live use:** apply/restore are explicitly disabled until authoritative consumer discovery and target interoperability are verified. The guard blocks another VIP with any attached rule, potentially blocking the production cluster; no non-VIP consumer or target behavior is proven. Only per-VIP String settings are modeled; shared and pattern DG provisioning remains separate. No credentials/device/traffic/sync, dashboard relocation, push or merge. Earlier Windows snapshot failure and release gates remain open.
 
 ### Standalone deployment design wrap; feature delivery next, 261228
 

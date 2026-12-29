@@ -32,6 +32,7 @@
 # UPDATED: 261228 BY: Joe Negron - LogicWizards - overnight wrap and self-handoff
 # UPDATED: 261228 BY: Joe Negron - LogicWizards - dashboard sandbox
 # UPDATED: 261228 BY: Joe Negron - LogicWizards - standalone deployment design wrap
+# UPDATED: 261229 BY: Joe Negron - LogicWizards - standalone delivery offline checkpoint
 # AGENT: JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
 # VERSION:  0.4.1-rc.261224.1
 # TARGET:   SwagWAF v0.4.1 (draft)
@@ -45,6 +46,7 @@
 
 | Relation | Target |
 |---|---|
+| Current standalone delivery | [Offline checkpoint, disabled live mutation and next steps](SESSIONS/261229-ADM01-Standalone-Delivery/README.md) |
 | Next delivery self-handoff | [Standalone deployment AutoExec](SESSIONS/261228-ADM01-Standalone-Deployment-Design/AutoExec.Bot.md) |
 | Approved deployment ownership | [Decision-44](DESIGN.md#decision-44-standalone-deployment-and-dashboard-ownership) |
 | Current dashboard sandbox | [Local planning UI and download-verification blocker](SESSIONS/261228-ADM01-Dashboard-Sandbox/README.md) |
@@ -85,7 +87,13 @@
 | MAC-09 critical-path priorities | [Pushed feedback at `00a8acd`](https://github.com/LogicWizards/SwagWAF/blob/00a8acd/.HANDOFF/SESSIONS/261218-ADM01-MAC09-Critical-Path/FEEDBACK.md) |
 | Relations-table example | [AI-Labs: session logs as training data](https://github.com/wwwizards/ai-labs/blob/main/observations/patterns/260527-pickaxe-session-logs-as-training-data.md) (remote path inferred; availability not verified) |
 
-## Current checkpoint: standalone deployment design wrapped, 261228
+## Current checkpoint: standalone delivery offline, 261229
+
+The standalone product CLI/package and generic F5 SSH adapter are implemented to an offline checkpoint, not a live deployment. F5 branch `feature/261229-ssh-object-deployment` at local `5af7168` is pinned by Git blob and is not pushed; the product branch is `feature/261228-standalone-canary-deployment`. Generic PSST **24/24**, package/plan PSST **7/7**, focused canary PyST **13 passed/five live skips**. Apply/restore are explicitly disabled pending authoritative consumer coverage and target interoperability. See [delivery handoff](SESSIONS/261229-ADM01-Standalone-Delivery/README.md) and [testing](SESSIONS/261229-ADM01-Standalone-Delivery/TESTING.md).
+
+The conservative guard blocks other VIPs with any attached rule, so it may prevent a canary on a multi-VIP cluster; it does not prove all group consumers. No credentials, device calls, traffic, sync, IIS changes or dashboard relocation occurred. Existing Windows snapshot failure and full device/release gates remain open. No merge or push; do not claim readiness for live deployment.
+
+## Earlier checkpoint: standalone deployment design wrapped, 261228
 
 The owner approved a standalone SwagWAF CLI backed by the generic F5 v0.4 library, with toolkit/dashboard UI and server-side integration in their own repository. [Decision-44](DESIGN.md#decision-44-standalone-deployment-and-dashboard-ownership) records ownership, pinned minimal distribution, SSH/SCP/TMSH-first sequencing, preservation/consumer-aware recovery and deferred dashboard relocation. The [design wrap](SESSIONS/261228-ADM01-Standalone-Deployment-Design/README.md) starts from sandbox `4b4dcee` on `design/261228-standalone-deployment-contract`; the next clean branch is `feature/261228-standalone-canary-deployment` at the design wrap commit. Start with [AutoExec](SESSIONS/261228-ADM01-Standalone-Deployment-Design/AutoExec.Bot.md). No merge into dev is required to begin.
 
