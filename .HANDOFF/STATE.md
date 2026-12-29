@@ -17,6 +17,8 @@
 # UPDATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards - governance session and worktree provenance
 # UPDATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards - MAC-09 critical-path handoff
 # UPDATED: 261223 BY: Joe Negron - LogicWizards - timer review branch wrap
+# UPDATED: 261228 BY: Joe Negron - LogicWizards - design branch closeout and preservation
+# AGENT: JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
 # VERSION:  0.4.0.2
 # TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: JN
@@ -30,6 +32,7 @@
 | Relation | Target |
 |---|---|
 | Current requirements | [v0.4.x specification](SPEC-v0.4.x.md) |
+| Start here on this historical branch | [Branch closeout, preserved ideas and successor map](SESSIONS/261228-ADM01-Design-Branch-Closeout/README.md) |
 | Evidence and remaining gates | [Acceptance-to-evidence matrix](ACCEPTANCE-v0.4.x.md) |
 | Operator questions and comparisons | [FAQ](../FAQ.md) |
 | Design decisions | [Design](DESIGN.md) |
@@ -49,7 +52,15 @@
 | QA processing handback | [Reconciliation, blockers and next actions](SESSIONS/261218-qa-handoff-processing/README.md) |
 | Relations-table example | [AI-Labs: session logs as training data](https://github.com/wwwizards/ai-labs/blob/main/observations/patterns/260527-pickaxe-session-logs-as-training-data.md) (remote path inferred; availability not verified) |
 
-## Current handoff: owner-authorized fixed-timer review, 261223
+## Branch disposition: exploration closed and retained, 261228
+
+`design/261218-age-gist-bridge` is a historical mixed design/timer branch, not the current delivery source. Its pre-closeout tip `e708885` and five key earlier design/QA/timer commits are already ancestors of locally fetched `origin/dev` at `a57b50b`. The bridge packet and timer wrap are present there; useful committed work is not stranded. See the [closeout inventory and successor map](SESSIONS/261228-ADM01-Design-Branch-Closeout/README.md).
+
+The bridge proposal remains parked and unapproved for implementation. Latest local independent QA is separately committed as `8d96489` on `bugfix/261228-canary-tests`; deployment/source reconciliation is a new session, not a continuation on this old branch. No merge, push or live action is part of this cleanup.
+
+**Keep this original worktree:** one modified owner README and three untracked QA/credential artifacts remain preserved in place and excluded. Their secure review/disposition needs owner direction before any worktree deletion. The following delivery entries are historical checkpoints, not current operational instructions.
+
+## Historical handoff: owner-authorized fixed-timer review, 261223
 
 The owner requested that the existing fixed-window timer changes be wrapped and pushed for review on `design/261218-age-gist-bridge`; the scoped package was published as commit `6b248f0` and the origin branch was confirmed up to date. This authorizes review, not merge, release, deployment, or device testing. The implementation and focused Tcl-stub regressions are documented in the [session handoff](SESSIONS/261223-ac18-fixed-timers/README.md). Tests were not run: the authorized `TEST` terminal remained unresponsive after reinitialization, and VS Code test discovery found no matching test items. No BIG-IP compile, runtime, traffic, HA, or performance verification is claimed.
 

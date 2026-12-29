@@ -3,12 +3,18 @@
 ```
 # --------------------------------------------------------------------------
 # NOTES:    TRESTLE-BOARD.md
+# --------------------------------------------------------------------------
 # ABSTRACT: Active work, ownership, and handoff status for SwagWAF.
 # CREATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards
 # UPDATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards
 # UPDATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards - owner clarification
 # UPDATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards - MAC-09 critical path
 # UPDATED: 261223 BY: Joe Negron - LogicWizards - fixed-timer review handoff
+# UPDATED: 261228 BY: Joe Negron - LogicWizards - historical branch closeout
+# AGENT: JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
+# VERSION: 0.4.0.2
+# ARCHITECT: JN
+# TECHLEAD: JN
 # --------------------------------------------------------------------------
 ```
 
@@ -37,6 +43,14 @@ The project owner is the final authority. Collaborate on design, diagnosis, and 
 DISCOVER, DOCUMENT, DESIGN, and REVIEW sessions wrap and commit locally; do not push until owner review and approval. DIAGNOSE and DELIVER sessions wrap and push their scoped work. Subagents, supervised machine-learning work, and MVx experiments require explicit approval for their goal and scope.
 
 ## Active work
+
+### Historical branch closed and preserved, 261228
+
+**Start here:** [branch closeout and preservation handoff](.HANDOFF/SESSIONS/261228-ADM01-Design-Branch-Closeout/README.md). The design and timer work already has committed handoffs; its pre-closeout history is entirely contained in locally fetched dev. This adds the missing branch-level disposition, not another implementation or merge.
+
+**Retain:** the four-document bridge proposal and message-feed ideas remain parked for a separately approved restart; the fixed-timer slice is already integrated by ancestry. Current local QA continues from `bugfix/261228-canary-tests` at `8d96489`, not this old source tree. The queue entries below are historical.
+
+**Do not delete the original worktree:** four excluded local files remain outside this closeout commit, including credential-related artifacts. Preserve them for owner-directed review/disposition. Local documentation commit only; no push, merge, source change or live operation.
 
 ### AC-18 fixed-window timer review
 
