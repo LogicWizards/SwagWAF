@@ -10,7 +10,7 @@
 # TECHLEAD: Joe Negron
 # STAGE: DRAFT
 ```
-
+<!--TODO: always add a blurb about the tool(s) that required to use stuff like this, what it does and why, and links to the public repo if someone needs to install it -->
 These equivalent [YAML](redactor-rules.example.yaml) and
 [JSON](redactor-rules.example.json) configurations are synthetic starting
 points for [redactor](https://github.com/wwwizards/redactor), not complete
