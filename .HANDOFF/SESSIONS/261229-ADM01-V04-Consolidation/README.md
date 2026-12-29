@@ -23,7 +23,7 @@
 | Standalone package | [Deployment README](../../../deploy/README.md) |
 | Offline results | [TESTING.md](TESTING.md) |
 | Previous object-only integration | [Prior handoff](../261229-ADM01-Shared-Core-Integration/README.md) |
-| Toolkit consolidation | [A2M8-F5 handoff](https://github.com/LogicWizards/a2m8-f5/blob/eacd9d6851f85e85946e91d28c428a0a63d8db5f/.HANDOFF/SESSIONS/261229-ADM01-V04-Consolidation/README.md) (to-be: local commit not pushed) |
+| Toolkit consolidation | [A2M8-F5 handoff](https://github.com/LogicWizards/a2m8-f5/blob/techdebt/261229-Liberate-Libs-v0.4/.HANDOFF/SESSIONS/261229-ADM01-V04-Consolidation/README.md) (to-be: local branch not pushed) |
 
 ## Situation and assessment
 
@@ -33,7 +33,7 @@ The standalone builder now extracts the exact committed `Functions-F5API-Libs-v0
 
 No live F5, DNS or AD query, traffic, IIS change, sync, push or merge occurred. SwagWAF Apply and Restore stay disabled. Target interoperability, consumers, recovery, HA, the Windows snapshot issue, five live cases and full regression remain open. Rights, licensing and disclosure must be resolved before distribution; AutoDoc ingestion is unverified.
 
-The requested original toolkit checkout rename was blocked by Windows access denial. An earlier partial move was reversed without overwrite and 114 restored files were individually hash-verified; both worktrees and the original dirty status were confirmed. Resolve that condition and reconcile the separate original worktree changes before integration.
+The original toolkit checkout was renamed to `a2m8-f5` after reboot; the former name is a compatibility junction and Git's linked worktree was repaired. An earlier partial move was reversed without overwrite and 114 restored files were individually hash-verified. Both worktrees remain accessible and the original checkout's pre-existing dirty status was preserved; reconcile its separate changes before integration.
 
 ## Next
 

@@ -58,11 +58,11 @@ DISCOVER, DOCUMENT, DESIGN, and REVIEW sessions wrap and commit locally; do not 
 
 **Current:** [consolidation handoff](.HANDOFF/SESSIONS/261229-ADM01-V04-Consolidation/README.md) and [verification](.HANDOFF/SESSIONS/261229-ADM01-V04-Consolidation/TESTING.md). The standalone bundle pins the complete A2M8-F5 API library at local commit `eacd9d6`; product package/plan tests passed 7/7. Toolkit and automation compatibility tests passed 33/33 and 28/28.
 
-**Gates:** Apply/Restore remain disabled; source rights/disclosure, AutoDoc, consumer discovery, target interoperability, Windows snapshot and live acceptance remain open. The original toolkit checkout rename is blocked by Windows access denial; its partial move was reversed and verified. No live access or push.
+**Gates:** Apply/Restore remain disabled; source rights/disclosure, AutoDoc, consumer discovery, target interoperability, Windows snapshot and live acceptance remain open. The toolkit checkout rename succeeded after reboot, with a compatibility junction and repaired linked worktree; reconcile the original checkout's separate changes. No live access or push.
 
-### Shared F5 core integration, 261229
+### Earlier: shared F5 core integration, 261229
 
-**Current:** [integration handoff](.HANDOFF/SESSIONS/261229-ADM01-Shared-Core-Integration/README.md) and [test evidence](.HANDOFF/SESSIONS/261229-ADM01-Shared-Core-Integration/TESTING.md). The standalone bundle pins local A2M8-F5 commit `08b1156`; generic and product offline PSST suites passed 24/24 and 7/7. The toolkit is the intended shared core home; dashboard modules remain future work.
+**Historical:** [integration handoff](.HANDOFF/SESSIONS/261229-ADM01-Shared-Core-Integration/README.md) and [test evidence](.HANDOFF/SESSIONS/261229-ADM01-Shared-Core-Integration/TESTING.md). The earlier standalone bundle pinned local A2M8-F5 commit `08b1156`; this was superseded by the consolidated dependency above. Generic and product offline PSST suites passed 24/24 and 7/7 in that round.
 
 **Gates:** Apply/Restore remain disabled. AutoDoc ingestion, rights and disclosure review, authoritative consumers, device compatibility, Windows snapshot and live acceptance remain open. No live access or push.
 
