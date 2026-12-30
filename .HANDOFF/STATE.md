@@ -27,6 +27,16 @@
 # UPDATED: 261223 BY: Joe Negron - LogicWizards - timer review branch wrap
 # UPDATED: 261224 BY: JN::MAC09.AI-Labs-Toolkit-v0.4.4::ghCopilot-SDK.VSCode.Fusion::BASHER.SwagWAF - reconcile candidate
 # UPDATED: 261227 BY: JN::MAC09.AI-Labs-Toolkit-v0.4.4::ghCopilot-SDK.VSCode.Fusion::BASHER.SwagWAF - current ADM01 handoff
+# UPDATED: 261228 BY: Joe Negron - LogicWizards - independent Windows regression
+# UPDATED: 261228 BY: Joe Negron - LogicWizards - bounded self-canary tests and preflight
+# UPDATED: 261228 BY: Joe Negron - LogicWizards - overnight wrap and self-handoff
+# UPDATED: 261228 BY: Joe Negron - LogicWizards - dashboard sandbox
+# UPDATED: 261228 BY: Joe Negron - LogicWizards - standalone deployment design wrap
+# UPDATED: 261229 BY: Joe Negron - LogicWizards - standalone delivery offline checkpoint
+# UPDATED: 261229 BY: Joe Negron - LogicWizards - coordination design wrap
+# UPDATED: 261229 BY: Joe Negron - LogicWizards - shared toolkit core integration
+# UPDATED: 261229 BY: Joe Negron - LogicWizards - consolidated v0.4 dependency
+# AGENT: JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
 # VERSION:  0.4.1-rc.261224.1
 # TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: JN
@@ -39,7 +49,17 @@
 
 | Relation | Target |
 |---|---|
+| Current dependency pin | [Consolidated v0.4 integration](SESSIONS/261229-ADM01-V04-Consolidation/README.md) |
+| Latest offline integration | [Shared core integration and test evidence](SESSIONS/261229-ADM01-Shared-Core-Integration/README.md) |
+| Latest design and next delivery | [Coordination design and tool-integration handoff](SESSIONS/261229-ADM01-Coordination-Design/README.md) |
+| Current standalone delivery | [Offline checkpoint, disabled live mutation and next steps](SESSIONS/261229-ADM01-Standalone-Delivery/README.md) |
+| Next delivery self-handoff | [Standalone deployment AutoExec](SESSIONS/261228-ADM01-Standalone-Deployment-Design/AutoExec.Bot.md) |
+| Approved deployment ownership | [Decision-44](DESIGN.md#decision-44-standalone-deployment-and-dashboard-ownership) |
+| Current dashboard sandbox | [Local planning UI and download-verification blocker](SESSIONS/261228-ADM01-Dashboard-Sandbox/README.md) |
 | Current ADM01 bootstrap | [Candidate identity, test order and return](SESSIONS/261227-MAC09-ADM01-Handoff/AutoExec.Bot.md) |
+| Current ADM01 Windows return | [97 passes, snapshot failure, five skips and remaining gates](SESSIONS/261228-ADM01-Windows-Regression/README.md) |
+| Current self-canary tests | [Strengthened five cases and actual missing-marker preflight](SESSIONS/261228-ADM01-Canary-Tests/README.md) |
+| Start next session | [Closed overnight QA/UAT wrap and self-handoff](SESSIONS/261228-ADM01-Overnight-Wrap/README.md) |
 | ADM01 candidate receipt | [Windows run, ACL evidence and device blockers](SESSIONS/261221-ADM01-Canary-Receive/README.md) |
 | Parallel MAC09 delivery | [Exact checkpoint, offline deliverables and decision boundaries](SESSIONS/261222-ADM01-Parallel-Delivery/README.md) |
 | Current requirements | [v0.4.x specification](SPEC-v0.4.x.md) |
@@ -73,7 +93,53 @@
 | MAC-09 critical-path priorities | [Pushed feedback at `00a8acd`](https://github.com/LogicWizards/SwagWAF/blob/00a8acd/.HANDOFF/SESSIONS/261218-ADM01-MAC09-Critical-Path/FEEDBACK.md) |
 | Relations-table example | [AI-Labs: session logs as training data](https://github.com/wwwizards/ai-labs/blob/main/observations/patterns/260527-pickaxe-session-logs-as-training-data.md) (remote path inferred; availability not verified) |
 
-## Current phase: ADM01 regression handoff, 261227
+## Current checkpoint: shared F5 core integration, 261229
+
+The standalone package now pins the locally committed A2M8-F5 object core `08b11567ffdef3c12cfc80f6bb447bda72038656`; the generic suite passed 24/24 and the product package/plan suite passed 7/7. See the [integration handoff](SESSIONS/261229-ADM01-Shared-Core-Integration/README.md) and [test evidence](SESSIONS/261229-ADM01-Shared-Core-Integration/TESTING.md). This is an offline dependency change, not a dashboard relocation or device acceptance. Apply and Restore remain disabled. AutoDoc consumption, source rights, publication, consumer coverage, device interoperability and the previously recorded Windows/full acceptance gates remain open.
+
+## Earlier checkpoint: coordination design wrap and tool integration, 261229
+
+The owner selected a local design wrap and a separate SwagWAF tool-integration delivery round. [Coordination handoff](SESSIONS/261229-ADM01-Coordination-Design/README.md) records the board/state relationship, renewal cadence, completion preservation and the next offline integration slice. The existing dashboard JSON is simulation-only and is not the CLI's flat changes input; no automatic conversion or live execution is implied. Existing deployment ownership and all device gates remain in force.
+
+## Earlier checkpoint: standalone delivery offline, 261229
+
+The standalone product CLI/package and generic F5 SSH adapter are implemented to an offline checkpoint, not a live deployment. F5 branch `feature/261229-ssh-object-deployment` at local `5af7168` is pinned by Git blob and is not pushed; the product branch is `feature/261228-standalone-canary-deployment`. Generic PSST **24/24**, package/plan PSST **7/7**, focused canary PyST **13 passed/five live skips**. Apply/restore are explicitly disabled pending authoritative consumer coverage and target interoperability. See [delivery handoff](SESSIONS/261229-ADM01-Standalone-Delivery/README.md) and [testing](SESSIONS/261229-ADM01-Standalone-Delivery/TESTING.md).
+
+The conservative guard blocks other VIPs with any attached rule, so it may prevent a canary on a multi-VIP cluster; it does not prove all group consumers. No credentials, device calls, traffic, sync, IIS changes or dashboard relocation occurred. Existing Windows snapshot failure and full device/release gates remain open. No merge or push; do not claim readiness for live deployment.
+
+## Earlier checkpoint: standalone deployment design wrapped, 261228
+
+The owner approved a standalone SwagWAF CLI backed by the generic F5 v0.4 library, with toolkit/dashboard UI and server-side integration in their own repository. [Decision-44](DESIGN.md#decision-44-standalone-deployment-and-dashboard-ownership) records ownership, pinned minimal distribution, SSH/SCP/TMSH-first sequencing, preservation/consumer-aware recovery and deferred dashboard relocation. The [design wrap](SESSIONS/261228-ADM01-Standalone-Deployment-Design/README.md) starts from sandbox `4b4dcee` on `design/261228-standalone-deployment-contract`; the next clean branch is `feature/261228-standalone-canary-deployment` at the design wrap commit. Start with [AutoExec](SESSIONS/261228-ADM01-Standalone-Deployment-Design/AutoExec.Bot.md). No merge into dev is required to begin.
+
+Local implementation preparation is approved; live credentials/discovery, appliance changes/traffic, publication and release remain separate gates. The owner reports one canary VIP/one iRule; authoritative state is not checked. Shared-DG/multiple-consumer behavior in other clusters requires stricter scoped plans. The standalone CLI is not implemented, GUI is not live-capable, Windows snapshot failure and observer-backed/device acceptance remain open. No source/test/dashboard changes or cross-repository relocation occurred in this design session.
+
+## Earlier checkpoint: dashboard sandbox continuation, 261228
+
+Owner selected local dashboard work with no device access. New branch `design/261228-swagwaf-dashboard-sandbox` starts from QA wrap `8d96489`. Canonical source now lives in `dashboard/`, with a narrow hash-verifying publisher for the existing IIS-DEV copy. Actual candidate names/keys, local JSON planning, numeric validation and terminal simulation are implemented. Browser interaction, hover, 390-pixel layout and asset/script/network checks passed. The download-event timeout was reconciled under owner direction: the actual saved JSON exactly matched the preview hash, with no repeated download or application fix. See the [local wrap](SESSIONS/261228-ADM01-Dashboard-Sandbox/README.md). No credentials or devices were accessed. Owner visual review and IIS HTTP/authentication remain separate; live backend and deployment are not wired.
+
+## Earlier checkpoint: overnight QA/UAT wrapped, 261228
+
+The owner requested that overnight QA stop at this boundary, wrap and commit locally on the assigned branch. [Start the next session with the self-handoff](SESSIONS/261228-ADM01-Overnight-Wrap/README.md). Local commit scope is the overnight QA/test/status/evidence work on `bugfix/261228-canary-tests`, with the ADM01 designation and exclusive `ADM01.QA` terminal; no push, merge or deployment. Earlier uncommitted-status statements remain historical.
+
+The new session's first operational question is the absent canary build marker and cached attached source without marker code despite the opt-in record being `1`. Obtain owner direction for source reconciliation; do not continue deployment in the closed overnight session or treat its baseline as live acceptance. Runtime results remain 97/1/5 for the original full run and 13/0/5 for the focused changed-test run. Stop and ask on any issue.
+
+## Earlier phase: self-canary test strengthening, 261228
+
+- **Owner direction:** write the tests using our existing IIS-backed canary. The five live cases now default to anonymous `/`, validate exact response/build/error content, and require correlated backend aliases and LOW-risk SIEM evidence rather than treating 404/500 or unobserved logs as a pass. LOW/MEDIUM require the approved tiered DG.
+- **Focused offline validation:** 18 discovered, **13 passed, zero failed, five live skips**, exit 0. A simulated complete-flow test exercises all five cases, including explicit IIS POST-405 behavior. It is not appliance evidence; the original full-run record below remains unchanged.
+- **Actual canary preflight:** one TLS-verified GET at 08:38:10 UTC returned 200 without the expected build header. Preflight stopped before test methods, XFF or payloads. Existing local collector cache shows attached source without marker code despite per-VIP `canary_build_header=1`; reconcile exact deployed source, not another toggle of that record. Cache is not live readback.
+- **Next:** source/readback reconciliation through the approved operator lane, then clean-only preflight and the bounded five cases with approved observer exports and tiered fixtures. See the [complete invocation/checklist](../tests/README.md) and [test evidence](SESSIONS/261228-ADM01-Canary-Tests/TESTING.md). No source, appliance, IIS or directory configuration was changed.
+- **Local work:** `bugfix/261228-canary-tests`; the preceding uncommitted Windows QA documentation was carried forward intact. No commit/push/merge. Do not equate the changed test package with the clean exact-candidate full-run checkout.
+
+## Earlier phase: ADM01 Windows regression return, 261228
+
+- **Exact candidate received:** fetched `dev` at `a57b50b61f6688ea22a5c69f296c641a0f3b7228`; only five reviewed handoff documents differ from MAC09's tested `486d1840a05b8181dfcf0731081c177bc23be937`. Committed source SHA-256 is `cec1b1cbfb1335bcceb5042aeea7d3f1973623346aa49d1e6d1af7ed4be39d2f`; the Windows checkout matches after CRLF-to-LF normalization.
+- **Independent Windows result:** 103 discovered, **97 passed, one failed, five skipped, exit 1**. All 79 iRule Tcl-stub cases passed. Snapshot mode still reports `0o666` instead of asserted `0o600`; no source/test change or weaker assertion was made. MAC09's macOS result is not a Windows pass.
+- **ACL limit:** the synthetic temporary snapshot probe observed no broad-user rules on the inspected objects; it does not establish complete effective access or arbitrary-destination privacy. The Windows snapshot gate remains open.
+- **Next:** review the [per-criterion return](SESSIONS/261228-ADM01-Windows-Regression/README.md), agree the Windows snapshot policy/fix and legacy endpoint applicability, obtain independent candidate and visual review, then separately authorize the complete production-canary checklist. No live query, traffic, compile, mutation, HA, SIEM or rollback evidence was obtained here.
+- **Local-only review:** work is isolated on `review/261228-adm01-regression`; pre-existing checkout changes are preserved. No commit, push, merge or PR was performed in this review.
+
+## Earlier phase: ADM01 regression handoff, 261227
 
 - **Published candidate:** `dev` was verified at `8ac95c52fe0f9100ea2b0b94b7305a5b8b282d33`, with the same tracked tree as locally tested `486d1840a05b8181dfcf0731081c177bc23be937`. A later handoff-only commit must be distinguished from this tested commit.
 - **Local evidence:** the post-commit run at `486d184` reported 98 passed and five skips; the committed iRule SHA-256 is `cec1b1cbfb1335bcceb5042aeea7d3f1973623346aa49d1e6d1af7ed4be39d2f`. See the [current ADM01 bootstrap](SESSIONS/261227-MAC09-ADM01-Handoff/AutoExec.Bot.md) and [test record](SESSIONS/261227-MAC09-ADM01-Handoff/TESTING.md).

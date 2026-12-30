@@ -1,0 +1,216 @@
+<!doctype html>
+<!-- Agent: JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF -->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SwagWAF Console | Visual Mockup</title>
+    <link rel="icon" href="../images/favicon.ico">
+    <link rel="stylesheet" href="../css/FordhamIT-F5Dash.css">
+    <link rel="stylesheet" href="../css/console-mockup.css">
+    <script src="app.js" defer></script>
+</head>
+<body class="console-page">
+    <header class="console-header">
+        <a href="../" title="Return to the IIS-DEV BigIPReport dashboard">
+            <img class="console-logo" src="../images/F5BigIP-Dashboard-Logo.png" alt="Fordham IT F5 BIG-IP Dashboard">
+        </a>
+        <nav class="console-header-links" aria-label="Prototype navigation">
+            <a href="../" title="Return to the read-only dashboard">Dashboard</a>
+            <a href="../dns-console-mockup/" title="Open the F5 DNS console design mockup">F5 DNS Mockup</a>
+        </nav>
+    </header>
+
+    <div class="environment-banner" role="note">DESIGN MOCKUP — IIS-DEV SANDBOX ONLY — NO LTM CONNECTION</div>
+
+    <main class="console-main">
+        <div class="page-heading">
+            <div>
+                <p class="eyebrow">A2M8-F5 · Policy Management</p>
+                <h1>SwagWAF Console</h1>
+                <p>Candidate-aligned local planning for iRule delivery, global defaults and per-VIP overrides.</p>
+            </div>
+            <span class="sample-badge">PRIORITY-2 · VISUAL CONCEPT</span>
+        </div>
+
+        <section class="summary-grid" aria-label="Mock SwagWAF status">
+            <article class="summary-card">
+                <div class="summary-label">LTM targets</div>
+                <div class="summary-value">3 sample devices</div>
+                <p class="summary-detail">Select one or more demo targets below.</p>
+            </article>
+            <article class="summary-card">
+                <div class="summary-label">Artifacts</div>
+                <div class="summary-value">iRule + Data Groups</div>
+                <p class="summary-detail">Only selected artifacts appear in the simulation.</p>
+            </article>
+            <article class="summary-card">
+                <div class="summary-label">Execution status</div>
+                <div class="summary-value">Offline prototype</div>
+                <p class="summary-detail">No SSH, REST, certificate, or device operation is wired.</p>
+            </article>
+        </section>
+
+        <div class="work-grid">
+            <section class="panel" aria-labelledby="plan-title">
+                <div class="panel-heading">
+                    <h2 id="plan-title">Build a deployment preview</h2>
+                    <span class="sample-badge">DEMO ONLY</span>
+                </div>
+                <div class="panel-body">
+                    <div class="form-grid" id="swagwaf-console-form">
+                        <div class="field field-full">
+                            <label>Target LTM devices</label>
+                            <div class="choice-grid" role="group" aria-label="Select demo LTM targets">
+                                <label class="choice-card" title="On release, selects this LTM device as a deployment target. This sample name is not a real host.">
+                                    <input type="checkbox" name="target" value="ltm-dev-a.example.test" checked title="On release, selects this LTM device as a deployment target. This sample name is not a real host.">
+                                    <span><strong>ltm-dev-a.example.test</strong><small>DEV · sample target</small></span>
+                                </label>
+                                <label class="choice-card" title="On release, selects this LTM device as a deployment target. This sample name is not a real host.">
+                                    <input type="checkbox" name="target" value="ltm-dev-b.example.test" title="On release, selects this LTM device as a deployment target. This sample name is not a real host.">
+                                    <span><strong>ltm-dev-b.example.test</strong><small>DEV · sample target</small></span>
+                                </label>
+                                <label class="choice-card" title="On release, selects this LTM device as a deployment target. This sample name is not a real host.">
+                                    <input type="checkbox" name="target" value="ltm-qa-a.example.test" title="On release, selects this LTM device as a deployment target. This sample name is not a real host.">
+                                    <span><strong>ltm-qa-a.example.test</strong><small>QA · sample target</small></span>
+                                </label>
+                            </div>
+                            <span class="field-hint">A future release should validate target eligibility and require an explicit review of each selected LTM.</span>
+                        </div>
+
+                        <div class="field field-full">
+                            <label>Artifacts to include</label>
+                            <div class="choice-grid" role="group" aria-label="Select artifacts">
+                                <label class="choice-card" title="On release, selects the SwagWAF iRule source to stage and deploy to each approved target.">
+                                    <input type="checkbox" name="artifact" value="iRule-SwagWAF" checked title="On release, selects the SwagWAF iRule source to stage and deploy to each approved target.">
+                                    <span><strong>iRule-SwagWAF</strong><small>iRule · review candidate</small></span>
+                                </label>
+                                <label class="choice-card" title="On release, selects the shared data group that supplies global policy defaults.">
+                                    <input type="checkbox" name="artifact" value="/Common/dg_swagwaf_defaults" checked title="On release, selects the shared data group that supplies global policy defaults.">
+                                    <span><strong>Global defaults</strong><small>/Common/dg_swagwaf_defaults</small></span>
+                                </label>
+                                <label class="choice-card" title="On release, selects the per-VIP override data group. Overrides apply only to the selected VIP and should not silently change other services.">
+                                    <input type="checkbox" name="artifact" value="vip-settings" title="On release, selects the per-VIP override data group. Overrides apply only to the selected VIP and should not silently change other services.">
+                                    <span><strong>VIP overrides</strong><small>Selected virtual server name + _DG</small></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="field field-full">
+                            <h3 class="subsection-title">Data-group editor preview</h3>
+                            <div class="form-grid">
+                                <div class="field">
+                                    <label for="policy-scope">Editing scope</label>
+                                    <select class="field-control" id="policy-scope" title="On release, chooses whether edits apply to shared global defaults or to one explicitly selected VIP override.">
+                                        <option value="global">Global defaults</option>
+                                        <option value="vip">Single-VIP override</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label for="data-group-name">Data group</label>
+                                    <select class="field-control" id="data-group-name" title="On release, selects the data group to edit and stage for the chosen scope.">
+                                        <option value="/Common/dg_swagwaf_defaults">/Common/dg_swagwaf_defaults</option>
+                                        <option value="vip-settings">Selected virtual server name + _DG</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="scope-editor" id="global-editor">
+                                <div class="form-grid">
+                                    <div class="field">
+                                        <label for="global-rate-limit">Maximum requests (max_requests)</label>
+                                        <input class="field-control policy-value" id="global-rate-limit" type="number" min="1" max="100000" placeholder="Sample value" title="On release, sets the global request threshold used when a VIP has no override. No approved default is implied by this mockup.">
+                                    </div>
+                                    <div class="field">
+                                        <label for="global-window">Request window (window_ms)</label>
+                                        <input class="field-control policy-value" id="global-window" type="number" min="1" max="2147483647" placeholder="Milliseconds" title="On release, sets the request measurement window in milliseconds, not seconds.">
+                                    </div>
+                                    <div class="field">
+                                        <label for="global-block">Block duration (block_seconds)</label>
+                                        <input class="field-control policy-value" id="global-block" type="number" min="1" max="604800" placeholder="Sample value" title="On release, sets the default block duration when the policy requires a block.">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="scope-editor" id="vip-editor" hidden>
+                                <div class="form-grid">
+                                    <div class="field">
+                                        <label for="vip-target">VIP override target</label>
+                                        <select class="field-control" id="vip-target" title="On release, limits these override values to one selected virtual server.">
+                                            <option value="/Common/api_example_test_443">api.example.test (sample VIP)</option>
+                                            <option value="/Common/login_example_test_443">login.example.test (sample VIP)</option>
+                                            <option value="/Common/billing_example_test_443">billing.example.test (sample VIP)</option>
+                                        </select>
+                                    </div>
+                                    <div class="field">
+                                        <label for="vip-mode">Override mode</label>
+                                        <select class="field-control" id="vip-mode" title="On release, specifies whether this VIP inherits global defaults or uses the override values below.">
+                                            <option value="inherit">Inherit global defaults</option>
+                                            <option value="override">Use VIP override</option>
+                                        </select>
+                                    </div>
+                                    <div class="field">
+                                        <label for="vip-rate-limit">Maximum requests (max_requests)</label>
+                                        <input class="field-control policy-value" id="vip-rate-limit" type="number" min="1" max="100000" placeholder="Sample value" title="On release, sets this VIP's request threshold when override mode is enabled.">
+                                    </div>
+                                    <div class="field">
+                                        <label for="vip-window">Request window (window_ms)</label>
+                                        <input class="field-control policy-value" id="vip-window" type="number" min="1" max="2147483647" placeholder="Milliseconds" title="On release, sets this VIP's request window in milliseconds when override mode is enabled.">
+                                    </div>
+                                    <div class="field">
+                                        <label for="vip-block">Block duration (block_seconds)</label>
+                                        <input class="field-control policy-value" id="vip-block" type="number" min="1" max="604800" placeholder="Sample value" title="On release, sets this VIP's block duration when override mode is enabled.">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="config-preview" id="config-preview" aria-live="polite">
+                                <strong>Scope preview:</strong> Shared global defaults. No values are saved.
+                            </div>
+                            <p class="field-hint">Candidate precedence: built-in defaults, then /Common/dg_swagwaf_defaults, then the selected VIP's _DG. Blank values are omitted, not deleted. Inherit mode proposes no VIP records or removal of existing records. Cross-VIP policy remains WARN_ONLY. This is not a complete deployment manifest.</p>
+                        </div>
+
+                        <div class="field">
+                            <label for="change-reference">Change reference</label>
+                            <input class="field-control" id="change-reference" type="text" maxlength="40" placeholder="CHG-0000 (sample)" title="On release, associates the planned push with its approved change or ticket record.">
+                        </div>
+                        <div class="field">
+                            <label for="change-reason">Operator note</label>
+                            <input class="field-control" id="change-reason" type="text" maxlength="160" placeholder="Sample rationale" title="On release, records why this deployment was requested and what outcome is expected.">
+                        </div>
+                        <div class="form-actions">
+                            <button class="primary-button" id="simulate-push" type="button" title="Submits no request; renders illustrative terminal output only, with no file upload, SSH session, REST request, or device command.">Submit push (simulation only)</button>
+                            <button class="primary-button" id="export-plan" type="button" title="Downloads the validated sample plan as local JSON. It contains no credentials and cannot authorize or execute a deployment.">Download sample plan</button>
+                            <p class="form-note">All selections and values are local sample data. The button does not submit a request.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel" aria-labelledby="terminal-title">
+                <div class="panel-heading">
+                    <h2 id="terminal-title">Deployment terminal preview</h2>
+                    <span class="sample-badge">SIMULATION</span>
+                </div>
+                <div class="panel-body">
+                    <div class="terminal" role="region" aria-label="Simulated terminal output">
+                        <div class="terminal-bar">
+                            <span>SwagWAF · illustrative SSH / TMSH</span>
+                            <span class="terminal-state">No connection</span>
+                        </div>
+                        <pre class="terminal-output" id="terminal-output" aria-live="polite"># SIMULATION ONLY — no command has been executed.
+# Select sample LTM targets and artifacts, then choose "Submit push (simulation only)".
+#
+# No certificate is loaded. No SSH session, REST call, or device request is made.</pre>
+                    </div>
+                    <p class="mockup-footer">This panel is a visual aid only. It does not read or write an LTM, data group, or iRule.</p>
+                </div>
+            </section>
+        </div>
+        <section class="panel" aria-labelledby="plan-title-json">
+            <div class="panel-heading"><h2 id="plan-title-json">Local plan preview</h2><span class="sample-badge">NOT EXECUTABLE</span></div>
+            <div class="panel-body"><pre id="plan-output" class="config-preview" aria-live="polite">Submit a simulation to inspect its JSON plan. Editing any field invalidates the previous preview.</pre></div>
+        </section>
+    </main>
+</body>
+</html>

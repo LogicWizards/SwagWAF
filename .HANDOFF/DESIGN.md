@@ -14,12 +14,25 @@
 # UPDATED:  261218 BY: Joe Negron - LogicWizards
 # UPDATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards - project agent workflow
 # UPDATED:  261224 BY: JN::MAC09.AI-Labs-Toolkit-v0.4.4::ghCopilot-SDK.VSCode.Fusion::BASHER.SwagWAF - clarify decision title
+# UPDATED:  261228 BY: Joe Negron - LogicWizards - standalone deployment ownership
+# AGENT: JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
 # VERSION:  0.4.0.1
 # TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: JN
 # TECHLEAD: JN
 # --------------------------------------------------------------------------
 ```
+
+## Relations
+
+| Relation | Document |
+|---|---|
+| Latest deployment ownership and standalone contract | [Decision-44](#decision-44-standalone-deployment-and-dashboard-ownership) |
+| Design wrap and delivery scope | [Standalone deployment session](SESSIONS/261228-ADM01-Standalone-Deployment-Design/README.md) |
+| Delivery self-bootstrap | [AutoExec.Bot.md](SESSIONS/261228-ADM01-Standalone-Deployment-Design/AutoExec.Bot.md) |
+| Existing policy and release criteria | [Specification](SPEC-v0.4.x.md) |
+| Existing generic library source | [F5 v0.4 library](https://dev.azure.com/FITCloudServices/Automation/_git/F5?path=/pwsh/Functions-F5API-Libs-v0.4.ps1&version=GBdev) (to-be: current local changes are not verified published) |
+| Toolkit integration boundary | [a2m8-f5 state](https://github.com/LogicWizards/a2m8-f5/blob/main/.HANDOFF/STATE.md) |
 
 ## D-01: One Canonical Trusted-Source Policy
 - All supported SwagWAF variants consume `/Common/dg_swagwaf_trusted_sources`.
@@ -224,3 +237,19 @@ Propagation, timing and concurrent HTTP/2 behavior require device verification.
 
 ## Decision-43: Bounded Participant Discovery
 The owner approved the [bounded discovery proposal](SESSIONS/261222-MAC09-Candidate/README.md#pre-existing-block-reproduction-and-bounded-proposal): a string inventory of at most 32 qualified VIPs, a scan on local block creation and a five-second minimum interval for blocked retries per client/VIP. Invalid, missing, empty or unreadable inventory must not produce a partial participant scan; report incomplete discovery while retaining existing local enforcement and index behavior. The [implementation packet](SESSIONS/261222-MAC09-Bounded-Discovery/README.md) records limits and evidence. This approval does not authorize the separate control bridge, notification integration or production-device operations.
+
+## Decision-44: Standalone Deployment and Dashboard Ownership
+
+On 261228 the owner approved the deployment-script specification and repository separation. SwagWAF owns its standalone CLI, candidate/version and SwagWAF artifact/record mapping. The generic F5 v0.4 library owns transport, discovery, plan/apply/readback, record and attachment preservation, and recovery. The toolkit/dashboard repository owns UI assets and its server-side adapter. The dashboard invokes the same operations; it does not hold device credentials or implement another deployment algorithm.
+
+Standalone means no dashboard or full toolkit installation required. Deliver a pinned minimal library dependency with the CLI through an explicit, reproducible distribution contract; do not depend on an arbitrary sibling checkout or maintain an independently edited copy of the generic engine. Reuse and extend the existing F5 v0.4 object core and credential helpers. The package/module layout and dependency version are delivery tasks, not already implemented or published.
+
+The first standalone transport is credential-aware SSH/SCP/TMSH, with secrets obtained through an approved provider into memory, verified host identity, bounded execution and no password-bearing arguments, files or logs. This updates the earlier session's direct-iControl-first sequencing for the standalone path; it does not duplicate the core or prohibit a later REST adapter. The CLI exposes discover, plan, apply, verify and restore operations through the same callable contract the future backend will consume. Device transport and credential acquisition remain separate from plan construction.
+
+Every mutation requires an exact approved target/VIP/artifact scope, candidate hash/revision, fresh readback, consumer/HA guard, protected original state or confirmed absence, reviewed diff and explicit apply approval. Preserve unrelated DG records and attachment ordering. Updating an existing shared group or same-name rule can affect all consumers; block an unapproved shared-consumer change rather than silently treating it as a canary-only operation. Prefer a version-named candidate and deliberate replacement of the selected enforcement slot, never double enforcement. No automatic config-sync, broad runtime reset or retry after an ambiguous write.
+
+The owner reports one canary VIP with one attached rule and accepts preservation/readback to exercise recovery. This does not establish object absence; prior cache showed older source and a marker record. Authoritative readback resolves that discrepancy. Confirmed-new objects require an absence record and removal-based rollback; existing objects require protected recovery data. QA and later multi-rule clusters using shared DGs require explicit consumer-aware plans and preservation of their older behavior.
+
+Move only dashboard-specific files and corresponding handoff evidence to the selected dashboard/toolkit repository in its own delivery session. Do not transplant the sandbox branch's SwagWAF QA/test history, delete the original assets before a verified destination exists, or create a long-lived untracked second source. The final UI destination and its assigned working branch must be confirmed before relocation.
+
+The next feature round starts from the current design wrap, which already includes strengthened canary tests and the sandbox. No merge of all historical branches into dev is a prerequisite. First deliver/test the standalone contract offline, then obtain the complete live-change/traffic scope and exercise canary deployment, marker, five observer-backed cases and recovery. A full regression must retain the existing Windows snapshot failure until properly fixed; five skips and simulated checks are not device acceptance. Existing v0.4.1 control, notification and release gates remain open. This decision authorizes design and local implementation preparation, not live credentials, appliance changes, Git publication or release.
