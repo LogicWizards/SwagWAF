@@ -18,7 +18,7 @@ Human contributors: see the [AGENTS.md FAQ](AGENTS.md-FAQ.md). Agents should ski
 ## Authority and source of truth
 
 - The project owner is the final human authority. Collaborate on design, diagnosis, and deliverables; do not treat agent consensus as owner approval.
-- This file is the short, actionable entrypoint. Project process and durable decisions live in [`.HANDOFF/`](.HANDOFF/); current priorities live in the [SwagWAF Trestle Board](TRESTLE-BOARD.md).
+- This file is the short, actionable entrypoint. Project process and durable decisions live in [`.HANDOFF/`](.HANDOFF/); current priorities live in the [SwagWAF Trestleboard](TRESTLEBOARD.md).
 - Follow [`.HANDOFF/PROTOCOL.md`](.HANDOFF/PROTOCOL.md) and the session contract below. If instructions conflict, stop and surface the conflict; do not silently choose a project decision.
 - Keep core handoffs human- and agent-readable: aim for 200–300 lines, put current identity, blockers, decisions, next actions, and links near the top, and preserve older evidence in linked session records rather than discarding it. This is a soft target, not permission to omit requirements or skip linked evidence.
 

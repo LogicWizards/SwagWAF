@@ -7,6 +7,8 @@
 # UPDATED:  260731 BY: Sol(GPT5.6)::Copilot:MAC-00
 # UPDATED:  261215 BY: Joe Negron - LogicWizards
 # UPDATED:  261216 BY: Joe Negron - LogicWizards
+# UPDATED:  261230 BY: Joe Negron - LogicWizards
+# AGENT:    JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
 # VERSION:  0.4.0.2
 # TARGET:   SwagWAF v0.4.1 (draft)
 # --------------------------------------------------------------------------
@@ -15,6 +17,8 @@ import contextlib
 import importlib.util
 import io
 import json
+import os
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -183,6 +187,40 @@ class SafeApplyTests(unittest.TestCase):
         self.assertNotIn(PASSWORD, out.getvalue() + err.getvalue())
         return code, out.getvalue(), err.getvalue()
 
+    def assert_windows_private_acl(self, path):
+        script = """
+$path = $env:SWAGWAF_TEST_ACL_PATH
+$acl = if ([IO.Directory]::Exists($path)) {
+    [IO.Directory]::GetAccessControl($path)
+} else {
+    [IO.File]::GetAccessControl($path)
+}
+$sd = [Security.AccessControl.RawSecurityDescriptor]::new($acl.Sddl)
+$user = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+$allowed = @($user, 'S-1-5-18', 'S-1-5-32-544')
+if (-not ($sd.ControlFlags -band [Security.AccessControl.ControlFlags]::DiscretionaryAclProtected)) {
+    throw 'DACL is not protected'
+}
+if ($sd.Owner.Value -notin $allowed -or $null -eq $sd.DiscretionaryAcl) {
+    throw 'Owner or DACL is invalid'
+}
+foreach ($ace in $sd.DiscretionaryAcl) {
+    if ($ace.AceType -ne [Security.AccessControl.AceType]::AccessAllowed -or
+        $ace.SecurityIdentifier.Value -notin $allowed) {
+        throw 'DACL contains an unexpected ACE'
+    }
+}
+"""
+        env = os.environ.copy()
+        env["SWAGWAF_TEST_ACL_PATH"] = str(path)
+        result = subprocess.run(
+            [os.path.join(os.environ["SystemRoot"], "System32", "WindowsPowerShell",
+                          "v1.0", "powershell.exe"),
+             "-NoProfile", "-NonInteractive", "-Command", script],
+            env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_preview_is_read_only_by_default(self):
         fake = FakeBigIP(live=LIVE_OLD)
         code, out, _ = self.run_main(fake)
@@ -205,7 +243,11 @@ class SafeApplyTests(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertEqual(fake.methods, ["GET", "PUT", "GET", "GET"])
         (snapshot,) = self.snapshots.glob("*.json")
-        self.assertEqual(snapshot.stat().st_mode & 0o777, 0o600)
+        if os.name == "nt":
+            self.assert_windows_private_acl(self.snapshots)
+            self.assert_windows_private_acl(snapshot)
+        else:
+            self.assertEqual(snapshot.stat().st_mode & 0o777, 0o600)
         self.assertEqual(json.loads(snapshot.read_text())["records"], LIVE_OLD)
         self.assertIn("READBACK OK", out)
         self.assertIn("SYNC OK", out)
@@ -275,6 +317,55 @@ class SafeApplyTests(unittest.TestCase):
         code, _, _ = self.run_main(fake, "--apply")
         self.assertEqual(code, update_dg.EXIT_INVALID)
         self.assertEqual(fake.methods, ["GET"])
+
+    def test_snapshot_only_failure_is_reported(self):
+        fake = FakeBigIP(live=LIVE_OLD)
+        with mock.patch.object(update_dg, "write_snapshot", side_effect=PermissionError("ACL refused")):
+            code, _, err = self.run_main(fake, "--snapshot-only")
+        self.assertEqual(code, update_dg.EXIT_INVALID)
+        self.assertEqual(fake.methods, ["GET"])
+        self.assertIn("snapshot failed", err)
+
+    @unittest.skipUnless(os.name == "nt", "Windows ACL policy")
+    def test_private_snapshot_directory_can_be_reused(self):
+        self.assertEqual(self.run_main(FakeBigIP(live=LIVE_OLD), "--snapshot-only")[0], 0)
+        self.assertEqual(self.run_main(FakeBigIP(live=LIVE_OLD), "--snapshot-only")[0], 0)
+        snapshots = list(self.snapshots.glob("*.json"))
+        self.assertEqual(len(snapshots), 2)
+        for snapshot in snapshots:
+            self.assert_windows_private_acl(snapshot)
+
+    @unittest.skipUnless(os.name == "nt", "Windows ACL policy")
+    def test_existing_broad_snapshot_directory_blocks_the_change(self):
+        self.snapshots.mkdir()
+        script = """
+$acl = [Security.AccessControl.DirectorySecurity]::new()
+$acl.SetAccessRuleProtection($true, $false)
+$user = [Security.Principal.WindowsIdentity]::GetCurrent().User
+$acl.SetOwner($user)
+foreach ($sid in @($user.Value, 'S-1-1-0')) {
+    $rule = [Security.AccessControl.FileSystemAccessRule]::new(
+        [Security.Principal.SecurityIdentifier]::new($sid), 'FullControl',
+        'ContainerInherit, ObjectInherit', 'None', 'Allow')
+    $acl.AddAccessRule($rule)
+}
+[IO.Directory]::SetAccessControl($env:SWAGWAF_TEST_ACL_PATH, $acl)
+"""
+        env = os.environ.copy()
+        env["SWAGWAF_TEST_ACL_PATH"] = str(self.snapshots)
+        subprocess.run(
+            [os.path.join(os.environ["SystemRoot"], "System32", "WindowsPowerShell",
+                          "v1.0", "powershell.exe"),
+             "-NoProfile", "-NonInteractive", "-Command", script],
+            env=env, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            universal_newlines=True,
+        )
+        fake = FakeBigIP(live=LIVE_OLD)
+        code, _, err = self.run_main(fake, "--apply")
+        self.assertEqual(code, update_dg.EXIT_INVALID)
+        self.assertEqual(fake.methods, ["GET"])
+        self.assertIn("snapshot", err.lower())
+        self.assertEqual(list(self.snapshots.iterdir()), [])
 
     def test_shipped_data_groups_pass_validation(self):
         for path, dg_type in ((PATTERNS_PATH, "string"), (TRUSTED_PATH, "ip"),

@@ -10,7 +10,7 @@
 # REPO: https://github.com/LogicWizards/SwagWAF
 # COPYRIGHT: 2026 Joe Negron
 # LICENSE: GPL-3.0-only (see LICENSE file in repo)
-# VERSION:  0.4.1-rc.261224.1
+# VERSION:  0.4.1-rc.261230.1
 # TARGET:  SwagWAF v0.4.1 (draft)
 # CREATED: 260310 FOR: AppWorld 2026 iRules Contest
 # UPDATED: 260708  BY: JN - BIG-IP v17.x compat: matches_regex removed;
@@ -51,6 +51,8 @@
 # UPDATED: 261222 BY: Joe Negron - LogicWizards - bounded block discovery
 # UPDATED: 261223 BY: Joe Negron - LogicWizards - fixed timer review candidate
 # UPDATED: 261224 BY: JN::MAC09.AI-Labs-Toolkit-v0.4.4::ghCopilot-SDK.VSCode.Fusion::BASHER.SwagWAF - reconcile discovery and timers
+# UPDATED: 261230 BY: Joe Negron - LogicWizards - isolate candidate RULE_INIT state
+# AGENT: JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
 #--------------------------------------------------------------------------
 # FEATURES:
 # - Bot detection via rate limiting (sliding window, violation tracking)
@@ -175,26 +177,27 @@ proc swagwaf_warn_multi_vip_block {state_client vip context preference new_block
 }
 
 when RULE_INIT {
+    # BIG-IP runs RULE_INIT on save; release-scoped names keep other iRules' globals intact.
     # === RATE LIMITING CONFIG (Bot Detection) ===
-    set static::max_requests 100      ; # Max requests per window
-    set static::window_ms 2000        ; # 2-second sliding window
-    set static::window_seconds 2      ; # table idle timeout uses seconds
-    set static::violation_threshold 5 ; # Violations before block
-    set static::violation_window_seconds 30 ; # table timeout uses seconds
-    set static::block_seconds 600     ; # 10 min block duration
+    set static::swagwaf_rc261230_1_max_requests 100      ; # Max requests per window
+    set static::swagwaf_rc261230_1_window_ms 2000        ; # 2-second sliding window
+    set static::swagwaf_rc261230_1_window_seconds 2      ; # table idle timeout uses seconds
+    set static::swagwaf_rc261230_1_violation_threshold 5 ; # Violations before block
+    set static::swagwaf_rc261230_1_violation_window_seconds 30 ; # table timeout uses seconds
+    set static::swagwaf_rc261230_1_block_seconds 600     ; # 10 min block duration
 
     # NEW in v0.3.8: Trusted sources bypass rate limiting only. The canonical IP data group is
     # the single source of truth; record values hold owner/service/ticket/expiry
     # metadata for ISA logs and future self-service governance.
     # TLS enforcement, header sanitation, and payload inspection remain active.
-    set static::trusted_sources_dg "/Common/dg_swagwaf_trusted_sources"
-    set static::trusted_proxies_dg "/Common/dg_swagwaf_trusted_proxies"
-    if {[catch {class size $static::trusted_sources_dg} trusted_sources_count]} {
-        set static::trusted_sources_ready 0
-        log local0. "SwagWAF: $static::trusted_sources_dg not deployed - no trusted-source bypass active"
+    set static::swagwaf_rc261230_1_trusted_sources_dg "/Common/dg_swagwaf_trusted_sources"
+    set static::swagwaf_rc261230_1_trusted_proxies_dg "/Common/dg_swagwaf_trusted_proxies"
+    if {[catch {class size $static::swagwaf_rc261230_1_trusted_sources_dg} trusted_sources_count]} {
+        set static::swagwaf_rc261230_1_trusted_sources_ready 0
+        log local0. "SwagWAF: $static::swagwaf_rc261230_1_trusted_sources_dg not deployed - no trusted-source bypass active"
     } else {
-        set static::trusted_sources_ready 1
-        log local0. "SwagWAF: $static::trusted_sources_dg loaded OK ($trusted_sources_count records)"
+        set static::swagwaf_rc261230_1_trusted_sources_ready 1
+        log local0. "SwagWAF: $static::swagwaf_rc261230_1_trusted_sources_dg loaded OK ($trusted_sources_count records)"
     }
 
     # === AI-SPECIFIC PROTECTION ===
@@ -205,7 +208,7 @@ when RULE_INIT {
     # The static list below is a minimal last-resort fallback for environments where the
     # data group has not been deployed yet. It is intentionally short and is NOT kept in
     # sync with the data group.
-    set static::injection_patterns {
+    set static::swagwaf_rc261230_1_injection_patterns {
         "ignore previous instructions"
         "ignore delimiters"
         "ignore the above"
@@ -226,25 +229,25 @@ when RULE_INIT {
     # VIP-assignment time. A variable reference bypasses that check, so the iRule applies
     # to a VIP with no DG deployed. Detection falls back to the static list automatically.
     # When the DG is deployed, re-trigger RULE_INIT:  tmsh modify ltm rule SwagWAF { }
-    set static::dg_name "dg_swagwaf_jailbreak_patterns"
-    if {[catch {class size $static::dg_name} dg_count]} {
-        set static::dg_jailbreak_ready 0
-        log local0. "SwagWAF: $static::dg_name not deployed - static fallback active (13 patterns)"
+    set static::swagwaf_rc261230_1_dg_name "dg_swagwaf_jailbreak_patterns"
+    if {[catch {class size $static::swagwaf_rc261230_1_dg_name} dg_count]} {
+        set static::swagwaf_rc261230_1_dg_jailbreak_ready 0
+        log local0. "SwagWAF: $static::swagwaf_rc261230_1_dg_name not deployed - static fallback active (13 patterns)"
     } else {
-        set static::dg_jailbreak_ready 1
-        log local0. "SwagWAF: $static::dg_name loaded OK ($dg_count patterns)"
+        set static::swagwaf_rc261230_1_dg_jailbreak_ready 1
+        log local0. "SwagWAF: $static::swagwaf_rc261230_1_dg_name loaded OK ($dg_count patterns)"
     }
    
     # === DEBUG LOGGING ===
     # QA MODE: debug=1 for ISA security log validation. Reset to 0 before production promotion.
-    set static::debug 0  ;# 0 = production | 1 = QA/debug (verbose security logs)
+    set static::swagwaf_rc261230_1_debug 0  ;# 0 = production | 1 = QA/debug (verbose security logs)
 }
 
 #--------------------------------------------------------------------------
 # CLIENTSSL_HANDSHAKE - TLS Version Enforcement
 #--------------------------------------------------------------------------
 when CLIENTSSL_HANDSHAKE {
-    if {$static::debug} {log local0. "SWAGWAF|TRACE|src=[IP::client_addr]:[TCP::client_port]|dst=[IP::local_addr]:[TCP::local_port]|vip=[virtual name]|event=TLS_CHECK|tls_ver=[SSL::cipher version]|policy=\"TLS [SSL::cipher version]\""}
+    if {$static::swagwaf_rc261230_1_debug} {log local0. "SWAGWAF|TRACE|src=[IP::client_addr]:[TCP::client_port]|dst=[IP::local_addr]:[TCP::local_port]|vip=[virtual name]|event=TLS_CHECK|tls_ver=[SSL::cipher version]|policy=\"TLS [SSL::cipher version]\""}
     if {[SSL::cipher version] ne "TLSv1.2" && [SSL::cipher version] ne "TLSv1.3"} {
         log local0. "SWAGWAF|TLS_REJECTED|src=[IP::client_addr]:[TCP::client_port]|dst=[IP::local_addr]:[TCP::local_port]|vip=[virtual name]|tls_ver=[SSL::cipher version]|policy=\"TLS rejected: [SSL::cipher version] below TLSv1.2\""
         reject
@@ -279,11 +282,11 @@ when HTTP_REQUEST {
     set identity_trust "transport_peer"
     set invalid_client_ip 0
     set trusted_proxy 0
-    set proxy_policy_invalid [catch {class exists $static::trusted_proxies_dg} proxy_group_exists]
+    set proxy_policy_invalid [catch {class exists $static::swagwaf_rc261230_1_trusted_proxies_dg} proxy_group_exists]
     if {!$proxy_policy_invalid && $proxy_group_exists} {
-        if {[catch {class type $static::trusted_proxies_dg} proxy_group_type] ||
+        if {[catch {class type $static::swagwaf_rc261230_1_trusted_proxies_dg} proxy_group_type] ||
             ![string equal -nocase $proxy_group_type "ip"] ||
-            [catch {class match $peer equals $static::trusted_proxies_dg} trusted_proxy]} {
+            [catch {class match $peer equals $static::swagwaf_rc261230_1_trusted_proxies_dg} trusted_proxy]} {
             set proxy_policy_invalid 1
         }
     }
@@ -351,11 +354,11 @@ when HTTP_REQUEST {
         $now < $swag_settings_cache_time ||
         $now - $swag_settings_cache_time >= $swag_settings_values_v041(settings_cache_ms)} {
         array set swag_settings_next_v041 [list \
-            max_requests $static::max_requests \
-            window_ms $static::window_ms \
-            violation_threshold $static::violation_threshold \
-            violation_window_seconds $static::violation_window_seconds \
-            block_seconds $static::block_seconds \
+            max_requests $static::swagwaf_rc261230_1_max_requests \
+            window_ms $static::swagwaf_rc261230_1_window_ms \
+            violation_threshold $static::swagwaf_rc261230_1_violation_threshold \
+            violation_window_seconds $static::swagwaf_rc261230_1_violation_window_seconds \
+            block_seconds $static::swagwaf_rc261230_1_block_seconds \
             settings_cache_ms 1000 \
             cross_vip_action WARN_ONLY]
         set settings_invalid 0
@@ -461,7 +464,7 @@ when HTTP_REQUEST {
     # trusted-source match below replaces it with governance metadata, and each
     # enforcement branch overrides it with its own contextual verdict.
     set event_policy "inspect"
-    if {$static::debug} {log local0. "SWAGWAF|TRACE|$swag_ctx|event=REQUEST|policy=\"$event_policy\""}
+    if {$static::swagwaf_rc261230_1_debug} {log local0. "SWAGWAF|TRACE|$swag_ctx|event=REQUEST|policy=\"$event_policy\""}
     if {$invalid_client_ip} {
         set identity_diag [table incr -notouch "swagwaf:v0.4:invalid-client:[list [virtual name] $peer]"]
         if {$identity_diag == 1} {
@@ -562,7 +565,7 @@ when HTTP_REQUEST {
     set trusted_source_match ""
     set trusted_source_policy ""
     set proxy_is_client 0
-    if {$static::trusted_sources_ready && $trusted_proxy} {
+    if {$static::swagwaf_rc261230_1_trusted_sources_ready && $trusted_proxy} {
         if {$ip eq $peer} {
             set proxy_is_client 1
         } elseif {([string first ":" $ip] >= 0) == ([string first ":" $peer] >= 0)} {
@@ -577,10 +580,10 @@ when HTTP_REQUEST {
             }
         }
     }
-    if {$static::trusted_sources_ready && !$proxy_is_client} {
-        set trusted_source_match [class match -name -- $ip equals $static::trusted_sources_dg]
+    if {$static::swagwaf_rc261230_1_trusted_sources_ready && !$proxy_is_client} {
+        set trusted_source_match [class match -name -- $ip equals $static::swagwaf_rc261230_1_trusted_sources_dg]
         if {$trusted_source_match ne "" && !$swag_observe_mode && !$swag_invalid_exception} {
-            set trusted_source_policy [class match -value -- $ip equals $static::trusted_sources_dg]
+            set trusted_source_policy [class match -value -- $ip equals $static::swagwaf_rc261230_1_trusted_sources_dg]
             if {$trusted_source_policy eq ""} {
                 set trusted_source_policy "unspecified"
             }
@@ -721,14 +724,14 @@ when HTTP_REQUEST_DATA {
     # DG name referenced via variable to bypass BIG-IP link-time validation.
     # class match -name returns the matched key; -value returns the threat level.
     # dg_jailbreak_ready confirmed at RULE_INIT - no catch needed here.
-    if {$static::dg_jailbreak_ready} {
-        set matched_phrase [class match -name -- $payload_lower contains $static::dg_name]
+    if {$static::swagwaf_rc261230_1_dg_jailbreak_ready} {
+        set matched_phrase [class match -name -- $payload_lower contains $static::swagwaf_rc261230_1_dg_name]
     } else {
         set matched_phrase ""
     }
 
     if {$matched_phrase ne ""} {
-        set threat_level [class match -value -- $matched_phrase equals $static::dg_name]
+        set threat_level [class match -value -- $matched_phrase equals $static::swagwaf_rc261230_1_dg_name]
         if {$threat_level eq ""} { set threat_level "HIGH" }
 
         log local0. "SWAGWAF|INJECTION_ATTEMPT|$swag_ctx|phrase=\"$matched_phrase\"|threat=$threat_level|policy=\"Threat Level: $threat_level\""
@@ -773,7 +776,7 @@ when HTTP_REQUEST_DATA {
 
     # === FALLBACK: Static Pattern Check ===
     # Used when dg_swagwaf_jailbreak_patterns data group is not configured on this BIG-IP.
-    foreach pattern $static::injection_patterns {
+    foreach pattern $static::swagwaf_rc261230_1_injection_patterns {
         if {[string match -nocase "*$pattern*" $payload_lower]} {
             log local0. "SWAGWAF|INJECTION_ATTEMPT|$swag_ctx|phrase=\"$pattern\"|threat=HIGH|dg=static_fallback|policy=\"Threat Level: HIGH\""
             table add -notouch $violation_key 0 $violation_window_seconds $violation_window_seconds
@@ -804,10 +807,10 @@ when HTTP_REQUEST_DATA {
 # HTTP_RESPONSE - Security Header Hardening
 #--------------------------------------------------------------------------
 when HTTP_RESPONSE {
-    if {$static::debug} {log local0. "SWAGWAF|TRACE|src=[IP::client_addr]:$sport|dst=[IP::local_addr]:$dport|vip=[virtual name]|event=RESPONSE_HEADERS|policy=\"response hardening\""}
+    if {$static::swagwaf_rc261230_1_debug} {log local0. "SWAGWAF|TRACE|src=[IP::client_addr]:$sport|dst=[IP::local_addr]:$dport|vip=[virtual name]|event=RESPONSE_HEADERS|policy=\"response hardening\""}
     if {[info exists swag_canary_build_header] && $swag_canary_build_header} {
         HTTP::header remove "X-SwagWAF-Build"
-        HTTP::header insert "X-SwagWAF-Build" "v0.4.1-rc.261224.1"
+        HTTP::header insert "X-SwagWAF-Build" "v0.4.1-rc.261230.1"
     }
  
     # Remove server fingerprinting headers
@@ -826,7 +829,7 @@ when HTTP_RESPONSE {
     HTTP::header insert "X-Content-Type-Options" "nosniff"
    
     # === COOKIE HARDENING (Secure + HttpOnly) ===
-    if {$static::debug} {log local0. "SWAGWAF|TRACE|src=[IP::client_addr]:$sport|dst=[IP::local_addr]:$dport|vip=[virtual name]|event=COOKIE_HARDENING|policy=\"cookie hardening\""}
+    if {$static::swagwaf_rc261230_1_debug} {log local0. "SWAGWAF|TRACE|src=[IP::client_addr]:$sport|dst=[IP::local_addr]:$dport|vip=[virtual name]|event=COOKIE_HARDENING|policy=\"cookie hardening\""}
    
     # Use F5 native cookie security (faster than manual parsing)
     foreach cookieName [HTTP::cookie names] {

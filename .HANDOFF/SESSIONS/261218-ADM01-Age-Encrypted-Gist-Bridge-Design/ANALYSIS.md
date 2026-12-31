@@ -5,7 +5,11 @@
 # NOTES:    ANALYSIS.md
 # ABSTRACT: Evidence-backed trust boundaries, risks, and alternatives for the draft proposal.
 # CREATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards
-# UPDATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards - owner clarification
+# UPDATED:  261230 BY: Joe Negron - LogicWizards - board link and metaheader fields
+# AGENT:    JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA
+# VERSION:  0.1.1
+# ARCHITECT: JN
+# TECHLEAD: JN
 # STATUS:   DRAFT - OWNER REVIEW REQUIRED
 # --------------------------------------------------------------------------
 ```
@@ -16,7 +20,7 @@
 |---|---|
 | Proposal | [Draft design specification](DESIGN-SPEC-DRAFT.md) |
 | Scope and motion | [Session README](README.md) |
-| Active queue | [Trestle Board](../../../TRESTLE-BOARD.md) |
+| Active queue | [Trestle Board](../../../TRESTLEBOARD.md) |
 
 ## Findings
 

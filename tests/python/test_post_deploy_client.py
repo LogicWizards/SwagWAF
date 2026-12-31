@@ -259,6 +259,28 @@ class CanaryClientTests(unittest.TestCase):
                 ["GET", "GET", "POST", "POST", "POST", "POST"],
             )
 
+    def test_high_risk_without_pattern_dg_expects_static_fallback_rejection(self):
+        for status, body, passes in ((400, b'{"error":"invalid_request"}', True), (403, b'{"error":"forbidden"}', False)):
+            opener = mock.Mock()
+
+            def serve(request, timeout, status=status, body=body):
+                if request.get_method() == "POST":
+                    raise urllib.error.HTTPError(
+                        request.full_url, status, "", headers((), "application/json"), io.BytesIO(body),
+                    )
+                return Response()
+
+            opener.open.side_effect = serve
+            result = unittest.TestResult()
+            with mock.patch.dict(os.environ, {"SWAGWAF_EXPECT_BODY": NORMAL.decode(), "SWAGWAF_EXPECT_BUILD": BUILD}, clear=True), \
+                    mock.patch.object(canary, "VIP", "https://canary.example.test"), \
+                    mock.patch.object(canary.TrustedSourcePostDeployTests, "__unittest_skip__", False), \
+                    mock.patch.object(canary.urllib.request, "build_opener", return_value=opener), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                unittest.TestSuite([canary.TrustedSourcePostDeployTests("test_90_high_risk_payload_is_rejected")]).run(result)
+            with self.subTest(status=status):
+                self.assertEqual(result.wasSuccessful(), passes)
+
     def test_wrong_preflight_build_sends_no_payloads(self):
         opener = mock.Mock()
         opener.open.return_value = Response(response_headers=headers(("old-build",)))

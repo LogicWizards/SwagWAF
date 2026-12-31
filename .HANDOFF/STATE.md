@@ -36,6 +36,8 @@
 # UPDATED: 261229 BY: Joe Negron - LogicWizards - coordination design wrap
 # UPDATED: 261229 BY: Joe Negron - LogicWizards - shared toolkit core integration
 # UPDATED: 261229 BY: Joe Negron - LogicWizards - consolidated v0.4 dependency
+# UPDATED: 261230 BY: Joe Negron - LogicWizards - deployment-script QA handoff
+# UPDATED: 261230 BY: Joe Negron - LogicWizards - Windows snapshot ACL fix
 # AGENT: JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
 # VERSION:  0.4.1-rc.261224.1
 # TARGET:   SwagWAF v0.4.1 (draft)
@@ -49,6 +51,8 @@
 
 | Relation | Target |
 |---|---|
+| Current Windows snapshot fix and offline regression | [Fix handoff and limitations](SESSIONS/261230-ADM01-Windows-Snapshot-Fix/README.md) |
+| Latest deployment-script QA and delivery return | [Offline results and AutoExec](SESSIONS/261230-ADM01-Deploy-Script-QA/README.md) |
 | Current dependency pin | [Consolidated v0.4 integration](SESSIONS/261229-ADM01-V04-Consolidation/README.md) |
 | Latest offline integration | [Shared core integration and test evidence](SESSIONS/261229-ADM01-Shared-Core-Integration/README.md) |
 | Latest design and next delivery | [Coordination design and tool-integration handoff](SESSIONS/261229-ADM01-Coordination-Design/README.md) |
@@ -71,7 +75,7 @@
 | Independent review handback | [261215 independent review](SESSIONS/261215-independent-review-handback/README.md) |
 | QA cases and AS-BUILT checklist | [Device testing and handback](../docs/testing-v04-device.md) |
 | Continuity protocol | [SwagWAF handoff protocol](PROTOCOL.md) |
-| Active project queue | [SwagWAF Trestle Board](../TRESTLE-BOARD.md) |
+| Active project queue | [SwagWAF Trestleboard](../TRESTLEBOARD.md) |
 | Current ADM01 design motion | [Age-encrypted Gist bridge proposal](SESSIONS/261218-ADM01-Age-Encrypted-Gist-Bridge-Design/README.md) |
 | MAC-09 expedited delivery feedback | [Critical-path handoff](SESSIONS/261218-ADM01-MAC09-Critical-Path/FEEDBACK.md) |
 | Delivery agent toolchain | [Shared terminal, test runner and publication checks](PROTOCOL.md#delivery-agent-toolchain) |
@@ -93,7 +97,25 @@
 | MAC-09 critical-path priorities | [Pushed feedback at `00a8acd`](https://github.com/LogicWizards/SwagWAF/blob/00a8acd/.HANDOFF/SESSIONS/261218-ADM01-MAC09-Critical-Path/FEEDBACK.md) |
 | Relations-table example | [AI-Labs: session logs as training data](https://github.com/wwwizards/ai-labs/blob/main/observations/patterns/260527-pickaxe-session-logs-as-training-data.md) (remote path inferred; availability not verified) |
 
-## Current checkpoint: shared F5 core integration, 261229
+## Current checkpoint: canary live on `0.4.1-rc.261230.1`, 261230
+
+**AS-BUILT 2026-12-30T12:28Z, from `ADM01.QA`.** The cluster owner completed the HA sync. Certificate-validated iControl REST over HTTPS, with the approved vault password credential and no SSH keys, confirmed the node was `ACTIVE`, the cluster `In Sync`, and the attachment unchanged from the protected before-state. The run then staged the reviewed draft as a new rule, `iRule-SwagWAF_rc261230_1`. Its readback matched `a1f4c38c…`, the LF-normalized source hash. Only the canary VIP's single attachment was swapped, and readback showed only the new rule. The settings group, the old rule, other VIPs, save and config-sync were untouched. The run left the cluster `ACTIVE` with `Changes Pending`. At the owner's direction, it was config-synced to the single failover group at 12:35Z. Afterward the cluster was `In Sync`, and the canary had only the new rule attached.
+
+Live behavior: the clean GET returned 200 with exactly one `X-SwagWAF-Build: v0.4.1-rc.261230.1` header and the expected body. A HIGH injection POST was rejected at the F5 with HTTP 400 JSON `invalid_request` and no backend marker. That is the documented static-fallback first-hit response, because the tiered pattern data group is absent. XFF, LOW and MEDIUM were skipped because their backend W3C, SIEM or tiered-DG prerequisites were missing. The post-deploy client previously hard-coded 403 for HIGH. It now follows the documented 400-fallback/403-DG contract, and the offline client suite passed 14/14. [Testing evidence](SESSIONS/261230-ADM01-Deploy-Script-QA/TESTING.md#final-run-summary).
+
+Rollback: reattach the original rule recorded in the protected before-state, then delete `iRule-SwagWAF_rc261230_1`. The cutover script does this automatically on any failure. The source, test fix and session scripts are uncommitted for owner review. The product CLI still pins the old candidate, and Apply/Restore remain disabled. The committed pin and productizing the HTTPS writer into the CLI are follow-ups.
+
+The [standalone bundle](../deploy/README.md) still uses A2M8-F5 `a762472`. Toolkit PSST passed 42/42 and the repinned bundle passed 8/8 offline with the old candidate.
+
+## Earlier checkpoint: Windows snapshot ACL fix, 261230
+
+Uncommitted on `dev` (base `035e5f1`, same as `UAT`) in the single `SwagWAF` checkout, the updater enforces a protected Windows snapshot ACL and refuses broad existing directories before mutation. The full offline Windows suite passed 114, failed 0 and skipped five live cases; 22 focused data-group tests passed. See the [fix handoff](SESSIONS/261230-ADM01-Windows-Snapshot-Fix/README.md) and [test record](SESSIONS/261230-ADM01-Windows-Snapshot-Fix/TESTING.md). Effective access and trusted-parent race limitations remain; no live deployment was performed. [Consolidation PR #4](https://github.com/LogicWizards/SwagWAF/pull/4) is merged into `dev` and `UAT` (`035e5f1`); this fix is uncommitted on `dev` for owner review.
+
+## Earlier checkpoint: deployment-script QA, 261230
+
+On `qa/261230-canary-source-reconciliation` at tested base `6f40351`, the shared F5 offline suite passed 33/33 and the SwagWAF bundle/plan suite passed 7/7. [QA handoff](SESSIONS/261230-ADM01-Deploy-Script-QA/README.md), [results](SESSIONS/261230-ADM01-Deploy-Script-QA/TESTING.md) and [delivery AutoExec](SESSIONS/261230-ADM01-Deploy-Script-QA/AutoExec.Bot.md). Live Apply/Restore remain disabled; no device deployment, traffic or acceptance occurred. The owner wants actual deployment-script and synthetic-canary behavior assessed, followed by an evidence-based AS-BUILT, GPT6 review and README/cheatsheet updates, then return to QA.
+
+## Earlier checkpoint: shared F5 core integration, 261229
 
 The standalone package now pins the locally committed A2M8-F5 object core `08b11567ffdef3c12cfc80f6bb447bda72038656`; the generic suite passed 24/24 and the product package/plan suite passed 7/7. See the [integration handoff](SESSIONS/261229-ADM01-Shared-Core-Integration/README.md) and [test evidence](SESSIONS/261229-ADM01-Shared-Core-Integration/TESTING.md). This is an offline dependency change, not a dashboard relocation or device acceptance. Apply and Restore remain disabled. AutoDoc consumption, source rights, publication, consumer coverage, device interoperability and the previously recorded Windows/full acceptance gates remain open.
 

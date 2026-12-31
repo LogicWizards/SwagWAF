@@ -10,7 +10,9 @@
 # UPDATED:  261222 BY: Joe Negron - LogicWizards
 # UPDATED: 261223 BY: Joe Negron - LogicWizards
 # UPDATED: 261224 BY: JN::MAC09.AI-Labs-Toolkit-v0.4.4::ghCopilot-SDK.VSCode.Fusion::BASHER.SwagWAF - reconcile timer tests
-# VERSION:  0.4.1-rc.261224.1
+# UPDATED:  261230 BY: Joe Negron - LogicWizards
+# AGENT: JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
+# VERSION:  0.4.1-rc.261230.1
 # TARGET:   SwagWAF v0.4.1 (draft)
 # --------------------------------------------------------------------------
 
@@ -288,18 +290,18 @@ proc table {operation args} {
     }
 }
 source $::env(SWAGWAF_TEST_RULE)
-set static::max_requests 1
-set static::window_ms 2000
-set static::window_seconds 2
-set static::violation_threshold 1
-set static::violation_window_seconds 30
-set static::block_seconds 600
-set static::trusted_sources_ready 0
-set static::trusted_proxies_ready 0
-set static::trusted_proxies_dg /Common/dg_swagwaf_trusted_proxies
-set static::dg_jailbreak_ready 0
-set static::injection_patterns {"synthetic malicious payload"}
-set static::debug 0
+set static::swagwaf_rc261230_1_max_requests 1
+set static::swagwaf_rc261230_1_window_ms 2000
+set static::swagwaf_rc261230_1_window_seconds 2
+set static::swagwaf_rc261230_1_violation_threshold 1
+set static::swagwaf_rc261230_1_violation_window_seconds 30
+set static::swagwaf_rc261230_1_block_seconds 600
+set static::swagwaf_rc261230_1_trusted_sources_ready 0
+set static::swagwaf_rc261230_1_trusted_proxies_ready 0
+set static::swagwaf_rc261230_1_trusted_proxies_dg /Common/dg_swagwaf_trusted_proxies
+set static::swagwaf_rc261230_1_dg_jailbreak_ready 0
+set static::swagwaf_rc261230_1_injection_patterns {"synthetic malicious payload"}
+set static::swagwaf_rc261230_1_debug 0
 set ::swag_ctx "synthetic"
 set ::swag_observe_mode 0
 proc request {vip event} {
@@ -334,6 +336,15 @@ class VipIsolationTests(unittest.TestCase):
         self.assertEqual(result.stderr, "")
         return result.stdout.strip()
 
+    def test_rule_init_preserves_other_irules_static_state(self):
+        output = self.run_tcl(
+            'namespace eval static {set debug 7; set max_requests 723; set dg_name /Common/another_app}\n'
+            'uplevel #0 $::events(RULE_INIT)\n'
+            'puts [namespace eval static {list $debug $max_requests $dg_name}]\n'
+            'puts "[request /Common/canary HTTP_REQUEST] [request /Common/canary HTTP_REQUEST]"'
+        )
+        self.assertEqual(output.splitlines(), ["7 723 /Common/another_app", "200 200"])
+
     def test_block_retry_after_reports_remaining_seconds(self):
         output = self.run_tcl(
             'rename clock original_clock\n'
@@ -343,8 +354,8 @@ class VipIsolationTests(unittest.TestCase):
             '    return [original_clock $subcommand {*}$args]\n'
             '}\n'
             'set ::test_now 1000\n'
-            'set static::max_requests 1\n'
-            'set static::violation_threshold 1\n'
+            'set static::swagwaf_rc261230_1_max_requests 1\n'
+            'set static::swagwaf_rc261230_1_violation_threshold 1\n'
             'set first [request /Common/app-a HTTP_REQUEST]\n'
             'set blocked [request /Common/app-a HTTP_REQUEST]\n'
             'set initial_header [HTTP::response_header "Retry-After"]\n'
@@ -369,8 +380,8 @@ class VipIsolationTests(unittest.TestCase):
             '    return [original_clock $subcommand {*}$args]\n'
             '}\n'
             'set ::test_now 1000\n'
-            'set static::max_requests 1\n'
-            'set static::violation_threshold 3\n'
+            'set static::swagwaf_rc261230_1_max_requests 1\n'
+            'set static::swagwaf_rc261230_1_violation_threshold 3\n'
             'request /Common/app-a HTTP_REQUEST\n'
             'request /Common/app-a HTTP_REQUEST\n'
             'set key "swagwaf:v0.4:viol:$state_scope"\n'
@@ -397,8 +408,8 @@ class VipIsolationTests(unittest.TestCase):
             '    return [original_clock $subcommand {*}$args]\n'
             '}\n'
             'set ::test_now 1000\n'
-            'set static::max_requests 1\n'
-            'set static::violation_threshold 3\n'
+            'set static::swagwaf_rc261230_1_max_requests 1\n'
+            'set static::swagwaf_rc261230_1_violation_threshold 3\n'
             'set first [request /Common/app-a HTTP_REQUEST]\n'
             'set immediate [request /Common/app-a HTTP_REQUEST]\n'
             'set immediate_header [HTTP::response_header "Retry-After"]\n'
@@ -421,8 +432,8 @@ class VipIsolationTests(unittest.TestCase):
             '    return [original_clock $subcommand {*}$args]\n'
             '}\n'
             'set ::test_now 1000\n'
-            'set static::max_requests 100\n'
-            'set static::violation_threshold 7\n'
+            'set static::swagwaf_rc261230_1_max_requests 100\n'
+            'set static::swagwaf_rc261230_1_violation_threshold 7\n'
             'request /Common/app-a HTTP_REQUEST\n'
             'set first [request /Common/app-a HTTP_REQUEST_DATA]\n'
             'set ::test_now 1025\n'
@@ -446,8 +457,8 @@ class VipIsolationTests(unittest.TestCase):
             '    return [original_clock $subcommand {*}$args]\n'
             '}\n'
             'set ::test_now 1000\n'
-            'set static::max_requests 100\n'
-            'set static::violation_threshold 1\n'
+            'set static::swagwaf_rc261230_1_max_requests 100\n'
+            'set static::swagwaf_rc261230_1_violation_threshold 1\n'
             'request /Common/app-a HTTP_REQUEST\n'
             'set payload [request /Common/app-a HTTP_REQUEST_DATA]\n'
             'set ::test_now 1590\n'
@@ -477,8 +488,8 @@ class VipIsolationTests(unittest.TestCase):
 
     def test_violation_window_starts_at_first_payload_violation(self):
         output = self.run_tcl(
-            'set static::max_requests 100\n'
-            'set static::violation_threshold 100\n'
+            'set static::swagwaf_rc261230_1_max_requests 100\n'
+            'set static::swagwaf_rc261230_1_violation_threshold 100\n'
             'request /Common/app-a HTTP_REQUEST\n'
             'set results {}\n'
             'foreach mode {0 1} {\n'
@@ -500,8 +511,8 @@ class VipIsolationTests(unittest.TestCase):
 
     def test_rate_violation_window_does_not_slide(self):
         output = self.run_tcl(
-            'set static::window_ms 60000\n'
-            'set static::violation_threshold 100\n'
+            'set static::swagwaf_rc261230_1_window_ms 60000\n'
+            'set static::swagwaf_rc261230_1_violation_threshold 100\n'
             'request /Common/app-a HTTP_REQUEST\n'
             'request /Common/app-a HTTP_REQUEST\n'
             'set ::test_now 20\n'
@@ -517,9 +528,9 @@ class VipIsolationTests(unittest.TestCase):
 
     def test_medium_injection_uses_fixed_violation_window(self):
         output = self.run_tcl(
-            'set static::max_requests 100\n'
-            'set static::dg_jailbreak_ready 1\n'
-            'set static::dg_name /Common/patterns\n'
+            'set static::swagwaf_rc261230_1_max_requests 100\n'
+            'set static::swagwaf_rc261230_1_dg_jailbreak_ready 1\n'
+            'set static::swagwaf_rc261230_1_dg_name /Common/patterns\n'
             'dict set ::groups /Common/patterns [dict create name synthetic data MEDIUM]\n'
             'request /Common/app-a HTTP_REQUEST\n'
             'request /Common/app-a HTTP_REQUEST_DATA\n'
@@ -541,7 +552,7 @@ class VipIsolationTests(unittest.TestCase):
 
     def test_expired_violation_during_update_rejects_without_recreating_state(self):
         output = self.run_tcl(
-            'set static::max_requests 100\n'
+            'set static::swagwaf_rc261230_1_max_requests 100\n'
             'request /Common/app-a HTTP_REQUEST\n'
             'rename table original_table\n'
             'proc table {operation args} {\n'
@@ -590,7 +601,7 @@ class VipIsolationTests(unittest.TestCase):
 
     def test_unmatched_peer_cannot_use_client_header(self):
         output = self.run_tcl(
-            'dict set ::groups $static::trusted_proxies_dg '
+            'dict set ::groups $static::swagwaf_rc261230_1_trusted_proxies_dg '
             '[dict create type ip name 192.0.2.11 data {} matches {192.0.2.11}]\n'
             'dict set ::headers x-client-ip [list "203.0.113.20"]\n'
             'request /Common/app-a HTTP_REQUEST\n'
@@ -600,7 +611,7 @@ class VipIsolationTests(unittest.TestCase):
 
     def test_wrong_proxy_group_type_rejects_with_bounded_diagnostic(self):
         output = self.run_tcl(
-            'dict set ::groups $static::trusted_proxies_dg '
+            'dict set ::groups $static::swagwaf_rc261230_1_trusted_proxies_dg '
             '[dict create type string records [dict create 192.0.2.10 {}]]\n'
             'dict set ::headers x-client-ip [list "203.0.113.20"]\n'
             'set a [request /Common/app-a HTTP_REQUEST]\n'
@@ -611,11 +622,11 @@ class VipIsolationTests(unittest.TestCase):
 
     def test_proxy_group_lookup_failure_rejects(self):
         output = self.run_tcl(
-            'dict set ::groups $static::trusted_proxies_dg '
+            'dict set ::groups $static::swagwaf_rc261230_1_trusted_proxies_dg '
             '[dict create type ip name 192.0.2.10 data {}]\n'
             'rename class original_class\n'
             'proc class {operation args} {\n'
-            '    if {$operation eq "match" && [lindex $args end] eq $::static::trusted_proxies_dg} '
+            '    if {$operation eq "match" && [lindex $args end] eq $::static::swagwaf_rc261230_1_trusted_proxies_dg} '
             '{ error "synthetic lookup error" }\n'
             '    return [original_class $operation {*}$args]\n'
             '}\n'
@@ -626,8 +637,8 @@ class VipIsolationTests(unittest.TestCase):
 
     def test_trusted_proxy_resolves_each_client_and_isolates_rate_state(self):
         output = self.run_tcl(
-            'set static::trusted_proxies_ready 1\n'
-            'set static::trusted_proxies_dg /Common/proxies\n'
+            'set static::swagwaf_rc261230_1_trusted_proxies_ready 1\n'
+            'set static::swagwaf_rc261230_1_trusted_proxies_dg /Common/proxies\n'
             'dict set ::groups /Common/proxies [dict create type ip name 192.0.2.10 data {} matches {192.0.2.10}]\n'
             'dict set ::headers x-client-ip [list "203.0.113.20"]\n'
             'set first [request /Common/app-a HTTP_REQUEST]\n'
@@ -641,8 +652,8 @@ class VipIsolationTests(unittest.TestCase):
 
     def test_equivalent_ipv6_clients_share_rate_violations_and_block_per_vip(self):
         output = self.run_tcl(
-            'set static::violation_threshold 2\n'
-            'dict set ::groups $static::trusted_proxies_dg '
+            'set static::swagwaf_rc261230_1_violation_threshold 2\n'
+            'dict set ::groups $static::swagwaf_rc261230_1_trusted_proxies_dg '
             '[dict create type ip name 192.0.2.10 data {} matches {192.0.2.10}]\n'
             'set results {}\n'
             'foreach client {2001:db8::a 2001:0DB8:0:0:0:0:0:000A 2001:db8:0::A 2001:db8::0a} {\n'
@@ -661,7 +672,7 @@ class VipIsolationTests(unittest.TestCase):
         output = self.run_tcl(
             'rename IP::client_addr IP::original_client_addr\n'
             'proc IP::client_addr {} { return $::client }\n'
-            'set static::max_requests 100\n'
+            'set static::swagwaf_rc261230_1_max_requests 100\n'
             'set client ::ffff:192.0.2.20%7\n'
             'request /Common/app-a HTTP_REQUEST\n'
             'set results [list [request /Common/app-a HTTP_REQUEST_DATA]]\n'
@@ -674,8 +685,8 @@ class VipIsolationTests(unittest.TestCase):
 
     def test_trusted_proxy_invalid_header_uses_peer_with_bounded_diagnostic(self):
         output = self.run_tcl(
-            'set static::trusted_proxies_ready 1\n'
-            'set static::trusted_proxies_dg /Common/proxies\n'
+            'set static::swagwaf_rc261230_1_trusted_proxies_ready 1\n'
+            'set static::swagwaf_rc261230_1_trusted_proxies_dg /Common/proxies\n'
             'dict set ::groups /Common/proxies [dict create type ip name 192.0.2.10 data {} matches {192.0.2.10}]\n'
             'dict set ::headers x-client-ip [list bad bad]\n'
             'set first [request /Common/app-a HTTP_REQUEST]\n'
@@ -687,10 +698,10 @@ class VipIsolationTests(unittest.TestCase):
 
     def test_proxy_does_not_inherit_peer_trusted_source_bypass(self):
         output = self.run_tcl(
-            'set static::trusted_sources_ready 1\n'
-            'set static::trusted_sources_dg /Common/trusted\n'
+            'set static::swagwaf_rc261230_1_trusted_sources_ready 1\n'
+            'set static::swagwaf_rc261230_1_trusted_sources_dg /Common/trusted\n'
             'dict set ::groups /Common/trusted [dict create type ip name 192.0.2.10 data test matches {192.0.2.10}]\n'
-            'dict set ::groups $static::trusted_proxies_dg [dict create type ip name 192.0.2.10 data {} matches {192.0.2.10}]\n'
+            'dict set ::groups $static::swagwaf_rc261230_1_trusted_proxies_dg [dict create type ip name 192.0.2.10 data {} matches {192.0.2.10}]\n'
             'set first [request /Common/app-a HTTP_REQUEST]\n'
             'puts "$first [request /Common/app-a HTTP_REQUEST]"'
         )
@@ -705,11 +716,11 @@ class VipIsolationTests(unittest.TestCase):
             '    if {$address eq "2001:0db8:0:0:0:0:0:10" && $other eq "2001:db8::10"} { return 1 }\n'
             '    return [IP::original_addr $address $operation $other]\n'
             '}\n'
-            'set static::trusted_sources_ready 1\n'
-            'set static::trusted_sources_dg /Common/trusted\n'
+            'set static::swagwaf_rc261230_1_trusted_sources_ready 1\n'
+            'set static::swagwaf_rc261230_1_trusted_sources_dg /Common/trusted\n'
             'dict set ::groups /Common/trusted [dict create type ip name 2001:db8::10 '
             'data test matches {2001:0db8:0:0:0:0:0:10}]\n'
-            'dict set ::groups $static::trusted_proxies_dg '
+            'dict set ::groups $static::swagwaf_rc261230_1_trusted_proxies_dg '
             '[dict create type ip name 2001:db8::10 data {} matches {2001:db8::10}]\n'
             'dict set ::headers x-client-ip [list "2001:0db8:0:0:0:0:0:10"]\n'
             'set first [request /Common/app-a HTTP_REQUEST]\n'
@@ -724,11 +735,11 @@ class VipIsolationTests(unittest.TestCase):
             '    if {$address ne $other} { error "synthetic comparison failure" }\n'
             '    return [IP::original_addr $address $operation $other]\n'
             '}\n'
-            'set static::trusted_sources_ready 1\n'
-            'set static::trusted_sources_dg /Common/trusted\n'
+            'set static::swagwaf_rc261230_1_trusted_sources_ready 1\n'
+            'set static::swagwaf_rc261230_1_trusted_sources_dg /Common/trusted\n'
             'dict set ::groups /Common/trusted '
             '[dict create type ip name 192.0.2.10 data test]\n'
-            'dict set ::groups $static::trusted_proxies_dg '
+            'dict set ::groups $static::swagwaf_rc261230_1_trusted_proxies_dg '
             '[dict create type ip name 192.0.2.10 data {}]\n'
             'dict set ::headers x-client-ip [list "203.0.113.20"]\n'
             'set first [request /Common/app-a HTTP_REQUEST]\n'
@@ -739,8 +750,8 @@ class VipIsolationTests(unittest.TestCase):
 
     def test_proxy_clients_have_separate_payload_block_state(self):
         output = self.run_tcl(
-            'set static::max_requests 100\n'
-            'dict set ::groups $static::trusted_proxies_dg [dict create type ip name 192.0.2.10 data {} matches {192.0.2.10}]\n'
+            'set static::swagwaf_rc261230_1_max_requests 100\n'
+            'dict set ::groups $static::swagwaf_rc261230_1_trusted_proxies_dg [dict create type ip name 192.0.2.10 data {} matches {192.0.2.10}]\n'
             'dict set ::headers x-client-ip [list "203.0.113.20"]\n'
             'request /Common/app-a HTTP_REQUEST\n'
             'set payload [request /Common/app-a HTTP_REQUEST_DATA]\n'
@@ -753,7 +764,7 @@ class VipIsolationTests(unittest.TestCase):
 
     def test_proxy_source_exception_applies_to_resolved_client_only(self):
         output = self.run_tcl(
-            'dict set ::groups $static::trusted_proxies_dg [dict create type ip name 192.0.2.10 data {} matches {192.0.2.10}]\n'
+            'dict set ::groups $static::swagwaf_rc261230_1_trusted_proxies_dg [dict create type ip name 192.0.2.10 data {} matches {192.0.2.10}]\n'
             'dict set ::groups /Common/app-a_sources_DG '
             '[dict create type ip name 203.0.113.20 data '
             '"mode=rate-observe;owner=TEST;reason=shared;expires=2099-01-01T00:00:00Z" matches {203.0.113.20}]\n'
@@ -768,7 +779,7 @@ class VipIsolationTests(unittest.TestCase):
 
     def test_trusted_proxy_valid_ipv6_and_missing_input(self):
         output = self.run_tcl(
-            'dict set ::groups $static::trusted_proxies_dg [dict create type ip name 192.0.2.10 data {} matches {192.0.2.10}]\n'
+            'dict set ::groups $static::swagwaf_rc261230_1_trusted_proxies_dg [dict create type ip name 192.0.2.10 data {} matches {192.0.2.10}]\n'
             'dict set ::headers x-client-ip [list "2001:db8::20"]\n'
             'set first [request /Common/app-a HTTP_REQUEST]\n'
             'set selected [HTTP::header x-forward-for]\n'
@@ -807,7 +818,7 @@ class VipIsolationTests(unittest.TestCase):
             'puts "$control [HTTP::header count X-SwagWAF-Build] '
             '[HTTP::header X-SwagWAF-Build]"'
         )
-        self.assertEqual(output, "0 1 v0.4.1-rc.261224.1")
+        self.assertEqual(output, "0 1 v0.4.1-rc.261230.1")
 
     def test_invalid_canary_marker_setting_rejects_affected_vip(self):
         output = self.run_tcl(
@@ -928,8 +939,8 @@ class VipIsolationTests(unittest.TestCase):
             'request /Common/app-a HTTP_REQUEST\n'
             'request /Common/app-b HTTP_REQUEST\n'
             'request /Common/app-b HTTP_REQUEST\n'
-            'set static::trusted_sources_ready 1\n'
-            'set static::trusted_sources_dg /Common/trusted\n'
+            'set static::swagwaf_rc261230_1_trusted_sources_ready 1\n'
+            'set static::swagwaf_rc261230_1_trusted_sources_dg /Common/trusted\n'
             'dict set ::groups /Common/trusted '
             '[dict create type ip name 192.0.2.0/24 data "owner=TEST"]\n'
             'set trusted [request /Common/trusted-vip HTTP_REQUEST]\n'
@@ -937,7 +948,7 @@ class VipIsolationTests(unittest.TestCase):
             '[dict create type ip name 192.0.2.0/24 data '
             '"mode=rate-observe;owner=TEST;reason=shared;expires=2099-01-01T00:00:00Z"]\n'
             'set observe [request /Common/observe HTTP_REQUEST]\n'
-            'set static::trusted_sources_ready 0\n'
+            'set static::swagwaf_rc261230_1_trusted_sources_ready 0\n'
             'set enforced [request /Common/enforced HTTP_REQUEST]\n'
             'puts "$trusted $observe $enforced"'
         )
@@ -1390,8 +1401,8 @@ class VipIsolationTests(unittest.TestCase):
 
     def test_data_group_payload_block_warns_when_another_vip_is_blocked(self):
         output = self.run_tcl(
-            'set static::dg_jailbreak_ready 1\n'
-            'set static::dg_name /Common/patterns\n'
+            'set static::swagwaf_rc261230_1_dg_jailbreak_ready 1\n'
+            'set static::swagwaf_rc261230_1_dg_name /Common/patterns\n'
             'dict set ::groups /Common/patterns [dict create type string name synthetic data HIGH]\n'
             'request /Common/app-a HTTP_REQUEST\n'
             'request /Common/app-a HTTP_REQUEST\n'
@@ -1415,8 +1426,8 @@ class VipIsolationTests(unittest.TestCase):
 
     def test_injection_violations_are_isolated_between_vips(self):
         output = self.run_tcl(
-            'set static::violation_threshold 5\n'
-            'set static::max_requests 100\n'
+            'set static::swagwaf_rc261230_1_violation_threshold 5\n'
+            'set static::swagwaf_rc261230_1_max_requests 100\n'
             'request /Common/app-a HTTP_REQUEST\n'
             'set a [request /Common/app-a HTTP_REQUEST_DATA]\n'
             'request /Common/app-b HTTP_REQUEST\n'
@@ -1439,7 +1450,7 @@ class VipIsolationTests(unittest.TestCase):
         output = self.run_tcl(
             'rename clock original_clock\n'
             'proc clock {args} { return 100000 }\n'
-            'set static::max_requests 2\n'
+            'set static::swagwaf_rc261230_1_max_requests 2\n'
             'puts "[request /Common/app-a HTTP_REQUEST] '
             '[request /Common/app-a HTTP_REQUEST] '
             '[request /Common/app-a HTTP_REQUEST]"'
@@ -1451,7 +1462,7 @@ class VipIsolationTests(unittest.TestCase):
             'rename clock original_clock\n'
             'proc clock {args} { return $::now }\n'
             'set ::now 100000\n'
-            'set static::max_requests 2\n'
+            'set static::swagwaf_rc261230_1_max_requests 2\n'
             'set first [request /Common/app-a HTTP_REQUEST]\n'
             'set second [request /Common/app-a HTTP_REQUEST]\n'
             'set ::now 102001\n'
@@ -1478,8 +1489,8 @@ class VipIsolationTests(unittest.TestCase):
         output = self.run_tcl(
             'dict set ::groups /Common/app-a_sources_DG '
             '[dict create type ip name 192.0.2.0/24 data "mode=rate-observe"]\n'
-            'set static::trusted_sources_ready 1\n'
-            'set static::trusted_sources_dg /Common/trusted\n'
+            'set static::swagwaf_rc261230_1_trusted_sources_ready 1\n'
+            'set static::swagwaf_rc261230_1_trusted_sources_dg /Common/trusted\n'
             'dict set ::groups /Common/trusted '
             '[dict create type ip name 192.0.2.0/24 data "owner=TEST"]\n'
             'puts "[request /Common/app-a HTTP_REQUEST] '
@@ -1493,8 +1504,8 @@ class VipIsolationTests(unittest.TestCase):
             'dict set ::groups /Common/app-a_sources_DG '
             '[dict create type ip name 192.0.2.0/24 data '
             '"mode=rate-observe;owner=TEST;reason=shared;expires=2099-01-01T00:00:00Z"]\n'
-            'set static::trusted_sources_ready 1\n'
-            'set static::trusted_sources_dg /Common/trusted\n'
+            'set static::swagwaf_rc261230_1_trusted_sources_ready 1\n'
+            'set static::swagwaf_rc261230_1_trusted_sources_dg /Common/trusted\n'
             'dict set ::groups /Common/trusted '
             '[dict create type ip name 192.0.2.0/24 data "owner=TEST"]\n'
             'puts "[request /Common/app-a HTTP_REQUEST] '
@@ -1517,8 +1528,8 @@ class VipIsolationTests(unittest.TestCase):
             'dict set ::groups /Common/app-a_sources_DG '
             '[dict create type ip name 192.0.2.0/24 data '
             '"mode=rate-observe;owner=TEST;reason=shared;expires=2099-01-01T00:00:00Z"]\n'
-            'set static::trusted_sources_ready 1\n'
-            'set static::trusted_sources_dg /Common/trusted\n'
+            'set static::swagwaf_rc261230_1_trusted_sources_ready 1\n'
+            'set static::swagwaf_rc261230_1_trusted_sources_dg /Common/trusted\n'
             'dict set ::groups /Common/trusted '
             '[dict create type ip name 192.0.2.0/24 data "owner=TEST"]\n'
             'set ::now 101000\n'
@@ -1568,8 +1579,8 @@ class VipIsolationTests(unittest.TestCase):
             'dict set ::groups /Common/app-a_sources_DG '
             '[dict create type ip name 192.0.2.0/24 data '
             '"mode=rate-observe;owner=TEST;reason=shared;expires=2099-01-01T00:00:00Z"]\n'
-            'set static::dg_jailbreak_ready 1\n'
-            'set static::dg_name /Common/patterns\n'
+            'set static::swagwaf_rc261230_1_dg_jailbreak_ready 1\n'
+            'set static::swagwaf_rc261230_1_dg_name /Common/patterns\n'
             'dict set ::groups /Common/patterns '
             '[dict create type string name synthetic data HIGH]\n'
             'set first [request /Common/app-a HTTP_REQUEST]\n'

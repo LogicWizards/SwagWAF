@@ -5,7 +5,7 @@
 # PURPOSE: Create candidate-bound plans and guard experimental live actions.
 # USAGE: See deploy\README.md for action-specific requirements and limitations.
 # CREATED: 261229 BY: Joe Negron - LogicWizards
-# UPDATED: 261229 BY: Joe Negron - LogicWizards
+# UPDATED: 261230 BY: Joe Negron - LogicWizards
 # AGENT: JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
 # ARCHITECT: JN
 # TECHLEAD: JN
@@ -13,7 +13,7 @@
 # --------------------------------------------------------------------------
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][ValidateSet('Discover', 'Plan', 'Apply', 'Verify', 'Restore')][string]$Action,
+    [Parameter(Mandatory)][ValidateSet('Discover', 'Plan', 'Preflight', 'Apply', 'Verify', 'Restore')][string]$Action,
     [string]$LibraryPath = (Join-Path $PSScriptRoot 'Functions-F5API-Libs-v0.4.ps1'),
     [string]$StatePath,
     [string]$PlanPath,
@@ -25,7 +25,7 @@ param(
     [int]$AttachIndex = -1,
     [string]$ReplaceRule,
     [string]$HostName,
-    [string]$HostKey,
+    [ValidatePattern('^SHA256:[A-Za-z0-9+/]{43}$')][string]$HostKey,
     [string]$Vip,
     [string]$Rule,
     [pscredential]$Credential,
@@ -34,7 +34,8 @@ param(
     [switch]$EnableExperimentalLiveTransport
 )
 $ErrorActionPreference = 'Stop'
-$pin = 'a672e90086f6fc260da0d20d0f5a3136cf0a5930e861cdb336ff96d1c1879ddf'
+$candidateHash = 'cec1b1cbfb1335bcceb5042aeea7d3f1973623346aa49d1e6d1af7ed4be39d2f'
+$pin = 'e9ce011036dac5d4523bd1e579155fbf4c7d8503f31a10ef90d672fdfd569b2c'
 if (-not (Test-Path -LiteralPath $LibraryPath -PathType Leaf)) { throw 'Pinned F5 library is missing. Build the standalone package first.' }
 if ((Get-FileHash -LiteralPath $LibraryPath -Algorithm SHA256).Hash -ine $pin) { throw 'F5 library SHA-256 does not match the pinned dependency.' }
 . $LibraryPath
@@ -106,7 +107,7 @@ if ($Action -eq 'Plan') {
         }
     }
     $candidate = Get-F5GitCandidate -Repository $Repository -Commit $Commit -Path 'src/iRule-SwagWAF.tcl' `
-        -ExpectedSha256 'cec1b1cbfb1335bcceb5042aeea7d3f1973623346aa49d1e6d1af7ed4be39d2f' `
+        -ExpectedSha256 $candidateHash `
         -Revision '0.4.1-rc.261224.1' -Marker 'HTTP::header insert "X-SwagWAF-Build" "v0.4.1-rc.261224.1"'
     $args = @{ State = $state; Candidate = $candidate; RecordChanges = $changes; AttachIndex = $AttachIndex }
     if ($ReplaceRule) { $args.ReplaceRule = $ReplaceRule }
@@ -142,26 +143,30 @@ if ($Action -eq 'Discover') {
 $plan = Read-JsonObject $PlanPath
 Require-Value $ExpectedPlanId 'ExpectedPlanId'
 Assert-F5ObjectPlan $plan $ExpectedPlanId
-if ($plan.candidate.sha256 -cne 'cec1b1cbfb1335bcceb5042aeea7d3f1973623346aa49d1e6d1af7ed4be39d2f') {
-    throw 'Plan does not contain the approved candidate.'
+if ($plan.direction -cne 'apply' -or $plan.candidate.sha256 -cne $candidateHash -or
+    -not $plan.after.rule.exists -or -not $plan.after.rule.source -or
+    (Get-F5ObjectDigest $plan.after.rule.source) -cne $candidateHash) {
+    throw 'The original apply plan must contain the exact approved candidate source.'
 }
 if ($Action -in @('Apply', 'Restore')) { Require-Value $CheckpointPath 'CheckpointPath' }
 $session = Connect-Adapter $plan.before.target $plan.before.vip.name $plan.before.rule.name
 try {
-    if ($Action -eq 'Verify') {
+    if ($Action -eq 'Preflight') {
+        Assert-F5ObjectReadback $plan.before (& $session.adapter.ReadState)
+        & $session.adapter.VerifyRule $plan.after.rule
+        Assert-F5ObjectReadback $plan.before (& $session.adapter.ReadState)
+        @{ action = 'preflight'; planId = $plan.id; status = 'compiled-without-merge'
+            scope = 'Temporary file and verify-only compile; planned before-state unchanged.' } | ConvertTo-Json -Compress
+    } elseif ($Action -eq 'Verify') {
         $current = & $session.adapter.ReadState
-        if ((ConvertTo-F5ObjectCanonicalJson $current) -cne (ConvertTo-F5ObjectCanonicalJson $plan.after)) {
-            throw 'Live state differs from the planned after-state.'
-        }
-        @{ action = 'verify'; planId = $plan.id; status = 'object-readback-match'
+        Assert-F5ObjectReadback $plan.after $current -AllowPendingTransition
+        @{ action = 'verify'; planId = $plan.id; status = 'object-readback-match'; syncState = $current.guard.syncState
             scope = 'Not HTTP marker, HA-pair or release acceptance.' } | ConvertTo-Json -Compress
     } elseif ($Action -eq 'Apply') {
-        if ($plan.direction -cne 'apply') { throw 'Apply requires an apply plan.' }
         $result = Invoke-F5ObjectPlan -Plan $plan -ExpectedPlanId $ExpectedPlanId `
             -ReadState $session.adapter.ReadState -WriteObject $session.adapter.WriteObject -CheckpointPath $CheckpointPath
         $result | ConvertTo-Json -Depth 12 -Compress
     } else {
-        if ($plan.direction -cne 'apply') { throw 'Restore requires the original apply plan.' }
         $restore = New-F5ObjectRestorePlan -Plan $plan -CurrentState (& $session.adapter.ReadState)
         $result = Invoke-F5ObjectPlan -Plan $restore -ExpectedPlanId $restore.id `
             -ReadState $session.adapter.ReadState -WriteObject $session.adapter.WriteObject -CheckpointPath $CheckpointPath

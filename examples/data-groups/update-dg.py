@@ -10,6 +10,8 @@
 #     DG name and partition come from the conf header — no hardcoding.
 # CREATED:  260518 BY: JN
 # UPDATED:  261216 BY: Joe Negron - LogicWizards
+# UPDATED:  261230 BY: Joe Negron - LogicWizards
+# AGENT:    JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
 # VERSION:  0.4.0.2
 # TARGET:   SwagWAF v0.4.1 (draft)
 #
@@ -20,8 +22,8 @@
 #                       diff. Nothing is changed. A matching group is a no-op.
 #     --apply           Snapshot, apply once, read back, compare, check HA sync.
 #     --snapshot-only   Write a snapshot of the live group and stop.
-#     --snapshot-dir D  Snapshot directory (default ./dg-snapshots, mode 0700;
-#                       files are mode 0600 and never overwritten).
+#     --snapshot-dir D  Snapshot directory (default ./dg-snapshots; POSIX mode
+#                       0700/0600, Windows protected owner/SYSTEM/admin ACL).
 #     --ca-bundle PATH  Trust this CA bundle for the management certificate.
 #     --insecure-lab    Disable TLS verification (lab only; prints a warning).
 #     --timeout SEC     Per-request timeout (default 30).
@@ -56,6 +58,7 @@ import os
 import re
 import socket
 import ssl
+import stat
 import sys
 import urllib.error
 import urllib.request
@@ -226,12 +229,154 @@ def show_diff(label, live, desired):
             print(f"  {mark} ... {len(names) - PREVIEW_LIMIT} more")
 
 
+def _windows_private_snapshot(directory, filename):
+    """Create a snapshot file atomically under a verified private Windows ACL."""
+    import ctypes
+    import msvcrt
+    from ctypes import wintypes
+
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    advapi = ctypes.WinDLL("advapi32", use_last_error=True)
+    kernel.GetCurrentProcess.restype = wintypes.HANDLE
+    kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+    kernel.LocalFree.argtypes = [wintypes.HLOCAL]
+    kernel.LocalFree.restype = wintypes.HLOCAL
+    kernel.CreateDirectoryW.argtypes = [wintypes.LPCWSTR, wintypes.LPVOID]
+    kernel.CreateFileW.argtypes = [
+        wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, wintypes.LPVOID,
+        wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE,
+    ]
+    kernel.CreateFileW.restype = wintypes.HANDLE
+    advapi.OpenProcessToken.argtypes = [wintypes.HANDLE, wintypes.DWORD, ctypes.POINTER(wintypes.HANDLE)]
+    advapi.GetTokenInformation.argtypes = [
+        wintypes.HANDLE, ctypes.c_int, wintypes.LPVOID, wintypes.DWORD,
+        ctypes.POINTER(wintypes.DWORD),
+    ]
+    advapi.ConvertSidToStringSidW.argtypes = [wintypes.LPVOID, ctypes.POINTER(wintypes.LPWSTR)]
+    advapi.ConvertStringSecurityDescriptorToSecurityDescriptorW.argtypes = [
+        wintypes.LPCWSTR, wintypes.DWORD, ctypes.POINTER(wintypes.LPVOID),
+        ctypes.POINTER(wintypes.DWORD),
+    ]
+    advapi.GetNamedSecurityInfoW.argtypes = [
+        wintypes.LPWSTR, ctypes.c_int, wintypes.DWORD, ctypes.POINTER(wintypes.LPVOID),
+        ctypes.POINTER(wintypes.LPVOID), ctypes.POINTER(wintypes.LPVOID),
+        ctypes.POINTER(wintypes.LPVOID), ctypes.POINTER(wintypes.LPVOID),
+    ]
+    advapi.GetNamedSecurityInfoW.restype = wintypes.DWORD
+    advapi.ConvertSecurityDescriptorToStringSecurityDescriptorW.argtypes = [
+        wintypes.LPVOID, wintypes.DWORD, wintypes.DWORD, ctypes.POINTER(wintypes.LPWSTR),
+        ctypes.POINTER(wintypes.DWORD),
+    ]
+
+    class SecurityAttributes(ctypes.Structure):
+        _fields_ = [
+            ("length", wintypes.DWORD), ("descriptor", wintypes.LPVOID),
+            ("inherit", wintypes.BOOL),
+        ]
+
+    def check(result):
+        if not result:
+            raise ctypes.WinError(ctypes.get_last_error())
+
+    token = wintypes.HANDLE()
+    check(advapi.OpenProcessToken(kernel.GetCurrentProcess(), 0x0008, ctypes.byref(token)))
+    try:
+        needed = wintypes.DWORD()
+        advapi.GetTokenInformation(token, 1, None, 0, ctypes.byref(needed))
+        if not needed.value:
+            raise ctypes.WinError(ctypes.get_last_error())
+        data = ctypes.create_string_buffer(needed.value)
+        check(advapi.GetTokenInformation(token, 1, data, needed, ctypes.byref(needed)))
+        sid_ptr = ctypes.cast(data, ctypes.POINTER(wintypes.LPVOID)).contents
+        sid_string = wintypes.LPWSTR()
+        check(advapi.ConvertSidToStringSidW(sid_ptr, ctypes.byref(sid_string)))
+        try:
+            user_sid = sid_string.value
+        finally:
+            kernel.LocalFree(sid_string)
+    finally:
+        kernel.CloseHandle(token)
+
+    def descriptor(inheritable):
+        flags = "OICI" if inheritable else ""
+        sddl = f"O:{user_sid}D:P" + "".join(
+            f"(A;{flags};FA;;;{sid})" for sid in (user_sid, "SY", "BA")
+        )
+        result = wintypes.LPVOID()
+        check(advapi.ConvertStringSecurityDescriptorToSecurityDescriptorW(
+            sddl, 1, ctypes.byref(result), None
+        ))
+        return result
+
+    def assert_private(path):
+        security = wintypes.LPVOID()
+        status = advapi.GetNamedSecurityInfoW(
+            str(path), 1, 0x5, None, None, None, None, ctypes.byref(security)
+        )
+        if status:
+            raise ctypes.WinError(status)
+        try:
+            text = wintypes.LPWSTR()
+            check(advapi.ConvertSecurityDescriptorToStringSecurityDescriptorW(
+                security, 1, 0x5, ctypes.byref(text), None
+            ))
+            try:
+                sddl = text.value
+            finally:
+                kernel.LocalFree(text)
+        finally:
+            kernel.LocalFree(security)
+        match = re.fullmatch(r"O:([^D]+)D:P(?:AI|AR)?((?:\([^()]+\))+)", sddl)
+        allowed = {user_sid, "SY", "BA", "S-1-5-18", "S-1-5-32-544"}
+        if not match or match.group(1) not in allowed:
+            raise PermissionError("Snapshot path must have an approved owner and protected DACL")
+        for ace in re.findall(r"\(([^()]+)\)", match.group(2)):
+            parts = ace.split(";")
+            if len(parts) != 6 or parts[0] != "A" or parts[5] not in allowed:
+                raise PermissionError("Snapshot path grants access outside the approved local policy")
+
+    directory = Path(os.path.abspath(directory))
+    for ancestor in (directory.parent,) + tuple(directory.parent.parents):
+        attributes = os.lstat(str(ancestor)).st_file_attributes
+        if attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+            raise PermissionError("Snapshot paths containing reparse points are not supported")
+    security = descriptor(True)
+    try:
+        attributes = SecurityAttributes(ctypes.sizeof(SecurityAttributes), security, False)
+        if not kernel.CreateDirectoryW(str(directory), ctypes.byref(attributes)):
+            error = ctypes.get_last_error()
+            if error != 183:
+                raise ctypes.WinError(error)
+    finally:
+        kernel.LocalFree(security)
+    if os.lstat(str(directory)).st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+        raise PermissionError("Snapshot directory cannot be a reparse point")
+    assert_private(directory)
+
+    target = directory / filename
+    security = descriptor(False)
+    try:
+        attributes = SecurityAttributes(ctypes.sizeof(SecurityAttributes), security, False)
+        handle = kernel.CreateFileW(str(target), 0x40000000, 0, ctypes.byref(attributes), 1, 0x80, None)
+        if handle == wintypes.HANDLE(-1).value:
+            raise ctypes.WinError(ctypes.get_last_error())
+    finally:
+        kernel.LocalFree(security)
+    fd = None
+    try:
+        assert_private(target)
+        fd = msvcrt.open_osfhandle(handle, os.O_WRONLY | os.O_BINARY)
+        return target, fd
+    finally:
+        if fd is None:
+            kernel.CloseHandle(handle)
+            target.unlink()
+
+
 def write_snapshot(directory, bigip, partition, name, dg_type, live):
     """Write the live records to a new private file; never overwrite."""
-    directory = Path(directory)
-    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-    target = directory / f"{partition}~{name}.{stamp}.json"
+    filename = f"{partition}~{name}.{stamp}.json"
     document = {
         "snapshotOf": f"/{partition}/{name}",
         "bigip": bigip,
@@ -239,7 +384,13 @@ def write_snapshot(directory, bigip, partition, name, dg_type, live):
         "type": dg_type,
         "records": [{"name": key, "data": live[key]} for key in sorted(live)],
     }
-    descriptor = os.open(str(target), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    if os.name == "nt":
+        target, descriptor = _windows_private_snapshot(directory, filename)
+    else:
+        directory = Path(directory)
+        directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+        target = directory / filename
+        descriptor = os.open(str(target), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(descriptor, "w") as handle:
         json.dump(document, handle, indent=2)
         handle.write("\n")
@@ -372,7 +523,12 @@ def execute(call, args, target):
         if not exists:
             print("ERROR: the destination does not exist; nothing to snapshot", file=sys.stderr)
             return EXIT_INVALID
-        print(f"SNAPSHOT {write_snapshot(args.snapshot_dir, args.bigip, partition, name, dg_type, live)}")
+        try:
+            snapshot = write_snapshot(args.snapshot_dir, args.bigip, partition, name, dg_type, live)
+        except OSError as error:
+            print(f"ERROR: snapshot failed ({error}); the destination is unchanged", file=sys.stderr)
+            return EXIT_INVALID
+        print(f"SNAPSHOT {snapshot}")
         return EXIT_OK
 
     show_diff(f"PREVIEW /{partition}/{name} ({'update' if exists else 'create'})", live, desired)

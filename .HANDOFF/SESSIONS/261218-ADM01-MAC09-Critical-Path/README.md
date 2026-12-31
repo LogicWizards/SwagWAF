@@ -5,6 +5,11 @@
 # NOTES:    .HANDOFF/SESSIONS/261218-ADM01-MAC09-Critical-Path/README.md
 # ABSTRACT: Time-critical QA-to-delivery handoff for MAC-09 on SwagWAF v0.4.1.
 # CREATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards
+# UPDATED:  261230 BY: Joe Negron - LogicWizards - board link and metaheader fields
+# AGENT:    JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA
+# VERSION:  0.4.1
+# ARCHITECT: JN
+# TECHLEAD: JN
 # SESSION-ROLE: ADM01
 # STATUS:   PUSHED HANDOFF - RELEASE ACCEPTANCE OPEN
 # --------------------------------------------------------------------------
@@ -16,7 +21,7 @@
 |---|---|
 | Ranked delivery actions | [FEEDBACK.md](FEEDBACK.md) |
 | Evidence boundaries | [TESTING.md](TESTING.md) |
-| Active project queue | [Trestle Board](../../../TRESTLE-BOARD.md) |
+| Active project queue | [Trestle Board](../../../TRESTLEBOARD.md) |
 | Live technical state | [STATE.md](../../STATE.md) |
 | Prior QA reconciliation | [QA handoff processing](../261218-qa-handoff-processing/README.md) |
 | Acceptance criteria | [v0.4.x acceptance matrix](../../ACCEPTANCE-v0.4.x.md) |

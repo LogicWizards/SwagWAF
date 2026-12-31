@@ -1,11 +1,15 @@
---# 261218-ADM01-Age-Encrypted-Gist-Bridge-Design
+# 261218-ADM01-Age-Encrypted-Gist-Bridge-Design
 
 ```
 # --------------------------------------------------------------------------
 # NOTES:    .HANDOFF/SESSIONS/261218-ADM01-Age-Encrypted-Gist-Bridge-Design/README.md
 # ABSTRACT: Owner-review motion and bounded design handoff for a possible age-encrypted Gist bridge.
 # CREATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards
-# UPDATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards - owner clarification
+# UPDATED:  261230 BY: Joe Negron - LogicWizards - board link and metaheader fields
+# AGENT:    JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA
+# VERSION:  0.1.1
+# ARCHITECT: JN
+# TECHLEAD: JN
 # SESSION-ROLE: ADM01
 # STATUS:   PROPOSED - OWNER REVIEW REQUIRED
 # --------------------------------------------------------------------------
@@ -15,7 +19,7 @@
 
 | Relation | Document |
 |---|---|
-| Active project queue | [TRESTLE-BOARD.md](../../../TRESTLE-BOARD.md) |
+| Active project queue | [TRESTLEBOARD.md](../../../TRESTLEBOARD.md) |
 | Workflow | [Project protocol](../../PROTOCOL.md) |
 | Draft under review | [Design specification](DESIGN-SPEC-DRAFT.md) |
 | Research and risks | [Analysis](ANALYSIS.md) |

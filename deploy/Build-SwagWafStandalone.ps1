@@ -5,7 +5,7 @@
 # PURPOSE: Package the exact committed A2M8-F5 API library for standalone use.
 # USAGE: pwsh -File .\deploy\Build-SwagWafStandalone.ps1 -F5Repository <repo> -OutputDirectory <new-dir>
 # CREATED: 261229 BY: Joe Negron - LogicWizards
-# UPDATED: 261229 BY: Joe Negron - LogicWizards
+# UPDATED: 261230 BY: Joe Negron - LogicWizards
 # AGENT: JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
 # ARCHITECT: JN
 # TECHLEAD: JN
@@ -17,8 +17,8 @@ param(
     [Parameter(Mandatory)][string]$OutputDirectory
 )
 $ErrorActionPreference = 'Stop'
-$commit = 'eacd9d6851f85e85946e91d28c428a0a63d8db5f'
-$hash = 'a672e90086f6fc260da0d20d0f5a3136cf0a5930e861cdb336ff96d1c1879ddf'
+$commit = 'a7624729b62bce1df6307a35db930dca237a4124'
+$hash = 'e9ce011036dac5d4523bd1e579155fbf4c7d8503f31a10ef90d672fdfd569b2c'
 $output = [IO.Path]::GetFullPath($OutputDirectory)
 if (Test-Path -LiteralPath $output) { throw 'Output directory already exists; refusing to overwrite.' }
 $info = [Diagnostics.ProcessStartInfo]::new('git')

@@ -42,7 +42,7 @@ Read these files at the start of substantive work:
 
 ## Local Adaptations
 
-1. The root `AGENTS.md` is the short, editor-agnostic agent entrypoint. Project truth and durable decisions live in `.HANDOFF/`; the root `TRESTLE-BOARD.md` is the project-specific active queue and handoff view.
+1. The root `AGENTS.md` is the short, editor-agnostic agent entrypoint. Project truth and durable decisions live in `.HANDOFF/`; the root `TRESTLEBOARD.md` is the project-specific active queue and handoff view.
 2. `ROADMAP.md` is an additional permanent context file because policy automation spans
    multiple releases and ownership boundaries.
 3. The existing flat `STATE.md` path is retained to avoid a migration during active QA.

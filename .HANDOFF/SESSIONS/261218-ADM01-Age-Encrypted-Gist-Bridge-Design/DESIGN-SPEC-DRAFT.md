@@ -5,7 +5,11 @@
 # NOTES:    DESIGN-SPEC-DRAFT.md
 # ABSTRACT: Review-only proposal for a possible asynchronous encrypted message bridge.
 # CREATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards
-# UPDATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards - owner clarification
+# UPDATED:  261230 BY: Joe Negron - LogicWizards - board link and metaheader fields
+# AGENT:    JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA
+# VERSION:  0.1.1
+# ARCHITECT: JN
+# TECHLEAD: JN
 # STATUS:   DRAFT - NOT APPROVED
 # --------------------------------------------------------------------------
 ```
@@ -18,7 +22,7 @@
 |---|---|
 | Session motion and approval boundary | [Session README](README.md) |
 | Threat and trust analysis | [Analysis](ANALYSIS.md) |
-| Current project queue | [Trestle Board](../../../TRESTLE-BOARD.md) |
+| Current project queue | [Trestle Board](../../../TRESTLEBOARD.md) |
 
 ## 1. Purpose
 

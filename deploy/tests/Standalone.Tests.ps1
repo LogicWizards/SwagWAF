@@ -4,7 +4,7 @@
 # PURPOSE: Verify packaging, planning and disabled live actions without devices.
 # USAGE: Run through deploy\Test-SwagWafStandalone.ps1.
 # CREATED: 261229 BY: Joe Negron - LogicWizards
-# UPDATED: 261229 BY: Joe Negron - LogicWizards
+# UPDATED: 261230 BY: Joe Negron - LogicWizards
 # AGENT: JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
 # ARCHITECT: JN
 # TECHLEAD: JN
@@ -47,10 +47,10 @@ BeforeAll {
 Describe 'Standalone package and candidate-bound plans' {
     It 'builds a pinned self-contained library bundle and rejects replacement' {
         (Get-FileHash (Join-Path $script:package 'Functions-F5API-Libs-v0.4.ps1')).Hash.ToLowerInvariant() |
-            Should -BeExactly 'a672e90086f6fc260da0d20d0f5a3136cf0a5930e861cdb336ff96d1c1879ddf'
+            Should -BeExactly 'e9ce011036dac5d4523bd1e579155fbf4c7d8503f31a10ef90d672fdfd569b2c'
         $manifest = Get-Content -LiteralPath (Join-Path $script:package 'manifest.json') -Raw | ConvertFrom-Json
-        $manifest.f5Commit | Should -BeExactly 'eacd9d6851f85e85946e91d28c428a0a63d8db5f'
-        $manifest.f5BlobSha256 | Should -BeExactly 'a672e90086f6fc260da0d20d0f5a3136cf0a5930e861cdb336ff96d1c1879ddf'
+        $manifest.f5Commit | Should -BeExactly 'a7624729b62bce1df6307a35db930dca237a4124'
+        $manifest.f5BlobSha256 | Should -BeExactly 'e9ce011036dac5d4523bd1e579155fbf4c7d8503f31a10ef90d672fdfd569b2c'
         $manifest.liveAcceptance | Should -BeFalse
         { & (Join-Path $script:root 'deploy\Build-SwagWafStandalone.ps1') -F5Repository $script:f5 -OutputDirectory $script:package } |
             Should -Throw '*already exists*'
@@ -78,6 +78,33 @@ Describe 'Standalone package and candidate-bound plans' {
         Test-Path -LiteralPath $path | Should -BeFalse
     }
 
+    It 'plans a rule-only canary cutover and rejects a substituted iRule before preflight connects' {
+        $state = Copy-F5ObjectValue $script:state
+        $state.guard.otherGroupConsumers = @('/Common/control')
+        $state.dataGroup.records += @{ name = 'canary_build_header'; data = '1' }
+        $statePath = Join-Path $script:private 'rule-only-state.json'
+        ConvertTo-F5ObjectCanonicalJson $state | Set-Content -LiteralPath $statePath
+        $changes = Join-Path $script:private 'rule-only-changes.json'
+        '{"canary_build_header":"1"}' | Set-Content -LiteralPath $changes
+        $path = Join-Path $script:private 'rule-only-plan.json'
+        $null = & $script:cli -Action Plan -StatePath $statePath -ChangesPath $changes -PlanPath $path `
+            -Repository $script:root -Commit $script:commit -AttachIndex 0 -ReplaceRule '/Common/old'
+        $plan = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json -AsHashtable
+        (ConvertTo-F5ObjectCanonicalJson $plan.after.dataGroup) |
+            Should -BeExactly (ConvertTo-F5ObjectCanonicalJson $plan.before.dataGroup)
+        $plan.after.vip.rules[0] | Should -BeExactly '/Common/candidate'
+        { & $script:cli -Action Preflight -PlanPath $path -ExpectedPlanId $plan.id -HostName 'f5.example.test' `
+            -EnableExperimentalLiveTransport } | Should -Throw '*HostKey is required*'
+
+        $plan.after.rule.source = 'when HTTP_REQUEST { }'
+        $null = $plan.Remove('id')
+        $plan.id = Get-F5ObjectDigest (ConvertTo-F5ObjectCanonicalJson $plan)
+        $substituted = Join-Path $script:private 'substituted-plan.json'
+        ConvertTo-F5ObjectCanonicalJson $plan | Set-Content -LiteralPath $substituted
+        { & $script:cli -Action Preflight -PlanPath $substituted -ExpectedPlanId $plan.id -EnableExperimentalLiveTransport } |
+            Should -Throw '*exact approved candidate source*'
+    }
+
     It 'blocks insertion beside an existing attachment without explicit replacement' {
         $changes = Join-Path $script:private 'no-replacement.json'
         '{}' | Set-Content -LiteralPath $changes
@@ -95,6 +122,7 @@ Describe 'Standalone package and candidate-bound plans' {
 
     It 'blocks live actions before credential acquisition unless explicitly opted in' {
         { & $script:cli -Action Discover } | Should -Throw '*experimental*'
+        { & $script:cli -Action Preflight } | Should -Throw '*experimental*'
         { & $script:cli -Action Apply } | Should -Throw '*experimental*'
     }
 

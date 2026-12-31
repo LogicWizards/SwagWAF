@@ -7,8 +7,9 @@
 # ABSTRACT: Offline regression and five bounded anonymous IIS self-canary cases.
 # CREATED:  260731 BY: Sol(GPT5.6)::Copilot:MAC-00
 # UPDATED:  261228 BY: Joe Negron - LogicWizards
+# UPDATED:  261230 BY: Joe Negron - LogicWizards
 # AGENT:    JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
-# VERSION:  0.4.1-rc.261224.1
+# VERSION:  0.4.1-rc.261230.1
 # TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: JN
 # TECHLEAD: JN
@@ -36,7 +37,7 @@ python <registered ipscan/pyst.py> --no-spinner -v post deploy
 
 This selects both post-deploy files: the five live cases skip, while the offline client tests run with mocked transport and synthetic backend/SIEM observations. The latter include the entire five-case flow, explicit IIS POST-405 handling and refusal to continue after a bad preflight. They are not BIG-IP or SIEM acceptance.
 
-Omit `post deploy` to run the full suite. The iRule isolation cases additionally require `tclsh` on PATH. The data-group cases use a mocked transport; the known Windows snapshot-mode failure is separate and is not suppressed by this change. Do not install dependencies just to run these standard-library tests.
+Omit `post deploy` to run the full suite. The iRule isolation cases additionally require `tclsh` on PATH. The data-group cases use a mocked transport; the subsequent [Windows snapshot fix and regression](../.HANDOFF/SESSIONS/261230-ADM01-Windows-Snapshot-Fix/TESTING.md) retain the POSIX mode assertion and test Windows ACLs separately. Do not install dependencies just to run these standard-library tests.
 
 ## One complete self-canary checklist
 
@@ -59,7 +60,7 @@ Set these only in the authorized test process; use the actual approved URL and a
 export SWAGWAF_VIP="https://canary.example.test"
 export SWAGWAF_RUN_SECURITY_TESTS=1
 export SWAGWAF_TEST_PATH="/"
-export SWAGWAF_EXPECT_BUILD="v0.4.1-rc.261224.1"
+export SWAGWAF_EXPECT_BUILD="<exact reviewed and deployed build marker>"
 export SWAGWAF_EXPECT_BODY="known normal anonymous page text"
 python -m unittest -f -v tests.python.test_post_deploy.TrustedSourcePostDeployTests.test_10_clean_trusted_request_is_not_blocked
 ```
@@ -86,7 +87,7 @@ Each request prints a JSON receipt containing UTC, method, status, build-header 
 | Client-XFF | Same normal response after supplying synthetic `203.0.113.99`; backend W3C evidence must show all three aliases equal the independently expected selected client. |
 | LOW | Approved tiered DG with `restricted=LOW`; clean POST baseline and LOW response must match, plus an actual `LOW_RISK` event in the supplied SIEM export for this marker and VIP. |
 | MEDIUM | Approved tiered DG with `hypothetically=MEDIUM`; HTTP 400 JSON `error=invalid_request`, without a backend build marker. |
-| HIGH | HTTP 403 JSON `error=forbidden`, without a backend build marker. An HTML authentication denial, 429 or unrelated JSON error cannot pass. This matches the current candidate's DG and static HIGH paths. |
+| HIGH | With the approved tiered DG: HTTP 403 JSON `error=forbidden`. Without it, the static fallback rejects a first hit with HTTP 400 JSON `error=invalid_request` and returns 403 only once the violation threshold blocks. Neither may carry a backend build marker; an HTML authentication denial, 429 or unrelated JSON error cannot pass. |
 
 ### Backend evidence
 

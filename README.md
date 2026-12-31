@@ -10,6 +10,8 @@
 # UPDATED:  260804 BY: Sol(GPT5.6)::Copilot:MAC-00
 # UPDATED:  261214 BY: Joe Negron - LogicWizards
 # UPDATED:  261216 BY: Joe Negron - LogicWizards
+# UPDATED:  261230 BY: Joe Negron - LogicWizards
+# AGENT:    JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
 # VERSION:  0.4.0.2
 # STAGE:    DRAFT
 # ARCHITECT: JN
@@ -29,7 +31,7 @@ Contributions are welcome: see [CONTRIBUTING](CONTRIBUTING.md), the
 
 | Guide | Purpose |
 |---|---|
-| [TRESTLE-BOARD.md](TRESTLE-BOARD.md) | Active project work and handoff status |
+| [TRESTLEBOARD.md](TRESTLEBOARD.md) | Active project work and handoff status |
 | [AGENTS.md](AGENTS.md) | Short agent instructions and project entrypoint |
 | [AGENTS.md-FAQ.md](AGENTS.md-FAQ.md) | Human guide to agent-instruction files |
 | [.HANDOFF/PROTOCOL.md](.HANDOFF/PROTOCOL.md) | Durable project workflow and contributor handoff |
@@ -330,7 +332,8 @@ curl -sk --tlsv1.1 --tls-max 1.1 $VIP/ -w "\nHTTP %{http_code}\n"
 * [ ] Validate iRule table timeout units on the target TMOS release
 * [ ] Add provider-specific injection patterns
 * [ ] Monitor `/var/log/ltm` for false positives
-* [ ] Set `static::debug 0` in production
+* [ ] Keep the revision-prefixed `debug` static in `RULE_INIT` set to `0` in production
+* [ ] Check that the candidate's `RULE_INIT` statics do not overlap other iRules before saving it, even if staging it unattached
 * [ ] Manage trusted high-volume sources in the canonical `dg_swagwaf_trusted_sources` IP data group
 * [ ] Deploy `dg_swagwaf_jailbreak_patterns` and re-trigger RULE_INIT to activate 3-tier detection
 * [ ] Read back deployed data groups and verify HA config sync

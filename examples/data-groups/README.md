@@ -10,6 +10,8 @@
 # UPDATED:  260730 BY: JN
 # UPDATED:  261215 BY: Joe Negron - LogicWizards
 # UPDATED:  261216 BY: Joe Negron - LogicWizards
+# UPDATED:  261230 BY: Joe Negron - LogicWizards
+# AGENT:    JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
 # VERSION:  0.4.0.2
 # TARGET:   SwagWAF v0.4.1 (draft)
 # ARCHITECT: JN
@@ -19,7 +21,7 @@
 
 This directory contains reference material and examples for the BIG-IP data groups that extend SwagWAF's intelligence without requiring iRule edits.
 
-The [synthetic per-VIP source-exception example](example-vip_sources_DG.conf) documents the proposed v0.4.x record format. The development iRule includes unverified support; do not deploy the example as a working exception. The existing updater disables TLS verification and replaces groups without preview or backup, so it does not satisfy the v0.4.x deployment-control contract.
+The [synthetic per-VIP source-exception example](example-vip_sources_DG.conf) documents the proposed v0.4.x record format. The development iRule includes unverified support; do not deploy the example as a working exception. The updater defaults to TLS verification and preview, and snapshots before replacing an existing group; its device behavior remains unverified and it does not yet satisfy the full v0.4.x deployment-control contract.
 
 ## v0.4.1 settings examples
 
@@ -100,7 +102,7 @@ Confirm in `/var/log/ltm`:
    SwagWAF: dg_swagwaf_jailbreak_patterns loaded OK (68 patterns)
 ```
 
-> The iRule uses `catch {class size $static::dg_name}` at RULE_INIT to detect the DG automatically. No manual flag change required.
+> `RULE_INIT` uses `class size` with the revision-prefixed `dg_name` static to detect the DG automatically. No manual flag change is required.
 
 **Step 4 — Verify** with a test injection payload:
 
@@ -122,8 +124,8 @@ SwagWAF ships with a built-in static fallback list and works out of the box with
 
 | State | What happens |
 |---|---|
-| DG **not deployed** | `RULE_INIT` sets `static::dg_jailbreak_ready 0`; iRule logs a WARNING and runs the built-in 13-pattern static fallback on every request automatically |
-| DG **deployed** | `RULE_INIT` sets `static::dg_jailbreak_ready 1`; full 3-tier detection (HIGH/MEDIUM/LOW) across literal-substring patterns from the conf file |
+| DG **not deployed** | `RULE_INIT` sets the revision-prefixed `dg_jailbreak_ready` flag to `0`; iRule logs a WARNING and uses the built-in 13-pattern static fallback |
+| DG **deployed** | `RULE_INIT` sets the flag to `1`; full 3-tier detection (HIGH/MEDIUM/LOW) uses literal-substring patterns from the conf file |
 
 To activate the DG after deploying it:
 ```bash
@@ -270,7 +272,7 @@ Data group entry format: `<path> := <max_requests>:<window_ms>`
 /api/v1/images/generations := 5:5000
 ```
 
-iRule lookup:
+iRule lookup (use the static names from the revision you are editing):
 
 ```tcl
 set path [HTTP::path]
@@ -278,8 +280,8 @@ set limit_str [class match -value $path equals dg_swagwaf_endpoint_limits]
 if {$limit_str ne ""} {
     scan $limit_str "%d:%d" ep_max ep_window
 } else {
-    set ep_max $static::max_requests
-    set ep_window $static::window_ms
+    set ep_max $static::swagwaf_rc261230_1_max_requests
+    set ep_window $static::swagwaf_rc261230_1_window_ms
 }
 ```
 
@@ -310,7 +312,7 @@ python3 update-dg.py <bigip-host> <username> --snapshot-only    # snapshot the l
 | *(none)* | Preview. Reads the live group and prints the diff; changes nothing. A matching group is a no-op. |
 | `--apply` | Skip equal records. Snapshot before replacement; no snapshot on creation. Write once, compare readback and check HA sync. |
 | `--snapshot-only` | Write a snapshot of the live group and stop. |
-| `--snapshot-dir DIR` | Default `./dg-snapshots`. Requests 0700 on creation, not on existing directories. Files are created exclusively with mode 0600. |
+| `--snapshot-dir DIR` | Default `./dg-snapshots`. On POSIX, requests 0700 for a new directory and creates files exclusively with mode 0600; verify existing directory permissions separately. On Windows, the parent must already exist and the snapshot directory and files must meet the protected ACL policy below. |
 | `--ca-bundle PATH` | Trust this CA bundle for the management certificate. |
 | `--insecure-lab` | Disable TLS verification (lab only). |
 | `--timeout SEC` | Per-request timeout (default 30). |
@@ -324,6 +326,8 @@ python3 update-dg.py <bigip-host> <username> --snapshot-only    # snapshot the l
 | 4 | Applied and read back, but HA sync was not verified. Common on an HA pair until config-sync runs. |
 
 What it does **not** do: it does not save the BIG-IP configuration, does not trigger an HA config-sync, and does not copy a group between devices (`copy-dg` is not implemented). Snapshots are local files holding the live records, so protect them.
+
+On Windows, a new snapshot directory and each new file receive protected ACLs granting access only to the current process user, SYSTEM and local Administrators. An existing snapshot directory must have an approved owner and protected DACL with only those trustees; it is never silently modified. Reparse-point paths and unsupported ACLs are rejected, and an ACL failure stops an update before the device write. Use a trusted parent directory that other users cannot modify: descriptor checks do not prove effective privacy or rule out replacement races in every Windows configuration. This policy has only been tested locally, not against a device.
 
 Trusted-source POC example:
 
@@ -345,7 +349,7 @@ flowchart TD
     P --> Q{--apply?}
     Q -->|No| R[PREVIEW ONLY: exit 0]
     Q -->|Yes| M{Live group existed?}
-    M -->|Yes| S[Write snapshot 0600, never overwritten]
+    M -->|Yes| S[Write protected snapshot, never overwritten]
     M -->|No: GET returned 404| V[No snapshot - POST once]
     S -->|Failure| X1
     S -->|Saved| U[PUT once]
