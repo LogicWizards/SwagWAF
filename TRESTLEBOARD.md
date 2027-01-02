@@ -6,9 +6,9 @@
 # --------------------------------------------------------------------------
 # ABSTRACT: Active work, ownership, and handoff status for SwagWAF; history lives in .HANDOFF.
 # CREATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards
-# UPDATED:  261230 BY: Joe Negron - LogicWizards - board format cleanup
+# UPDATED:  261231 BY: Joe Negron - LogicWizards - rc.261231.1 live, all live cases pass
 # AGENT:    JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA
-# VERSION:  0.4.1-rc.261230.1
+# VERSION:  0.4.1-rc.261231.1
 # ARCHITECT: JN
 # TECHLEAD: JN
 # --------------------------------------------------------------------------
@@ -33,11 +33,12 @@
 Work in the single `SwagWAF` checkout on `dev`; `UAT` is cut from `dev` for point-in-time versions. Sessions live under `.HANDOFF/SESSIONS/YYMMDD-<STUB>-Title` with a README and TESTING.md.
 
 <a id="canary-live"></a>
-## 2026-12-30T12:35:49Z | SwagWAF | Canary live on `0.4.1-rc.261230.1`
-**Agent:** JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA | **Status:** Deployed, live-tested, config-synced; source uncommitted on `dev` for owner review
+## 2027-01-01T02:57:40Z | SwagWAF | Canary live on `0.4.1-rc.261231.1`, all live cases pass
+**Agent:** JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA | **Status:** Deployed, config-synced, 5/5 live PASS; source uncommitted on `dev` for owner review
 
-- Owner-approved one-VIP cutover over iControl REST with the vault password credential. New rule `iRule-SwagWAF_rc261230_1` read back at SHA-256 `a1f4c38c…`; only the canary attachment changed; cluster `In Sync` afterward.
-- Live: clean GET 200 with one `v0.4.1-rc.261230.1` marker; HIGH POST rejected at the F5 with the documented static-fallback 400. XFF, LOW and MEDIUM need a backend W3C export, SIEM export and the tiered pattern DG.
+- Tiered pattern DG (68 records) is live. Fix: the DG is now resolved per request, not gated once in `RULE_INIT`, which never re-ran after the late DG deploy. New rule `iRule-SwagWAF_rc261231_1` read back at SHA-256 `6fd53a69…`; only the canary attachment changed; `In Sync` at 02:51:46Z.
+- Live: clean, client-XFF, LOW, MEDIUM 400 and HIGH 403 all PASS. IIS site `default` gained the custom log fields `X-Forward-For` and `X-Custom-XFF` for the XFF evidence (rollback in STATE).
+- After a soak, delete the unattached `iRule-SwagWAF_rc261230_1`.
 - [Testing](.HANDOFF/SESSIONS/261230-ADM01-Deploy-Script-QA/TESTING.md#final-run-summary) · [State](.HANDOFF/STATE.md) · [Delivery AutoExec](.HANDOFF/SESSIONS/261230-ADM01-Deploy-Script-QA/AutoExec.Bot.md)
 
 <a id="windows-snapshot-fix"></a>
@@ -48,11 +49,11 @@ Work in the single `SwagWAF` checkout on `dev`; `UAT` is cut from `dev` for poin
 - Effective-access and trusted-parent race limits remain. [Handoff](.HANDOFF/SESSIONS/261230-ADM01-Windows-Snapshot-Fix/README.md) · [Testing](.HANDOFF/SESSIONS/261230-ADM01-Windows-Snapshot-Fix/TESTING.md)
 
 <a id="open-gates"></a>
-## 2026-12-30T19:20:00Z | SwagWAF | Open gates and owner decisions
-**Agent:** JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA | **Status:** Open; `dev` working tree passed pre-commit gates and is ready for owner review
+## 2027-01-01T02:45:00Z | SwagWAF | Open gates and owner decisions
+**Agent:** JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA | **Status:** Open; owner committed `aacfe66` to `dev` and `UAT`; CLI repin ready for owner review
 
-- Pre-commit gate 19:20Z: PyST 116 passed, 0 failed, 5 live skips; PSST 8/8; headers and `git diff --check` clean. [Testing](.HANDOFF/SESSIONS/261230-ADM01-Deploy-Script-QA/TESTING.md#final-run-summary)
-- Commit the canary source, test fix and snapshot fix to `dev`, then repin the [standalone CLI](deploy/README.md) to the committed candidate and productize its REST writer; Apply/Restore stay disabled until then.
-- Fold the A2M8-F5 library pin back to the primary `a2m8-f5` checkout and remove its extra worktree.
+- Owner review in GitKraken: the rc.261231.1 source, test, pin and doc changes on `dev`. PSST plan cases pass only after commit, because they build from the HEAD blob. [Testing](.HANDOFF/SESSIONS/261230-ADM01-Deploy-Script-QA/TESTING.md#final-run-summary)
+- Next: productize the canary REST writer in the A2M8-F5 v0.4 library, then enable Apply/Restore.
+- Fold back the extra worktrees `A2M8-F5-Delivery-261229` (a2m8-f5) and `automation\F5-Delivery-261229` (automation F5), then repin the library to the primary `a2m8-f5` checkout.
 - Release gates: source rights/disclosure, AutoDoc, consumer discovery, target interoperability, Windows snapshot effective access, live recovery and full acceptance. [Acceptance matrix](.HANDOFF/ACCEPTANCE-v0.4.x.md)
 - Age-encrypted Gist bridge: owner decisions on delivery guarantees and dashboard decryption placement. [Design session](.HANDOFF/SESSIONS/261218-ADM01-Age-Encrypted-Gist-Bridge-Design/README.md)

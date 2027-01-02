@@ -11,6 +11,7 @@
 # UPDATED:  261215 BY: Joe Negron - LogicWizards
 # UPDATED:  261216 BY: Joe Negron - LogicWizards
 # UPDATED:  261230 BY: Joe Negron - LogicWizards
+# UPDATED:  261231 BY: Joe Negron - LogicWizards - pattern DG resolved per request
 # AGENT:    JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
 # VERSION:  0.4.0.2
 # TARGET:   SwagWAF v0.4.1 (draft)
@@ -91,18 +92,7 @@ python3 update-dg.py <bigip-mgmt-ip> <username> --ca-bundle /path/to/ca.pem --ap
 
 > The updater has been verified against local mocks only. Rehearse it on a lab device ([Test 11](../../.HANDOFF/ACCEPTANCE-v0.4.x.md)) before relying on it.
 
-**Step 3 — Re-trigger RULE_INIT** so the iRule auto-detects the new data group:
-
-```bash
-tmsh modify ltm rule SwagWAF { }
-```
-
-Confirm in `/var/log/ltm`:
-```
-   SwagWAF: dg_swagwaf_jailbreak_patterns loaded OK (68 patterns)
-```
-
-> `RULE_INIT` uses `class size` with the revision-prefixed `dg_name` static to detect the DG automatically. No manual flag change is required.
+**Step 3 — No RULE_INIT re-trigger needed.** From `0.4.1-rc.261231.1` the iRule resolves `/Common/dg_swagwaf_jailbreak_patterns` on each inspected POST, so the new data group is used as soon as it exists (and config-sync has run on HA pairs). The 261231 canary showed that the older init-only check never saw a data group deployed after the rule: MEDIUM requests went on to the backend even after the rule was re-saved.
 
 **Step 4 — Verify** with a test injection payload:
 
@@ -124,14 +114,10 @@ SwagWAF ships with a built-in static fallback list and works out of the box with
 
 | State | What happens |
 |---|---|
-| DG **not deployed** | `RULE_INIT` sets the revision-prefixed `dg_jailbreak_ready` flag to `0`; iRule logs a WARNING and uses the built-in 13-pattern static fallback |
-| DG **deployed** | `RULE_INIT` sets the flag to `1`; full 3-tier detection (HIGH/MEDIUM/LOW) uses literal-substring patterns from the conf file |
+| DG **not deployed** | `class exists` fails per request; the iRule uses the built-in 13-pattern static fallback |
+| DG **deployed** | Full 3-tier detection (HIGH/MEDIUM/LOW) uses literal-substring patterns from the conf file, with no rule re-save |
 
-To activate the DG after deploying it:
-```bash
-tmsh modify ltm rule SwagWAF { }   # re-triggers RULE_INIT
-```
-Confirm in `/var/log/ltm`: `SwagWAF: dg_swagwaf_jailbreak_patterns loaded OK`
+`RULE_INIT` still logs whether the DG was present when the rule loaded, but that log is informational only; nothing gates on it.
 
 ### Why use the data group (the governance story)
 
@@ -280,8 +266,8 @@ set limit_str [class match -value $path equals dg_swagwaf_endpoint_limits]
 if {$limit_str ne ""} {
     scan $limit_str "%d:%d" ep_max ep_window
 } else {
-    set ep_max $static::swagwaf_rc261230_1_max_requests
-    set ep_window $static::swagwaf_rc261230_1_window_ms
+    set ep_max $static::swagwaf_rc261231_1_max_requests
+    set ep_window $static::swagwaf_rc261231_1_window_ms
 }
 ```
 

@@ -4,9 +4,11 @@
 # --------------------------------------------------------------------------
 # ABSTRACT: Bounded anonymous self-canary checks with correlated observations.
 # CREATED:  260731 BY: Sol(GPT5.6)::Copilot:MAC-00
-# UPDATED:  261228 BY: Joe Negron - LogicWizards
+# UPDATED:  261231 BY: Joe Negron - LogicWizards - default build rc.261231.1
 # AGENT:    JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
-# VERSION:  0.4.1-rc.261224.1
+# VERSION:  0.4.1-rc.261231.1
+# ARCHITECT: JN
+# TECHLEAD: JN
 # --------------------------------------------------------------------------
 
 import hashlib
@@ -206,7 +208,7 @@ class TrustedSourcePostDeployTests(unittest.TestCase):
     def setUpClass(cls):
         cls.client = CanaryClient(
             VIP, os.environ.get("SWAGWAF_TEST_PATH", "/"),
-            os.environ.get("SWAGWAF_EXPECT_BUILD", "v0.4.1-rc.261224.1"),
+            os.environ.get("SWAGWAF_EXPECT_BUILD", "v0.4.1-rc.261231.1"),
             os.environ.get("SWAGWAF_EXPECT_BODY", ""),
             post_status=int(os.environ.get("SWAGWAF_EXPECT_POST_STATUS", "200")),
             post_body=os.environ.get("SWAGWAF_EXPECT_POST_BODY"),

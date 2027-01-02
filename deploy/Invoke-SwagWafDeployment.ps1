@@ -5,11 +5,11 @@
 # PURPOSE: Create candidate-bound plans and guard experimental live actions.
 # USAGE: See deploy\README.md for action-specific requirements and limitations.
 # CREATED: 261229 BY: Joe Negron - LogicWizards
-# UPDATED: 261230 BY: Joe Negron - LogicWizards
+# UPDATED: 261231 BY: Joe Negron - LogicWizards - repin candidate to rc.261231.1
 # AGENT: JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
 # ARCHITECT: JN
 # TECHLEAD: JN
-# VERSION: 0.1.0
+# VERSION: 0.1.1
 # --------------------------------------------------------------------------
 [CmdletBinding()]
 param(
@@ -34,7 +34,7 @@ param(
     [switch]$EnableExperimentalLiveTransport
 )
 $ErrorActionPreference = 'Stop'
-$candidateHash = 'cec1b1cbfb1335bcceb5042aeea7d3f1973623346aa49d1e6d1af7ed4be39d2f'
+$candidateHash = '6fd53a692c6c3cf4b025639597de9fa5b44d5fa92427accfb4a98e127f3e7df7'
 $pin = 'e9ce011036dac5d4523bd1e579155fbf4c7d8503f31a10ef90d672fdfd569b2c'
 if (-not (Test-Path -LiteralPath $LibraryPath -PathType Leaf)) { throw 'Pinned F5 library is missing. Build the standalone package first.' }
 if ((Get-FileHash -LiteralPath $LibraryPath -Algorithm SHA256).Hash -ine $pin) { throw 'F5 library SHA-256 does not match the pinned dependency.' }
@@ -108,7 +108,7 @@ if ($Action -eq 'Plan') {
     }
     $candidate = Get-F5GitCandidate -Repository $Repository -Commit $Commit -Path 'src/iRule-SwagWAF.tcl' `
         -ExpectedSha256 $candidateHash `
-        -Revision '0.4.1-rc.261224.1' -Marker 'HTTP::header insert "X-SwagWAF-Build" "v0.4.1-rc.261224.1"'
+        -Revision '0.4.1-rc.261231.1' -Marker 'HTTP::header insert "X-SwagWAF-Build" "v0.4.1-rc.261231.1"'
     $args = @{ State = $state; Candidate = $candidate; RecordChanges = $changes; AttachIndex = $AttachIndex }
     if ($ReplaceRule) { $args.ReplaceRule = $ReplaceRule }
     $plan = New-F5ObjectPlan @args
