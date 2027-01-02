@@ -1,4 +1,14 @@
-// Agent: JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
+// --------------------------------------------------------------------------
+// SCRIPT:   dashboard/app.js
+// --------------------------------------------------------------------------
+// ABSTRACT: Local SwagWAF policy editor and plan preview; no device access.
+// CREATED:  261228 BY: Joe Negron - LogicWizards
+// UPDATED:  261231 BY: Joe Negron - LogicWizards - candidate rc.261231.1
+// AGENT:    JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
+// VERSION:  0.4.1-rc.261231.1
+// ARCHITECT: JN
+// TECHLEAD: JN
+// --------------------------------------------------------------------------
 const scopeSelect = document.getElementById('policy-scope');
 const dataGroupSelect = document.getElementById('data-group-name');
 const globalEditor = document.getElementById('global-editor');
@@ -10,8 +20,8 @@ const vipTarget = document.getElementById('vip-target');
 const vipMode = document.getElementById('vip-mode');
 const globalGroup = '/Common/dg_swagwaf_defaults';
 const candidate = {
-  revision: 'v0.4.1-rc.261224.1',
-  source_sha256: 'cec1b1cbfb1335bcceb5042aeea7d3f1973623346aa49d1e6d1af7ed4be39d2f',
+  revision: 'v0.4.1-rc.261231.1',
+  source_sha256: '6fd53a692c6c3cf4b025639597de9fa5b44d5fa92427accfb4a98e127f3e7df7',
   identity_status: 'Local candidate reference only; not deployed-source verification',
 };
 

@@ -4,9 +4,11 @@
 # --------------------------------------------------------------------------
 # ABSTRACT: Prove the self-canary checks reject false positives without traffic.
 # CREATED:  261228 BY: Joe Negron - LogicWizards
-# UPDATED:  261228 BY: Joe Negron - LogicWizards
+# UPDATED:  261231 BY: Joe Negron - LogicWizards - default build rc.261231.1
 # AGENT:    JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
-# VERSION:  0.4.1-rc.261224.1
+# VERSION:  0.4.1-rc.261231.1
+# ARCHITECT: JN
+# TECHLEAD: JN
 # --------------------------------------------------------------------------
 
 import contextlib
@@ -24,7 +26,7 @@ from unittest import mock
 from tests.python import test_post_deploy as canary
 
 
-BUILD = "v0.4.1-rc.261224.1"
+BUILD = "v0.4.1-rc.261231.1"
 NORMAL = b"Known anonymous IIS page"
 POST_NORMAL = b"Known IIS method-not-allowed page"
 CLIENT = "192.0.2.10"

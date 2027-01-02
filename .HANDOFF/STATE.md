@@ -38,6 +38,7 @@
 # UPDATED: 261229 BY: Joe Negron - LogicWizards - consolidated v0.4 dependency
 # UPDATED: 261230 BY: Joe Negron - LogicWizards - deployment-script QA handoff
 # UPDATED: 261230 BY: Joe Negron - LogicWizards - Windows snapshot ACL fix
+# UPDATED: 261231 BY: Joe Negron - LogicWizards - rc.261231.1 per-request DG fix live
 # AGENT: JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
 # VERSION:  0.4.1-rc.261224.1
 # TARGET:   SwagWAF v0.4.1 (draft)
@@ -97,7 +98,15 @@
 | MAC-09 critical-path priorities | [Pushed feedback at `00a8acd`](https://github.com/LogicWizards/SwagWAF/blob/00a8acd/.HANDOFF/SESSIONS/261218-ADM01-MAC09-Critical-Path/FEEDBACK.md) |
 | Relations-table example | [AI-Labs: session logs as training data](https://github.com/wwwizards/ai-labs/blob/main/observations/patterns/260527-pickaxe-session-logs-as-training-data.md) (remote path inferred; availability not verified) |
 
-## Current checkpoint: canary live on `0.4.1-rc.261230.1`, 261230
+## Current checkpoint: canary live on `0.4.1-rc.261231.1`, all five live cases pass, 261231
+
+**AS-BUILT 2027-01-01T02:51Z, from `ADM01.QA`.** The tiered pattern DG `/Common/dg_swagwaf_jailbreak_patterns` (68 records) was created and synced. MEDIUM still returned the backend 405 on `0.4.1-rc.261230.1`. Root cause: `RULE_INIT` set `dg_jailbreak_ready` once. The DG arrived after the rule loaded, and REST re-saves of the rule never re-ran `RULE_INIT` (no init log line appeared in any `/var/log` file), so the gate stayed closed. Fix `0.4.1-rc.261231.1`: `HTTP_REQUEST_DATA` resolves the fully qualified DG on every request, using the guard pattern the proxy DG already uses, so `RULE_INIT` is informational only. This reverses the 260518 D-02 "check once" choice on live evidence. A new regression test failed on the old rule and passes on the fix. The LF-normalized SHA-256 is `6fd53a692c6c3cf4b025639597de9fa5b44d5fa92427accfb4a98e127f3e7df7`. The REST cutover staged `iRule-SwagWAF_rc261231_1`, and its readback hash matched. It swapped only the canary attachment, and the smoke GET passed. The cluster was config-synced `In Sync` at 02:51:46Z. No save command was issued.
+
+Live suite, 02:55:31–02:57:40Z: clean, client-XFF (backend W3C row), LOW (SIEM `LOW_RISK` line, not blocked), MEDIUM 400 and HIGH 403 all **PASS**. Evidence came from the canary backend, IIS site `default` on this host. To record the client-XFF headers the iRule inserts, the owner-approved run added the IIS custom log fields `X-Forward-For` and `X-Custom-XFF`. Rollback: `appcmd set site default "/-logFile.customFields.[logFieldName='X-Forward-For']"`, and the same for `X-Custom-XFF`. IIS flushes its log about 10 s after a request, so the evidence run waits 20 s per request. [Testing evidence](SESSIONS/261230-ADM01-Deploy-Script-QA/TESTING.md#final-run-summary).
+
+Rollback: reattach `/Common/iRule-SwagWAF_rc261230_1`, which still exists unattached, then delete `iRule-SwagWAF_rc261231_1`. Delete the old rule after a soak period. The CLI, dashboard and post-deploy defaults pin `rc.261231.1`. The PSST plan cases read the iRule blob committed at HEAD, so they pass only after the owner commits the source.
+
+## Previous checkpoint: canary live on `0.4.1-rc.261230.1`, 261230
 
 **AS-BUILT 2026-12-30T12:28Z, from `ADM01.QA`.** The cluster owner completed the HA sync. Certificate-validated iControl REST over HTTPS, with the approved vault password credential and no SSH keys, confirmed the node was `ACTIVE`, the cluster `In Sync`, and the attachment unchanged from the protected before-state. The run then staged the reviewed draft as a new rule, `iRule-SwagWAF_rc261230_1`. Its readback matched `a1f4c38c…`, the LF-normalized source hash. Only the canary VIP's single attachment was swapped, and readback showed only the new rule. The settings group, the old rule, other VIPs, save and config-sync were untouched. The run left the cluster `ACTIVE` with `Changes Pending`. At the owner's direction, it was config-synced to the single failover group at 12:35Z. Afterward the cluster was `In Sync`, and the canary had only the new rule attached.
 

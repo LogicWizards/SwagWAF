@@ -6,7 +6,7 @@
 # --------------------------------------------------------------------------
 # ABSTRACT: Offline deployment-suite results and explicit acceptance limits.
 # CREATED: 261230 BY: Joe Negron - LogicWizards
-# UPDATED: 261230 BY: Joe Negron - LogicWizards
+# UPDATED: 261231 BY: Joe Negron - LogicWizards - rc.261231.1 live run
 # AGENT: JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
 # VERSION: 0.1.0
 # ARCHITECT: JN
@@ -24,6 +24,24 @@
 | Product cases | [Standalone.Tests.ps1](../../../deploy/tests/Standalone.Tests.ps1) |
 
 ## Final run summary
+
+**2027-01-01T02:51–03:00Z, `ADM01.QA`: canary DEPLOYED on `0.4.1-rc.261231.1`, with all five live cases PASS.** Tiered pattern DG `/Common/dg_swagwaf_jailbreak_patterns` (68 records) deployed and synced. On `rc.261230.1`, MEDIUM returned the backend 405 because the DG gate ran once in `RULE_INIT`, before the DG existed, and REST re-saves never re-ran `RULE_INIT`. The fix resolves the DG per request. The REST cutover staged `iRule-SwagWAF_rc261231_1`, readback SHA-256 `6fd53a692c6c3cf4b025639597de9fa5b44d5fa92427accfb4a98e127f3e7df7`, and swapped only the canary; the cluster was `In Sync` at 02:51:46Z. No save command was issued. The credential was the vault password over certificate-validated TLS, with no keys.
+
+| Live case, 02:55:31–02:57:40Z | Result |
+|---|---|
+| Clean GET | **PASS**: 200, one `v0.4.1-rc.261231.1` build header |
+| Client-XFF | **PASS**: one backend W3C row; all three XFF fields equal the client IP |
+| LOW POST | **PASS**: not blocked; SIEM `SWAGWAF\|LOW_RISK\|` line with the VIP and marker |
+| MEDIUM POST | **PASS**: 400 from the F5 |
+| HIGH POST | **PASS**: 403 from the F5 |
+
+Evidence came from IIS site `default` (the canary backend) and the LTM log over REST. The run added the IIS custom log fields `X-Forward-For` and `X-Custom-XFF`; rollback is in [STATE](../../STATE.md). IIS flushes about 10 s after a request, so each request waits 20 s. Gates on the `dev` working tree:
+
+- PyST: 122 tests, 117 passed, 0 failed, 5 live skips. This includes the new regression test `test_data_group_deployed_after_rule_init_is_used_per_request`, which fails on the old rule.
+- `check-headers.py` and `git diff --check`: clean.
+- SwagWAF PSST: 6/8. The two plan cases fail with "Candidate source hash mismatch" by design: they hash the iRule blob committed at HEAD, which is still `rc.261230.1`, until the owner commits. Re-run PSST after the commit; 8/8 is expected.
+
+**2026-12-31, `ADM01.QA`: CLI repin to committed `0.4.1-rc.261230.1` PASS offline on `dev` (base `aacfe66`).** The CLI, dashboard and post-deploy default builds now pin candidate SHA-256 `a1f4c38cfe252cc3d8ee1c4dbad4f77373af155868223513ab54e58ffc2affc1` and marker `v0.4.1-rc.261230.1`. SwagWAF PSST 8/8 passed; its plan case builds from the iRule blob committed at HEAD, proving the pin matches committed bytes. PyST 116 passed, 0 failed, five live skips, with Git for Windows' bundled `tclsh` 8.6.18 (`C:\Program Files\Git\ucrt64\bin`) put on PATH for the session only; nothing was installed. Markdown headers and `git diff --check` were clean. No device access. Apply/Restore stay disabled until the REST writer is productized.
 
 **2026-12-30T19:12–19:20Z, `ADM01.QA`: pre-commit gate PASS on the `dev` working tree.** PyST (ipscan `pyst.py` v0.1.4, from the repo root, live variables unset): 121 tests, 116 passed, 0 failed, 5 live cases skipped. SwagWAF PSST (`deploy\Test-SwagWafStandalone.ps1`): 8/8 passed. `git diff --check` was clean, and `check-headers.py` passed on all changed files. Running bare `unittest discover` from `tests\python` fails to import `test_post_deploy_client`, which is expected: the suite is designed to run from the repository root, as [tests/README.md](../../../tests/README.md) documents.
 
