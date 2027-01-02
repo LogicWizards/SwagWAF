@@ -6,7 +6,7 @@
 # --------------------------------------------------------------------------
 # ABSTRACT: Active work, ownership, and handoff status for SwagWAF; history lives in .HANDOFF.
 # CREATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards
-# UPDATED:  270102 BY: Joe Negron - LogicWizards - psst 0.6.x pin
+# UPDATED:  270102 BY: Joe Negron - LogicWizards - REST Apply/Restore
 # AGENT:    JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA
 # VERSION:  0.4.1-rc.261231.1
 # ARCHITECT: JN
@@ -49,11 +49,12 @@ Work in the single `SwagWAF` checkout on `dev`; `UAT` is cut from `dev` for poin
 - Effective-access and trusted-parent race limits remain. [Handoff](.HANDOFF/SESSIONS/261230-ADM01-Windows-Snapshot-Fix/README.md) · [Testing](.HANDOFF/SESSIONS/261230-ADM01-Windows-Snapshot-Fix/TESTING.md)
 
 <a id="open-gates"></a>
-## 2027-01-02T06:05:00Z | SwagWAF | Open gates and owner decisions
-**Agent:** JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA | **Status:** Open; rc.261231.1 merged to `dev` and `UAT` (`f42eef5`); psst pin change ready for owner review
+## 2027-01-02T10:55:00Z | SwagWAF | Open gates and owner decisions
+**Agent:** JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA | **Status:** REST writer built and tested offline; ready for owner review in `SwagWAF` and `a2m8-f5`
 
-- PSST runner now accepts psst 0.6.x from 0.6.2 up, so hosts on current [psst `uat`](https://github.com/wwwizards/psst/tree/uat) (0.6.3) can run it; 8/8 on 0.6.3. [Testing](.HANDOFF/SESSIONS/261230-ADM01-Deploy-Script-QA/TESTING.md#final-run-summary)
-- Next: productize the canary REST writer in the A2M8-F5 v0.4 library, then enable Apply/Restore.
-- Fold back the extra worktrees `A2M8-F5-Delivery-261229` (a2m8-f5) and `automation\F5-Delivery-261229` (automation F5), then repin the library to the primary `a2m8-f5` checkout.
+- The CLI now defaults to iControl REST with Apply/Restore enabled; SSH writes stay disabled. Toolkit 46/46, CLI 8/8, read-only canary `Discover` matches the pinned rule hash. [Testing](.HANDOFF/SESSIONS/261230-ADM01-Deploy-Script-QA/TESTING.md#final-run-summary)
+- Owner: commit and push `a2m8-f5` (`techdebt/261229-Liberate-Libs-v0.4`) so MAC09 can build, then commit SwagWAF `dev`; `UAT` is 2 behind before these changes.
+- Owner decision: a live Apply then Restore drill on the canary VIP, which changes its attachment twice and needs a config-sync.
+- Both extra worktrees are folded back. The `automation\F5` checkout still holds uncommitted owner work and an unmerged `feature/261229-ssh-object-deployment` branch.
 - Release gates: source rights/disclosure, AutoDoc, consumer discovery, target interoperability, Windows snapshot effective access, live recovery and full acceptance. [Acceptance matrix](.HANDOFF/ACCEPTANCE-v0.4.x.md)
 - Age-encrypted Gist bridge: owner decisions on delivery guarantees and dashboard decryption placement. [Design session](.HANDOFF/SESSIONS/261218-ADM01-Age-Encrypted-Gist-Bridge-Design/README.md)

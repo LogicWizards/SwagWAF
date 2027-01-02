@@ -6,7 +6,7 @@
 # --------------------------------------------------------------------------
 # ABSTRACT: Offline deployment-suite results and explicit acceptance limits.
 # CREATED: 261230 BY: Joe Negron - LogicWizards
-# UPDATED: 270102 BY: Joe Negron - LogicWizards - psst 0.6.x pin
+# UPDATED: 270102 BY: Joe Negron - LogicWizards - REST transport
 # AGENT: JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
 # VERSION: 0.1.0
 # ARCHITECT: JN
@@ -24,6 +24,8 @@
 | Product cases | [Standalone.Tests.ps1](../../../deploy/tests/Standalone.Tests.ps1) |
 
 ## Final run summary
+
+**2027-01-02T10:52Z, `ADM01.QA`: REST transport added to the CLI; Apply/Restore enabled for REST.** [Test-SwagWafStandalone.ps1](../../../deploy/Test-SwagWafStandalone.ps1): 8 passed, 0 failed. A2M8-F5 toolkit suite: 46 passed, 0 failed, including four new REST adapter cases (read, refusal, apply then restore, rejected rule). One read-only `Discover` through a freshly built package against the canary: rule present and attached, source SHA-256 equal to the pinned `6fd53a69…`, settings group present, no other rule consumers, `In Sync`. No device write was made, so packaged REST `Apply` and `Restore` are not yet device-verified. SSH writes stay disabled.
 
 **2027-01-02T06:05Z, `ADM01.QA`: PSST pin relaxed; PASS on psst 0.6.3.** [Test-SwagWafStandalone.ps1](../../../deploy/Test-SwagWafStandalone.ps1) required exactly psst 0.6.2, so a host with only the current [psst `uat`](https://github.com/wwwizards/psst/tree/uat) (0.6.3) could not import it. It now accepts any 0.6.x from 0.6.2 up; 0.6.3 changes only cold-start Pester installation. psst 0.6.3 was installed from `origin/uat` `f459d64` with `Install-psst.ps1`, and the runner loaded it: 8 passed, 0 failed, 0 skipped.
 
