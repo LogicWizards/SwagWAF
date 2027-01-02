@@ -4,7 +4,7 @@
 # PURPOSE: Verify packaging, planning and disabled live actions without devices.
 # USAGE: Run through deploy\Test-SwagWafStandalone.ps1.
 # CREATED: 261229 BY: Joe Negron - LogicWizards
-# UPDATED: 261230 BY: Joe Negron - LogicWizards
+# UPDATED: 270102 BY: Joe Negron - LogicWizards
 # AGENT: JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
 # ARCHITECT: JN
 # TECHLEAD: JN
@@ -47,10 +47,10 @@ BeforeAll {
 Describe 'Standalone package and candidate-bound plans' {
     It 'builds a pinned self-contained library bundle and rejects replacement' {
         (Get-FileHash (Join-Path $script:package 'Functions-F5API-Libs-v0.4.ps1')).Hash.ToLowerInvariant() |
-            Should -BeExactly 'e9ce011036dac5d4523bd1e579155fbf4c7d8503f31a10ef90d672fdfd569b2c'
+            Should -BeExactly 'e7eb76f87a6adbc4982dcadf71df7319b06e1dbc652914fecd8c66acb389c5e0'
         $manifest = Get-Content -LiteralPath (Join-Path $script:package 'manifest.json') -Raw | ConvertFrom-Json
-        $manifest.f5Commit | Should -BeExactly 'a7624729b62bce1df6307a35db930dca237a4124'
-        $manifest.f5BlobSha256 | Should -BeExactly 'e9ce011036dac5d4523bd1e579155fbf4c7d8503f31a10ef90d672fdfd569b2c'
+        $manifest.f5Blob | Should -BeExactly '24265739d21f85eae17720461787bae5c7e859ef'
+        $manifest.f5BlobSha256 | Should -BeExactly 'e7eb76f87a6adbc4982dcadf71df7319b06e1dbc652914fecd8c66acb389c5e0'
         $manifest.liveAcceptance | Should -BeFalse
         { & (Join-Path $script:root 'deploy\Build-SwagWafStandalone.ps1') -F5Repository $script:f5 -OutputDirectory $script:package } |
             Should -Throw '*already exists*'

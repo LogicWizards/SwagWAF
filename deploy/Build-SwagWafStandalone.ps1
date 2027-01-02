@@ -2,10 +2,10 @@
 # --------------------------------------------------------------------------
 # SCRIPT: Build-SwagWafStandalone.ps1
 # ABSTRACT: Build a reproducible local standalone CLI dependency bundle.
-# PURPOSE: Package the exact committed A2M8-F5 API library for standalone use.
+# PURPOSE: Package the exact pinned A2M8-F5 API library blob for standalone use.
 # USAGE: pwsh -File .\deploy\Build-SwagWafStandalone.ps1 -F5Repository <repo> -OutputDirectory <new-dir>
 # CREATED: 261229 BY: Joe Negron - LogicWizards
-# UPDATED: 261230 BY: Joe Negron - LogicWizards
+# UPDATED: 270102 BY: Joe Negron - LogicWizards - blob pin with REST adapter
 # AGENT: JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
 # ARCHITECT: JN
 # TECHLEAD: JN
@@ -17,15 +17,15 @@ param(
     [Parameter(Mandatory)][string]$OutputDirectory
 )
 $ErrorActionPreference = 'Stop'
-$commit = 'a7624729b62bce1df6307a35db930dca237a4124'
-$hash = 'e9ce011036dac5d4523bd1e579155fbf4c7d8503f31a10ef90d672fdfd569b2c'
+$blob = '24265739d21f85eae17720461787bae5c7e859ef'
+$hash = 'e7eb76f87a6adbc4982dcadf71df7319b06e1dbc652914fecd8c66acb389c5e0'
 $output = [IO.Path]::GetFullPath($OutputDirectory)
 if (Test-Path -LiteralPath $output) { throw 'Output directory already exists; refusing to overwrite.' }
 $info = [Diagnostics.ProcessStartInfo]::new('git')
 $info.UseShellExecute = $false
 $info.RedirectStandardOutput = $true
 $info.RedirectStandardError = $true
-foreach ($arg in @('-C', $F5Repository, 'cat-file', 'blob', "${commit}:pwsh/Functions-F5API-Libs-v0.4.ps1")) {
+foreach ($arg in @('-C', $F5Repository, 'cat-file', 'blob', $blob)) {
     $info.ArgumentList.Add($arg)
 }
 $process = [Diagnostics.Process]::Start($info)
@@ -35,14 +35,14 @@ try {
     $process.StandardOutput.BaseStream.CopyTo($bytes)
     $process.WaitForExit()
     $null = $errorRead.GetAwaiter().GetResult()
-    if ($process.ExitCode -ne 0) { throw 'Pinned library commit is unavailable; fetch or supply its repository before packaging.' }
+    if ($process.ExitCode -ne 0) { throw 'Pinned library blob is unavailable; fetch or supply its repository before packaging.' }
     $actual = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes.ToArray())).ToLowerInvariant()
     if ($actual -cne $hash) { throw 'Pinned library blob SHA-256 mismatch.' }
     $null = New-Item -ItemType Directory -Path $output -ErrorAction Stop
     [IO.File]::WriteAllBytes((Join-Path $output 'Functions-F5API-Libs-v0.4.ps1'), $bytes.ToArray())
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Invoke-SwagWafDeployment.ps1') -Destination $output
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'README.md') -Destination $output
-    @{ f5Commit = $commit; f5BlobSha256 = $actual; psVersion = '7.4+'
+    @{ f5Blob = $blob; f5BlobSha256 = $actual; psVersion = '7.4+'
         sshModule = 'Posh-SSH 3.1.1'; liveAcceptance = $false } |
         ConvertTo-Json | Set-Content -LiteralPath (Join-Path $output 'manifest.json')
     "PASS standalone package built at $output; library SHA-256 $actual"
