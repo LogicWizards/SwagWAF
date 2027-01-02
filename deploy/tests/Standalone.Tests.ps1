@@ -94,7 +94,7 @@ Describe 'Standalone package and candidate-bound plans' {
             Should -BeExactly (ConvertTo-F5ObjectCanonicalJson $plan.before.dataGroup)
         $plan.after.vip.rules[0] | Should -BeExactly '/Common/candidate'
         { & $script:cli -Action Preflight -PlanPath $path -ExpectedPlanId $plan.id -HostName 'f5.example.test' `
-            -EnableExperimentalLiveTransport } | Should -Throw '*HostKey is required*'
+            -Transport Ssh -EnableExperimentalLiveTransport } | Should -Throw '*HostKey is required*'
 
         $plan.after.rule.source = 'when HTTP_REQUEST { }'
         $null = $plan.Remove('id')
@@ -126,8 +126,11 @@ Describe 'Standalone package and candidate-bound plans' {
         { & $script:cli -Action Apply } | Should -Throw '*experimental*'
     }
 
-    It 'keeps live writes disabled even with the experimental switch' {
-        { & $script:cli -Action Apply -EnableExperimentalLiveTransport } | Should -Throw '*mutation is disabled*'
-        { & $script:cli -Action Restore -EnableExperimentalLiveTransport } | Should -Throw '*mutation is disabled*'
+    It 'keeps SSH writes disabled and requires plan approval inputs for REST writes' {
+        foreach ($action in @('Apply', 'Restore')) {
+            { & $script:cli -Action $action -Transport Ssh -EnableExperimentalLiveTransport } |
+                Should -Throw '*mutation is disabled*'
+            { & $script:cli -Action $action -EnableExperimentalLiveTransport } | Should -Throw '*Input path is required*'
+        }
     }
 }

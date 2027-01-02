@@ -1,15 +1,15 @@
 #requires -Version 7.4
 # --------------------------------------------------------------------------
 # SCRIPT: Invoke-SwagWafDeployment.ps1
-# ABSTRACT: Standalone SwagWAF planning and explicit SSH deployment.
+# ABSTRACT: Standalone SwagWAF planning and explicit REST or SSH deployment.
 # PURPOSE: Create candidate-bound plans and guard experimental live actions.
 # USAGE: See deploy\README.md for action-specific requirements and limitations.
 # CREATED: 261229 BY: Joe Negron - LogicWizards
-# UPDATED: 261231 BY: Joe Negron - LogicWizards - repin candidate to rc.261231.1
+# UPDATED: 270102 BY: Joe Negron - LogicWizards - REST transport with Apply/Restore
 # AGENT: JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
 # ARCHITECT: JN
 # TECHLEAD: JN
-# VERSION: 0.1.1
+# VERSION: 0.2.0
 # --------------------------------------------------------------------------
 [CmdletBinding()]
 param(
@@ -31,11 +31,12 @@ param(
     [pscredential]$Credential,
     [string]$CredentialHelper,
     [string]$CredentialTarget,
+    [ValidateSet('Rest', 'Ssh')][string]$Transport = 'Rest',
     [switch]$EnableExperimentalLiveTransport
 )
 $ErrorActionPreference = 'Stop'
 $candidateHash = '6fd53a692c6c3cf4b025639597de9fa5b44d5fa92427accfb4a98e127f3e7df7'
-$pin = 'e9ce011036dac5d4523bd1e579155fbf4c7d8503f31a10ef90d672fdfd569b2c'
+$pin = 'e7eb76f87a6adbc4982dcadf71df7319b06e1dbc652914fecd8c66acb389c5e0'
 if (-not (Test-Path -LiteralPath $LibraryPath -PathType Leaf)) { throw 'Pinned F5 library is missing. Build the standalone package first.' }
 if ((Get-FileHash -LiteralPath $LibraryPath -Algorithm SHA256).Hash -ine $pin) { throw 'F5 library SHA-256 does not match the pinned dependency.' }
 . $LibraryPath
@@ -73,13 +74,18 @@ function Get-ApprovedCredential {
 }
 function Connect-Adapter([string]$Target, [string]$Virtual, [string]$CandidateRule) {
     Require-Value $HostName 'HostName'
-    Require-Value $HostKey 'HostKey'
+    if ($Transport -eq 'Ssh') { Require-Value $HostKey 'HostKey' }
     if ($Target -cne "https://$HostName") { throw 'HostName must exactly match the approved plan target.' }
     $credentialValue = Get-ApprovedCredential
-    try { $connection = New-F5SshConnection -HostName $HostName -HostKey $HostKey -Credential $credentialValue }
+    try {
+        $connection = if ($Transport -eq 'Ssh') {
+            New-F5SshConnection -HostName $HostName -HostKey $HostKey -Credential $credentialValue
+        } else { New-F5RestConnection -HostName $HostName -Credential $credentialValue }
+    }
     finally { $credentialValue = $null }
     try {
-        $adapter = New-F5SshObjectAdapter -Connection $connection -Vip $Virtual -Rule $CandidateRule
+        $factory = "New-F5${Transport}ObjectAdapter"
+        $adapter = & $factory -Connection $connection -Vip $Virtual -Rule $CandidateRule
         @{ connection = $connection; adapter = $adapter }
     } catch { $connection.client.Dispose(); throw }
 }
@@ -121,8 +127,8 @@ if ($Action -eq 'Plan') {
 if (-not $EnableExperimentalLiveTransport) {
     throw 'Live transport is experimental and not target-validated; explicitly opt in only after approved scope and review.'
 }
-if ($Action -in @('Apply', 'Restore')) {
-    throw 'Live mutation is disabled: authoritative consumer discovery and target interoperability are not verified.'
+if ($Action -in @('Apply', 'Restore') -and $Transport -eq 'Ssh') {
+    throw 'Live mutation is disabled for SSH: that transport is not target-validated.'
 }
 if ($Action -eq 'Discover') {
     Require-Value $HostName 'HostName'
@@ -153,10 +159,15 @@ $session = Connect-Adapter $plan.before.target $plan.before.vip.name $plan.befor
 try {
     if ($Action -eq 'Preflight') {
         Assert-F5ObjectReadback $plan.before (& $session.adapter.ReadState)
-        & $session.adapter.VerifyRule $plan.after.rule
-        Assert-F5ObjectReadback $plan.before (& $session.adapter.ReadState)
-        @{ action = 'preflight'; planId = $plan.id; status = 'compiled-without-merge'
-            scope = 'Temporary file and verify-only compile; planned before-state unchanged.' } | ConvertTo-Json -Compress
+        $status = 'before-state-match'
+        # iControl REST has no compile-only call; a rejected rule fails at create, before any attachment change.
+        if ($session.adapter.VerifyRule) {
+            & $session.adapter.VerifyRule $plan.after.rule
+            Assert-F5ObjectReadback $plan.before (& $session.adapter.ReadState)
+            $status = 'compiled-without-merge'
+        }
+        @{ action = 'preflight'; planId = $plan.id; status = $status
+            scope = 'No running-configuration change; planned before-state unchanged.' } | ConvertTo-Json -Compress
     } elseif ($Action -eq 'Verify') {
         $current = & $session.adapter.ReadState
         Assert-F5ObjectReadback $plan.after $current -AllowPendingTransition
