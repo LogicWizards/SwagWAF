@@ -6,7 +6,7 @@
 # --------------------------------------------------------------------------
 # ABSTRACT: Active work, ownership, and handoff status for SwagWAF; history lives in .HANDOFF.
 # CREATED:  261218 BY: Copilot-SDK.VSCode - LogicWizards
-# UPDATED:  261231 BY: Joe Negron - LogicWizards - rc.261231.1 live, all live cases pass
+# UPDATED:  270102 BY: Joe Negron - LogicWizards - psst 0.6.x pin
 # AGENT:    JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA
 # VERSION:  0.4.1-rc.261231.1
 # ARCHITECT: JN
@@ -49,10 +49,10 @@ Work in the single `SwagWAF` checkout on `dev`; `UAT` is cut from `dev` for poin
 - Effective-access and trusted-parent race limits remain. [Handoff](.HANDOFF/SESSIONS/261230-ADM01-Windows-Snapshot-Fix/README.md) · [Testing](.HANDOFF/SESSIONS/261230-ADM01-Windows-Snapshot-Fix/TESTING.md)
 
 <a id="open-gates"></a>
-## 2027-01-01T02:45:00Z | SwagWAF | Open gates and owner decisions
-**Agent:** JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA | **Status:** Open; owner committed `aacfe66` to `dev` and `UAT`; CLI repin ready for owner review
+## 2027-01-02T06:05:00Z | SwagWAF | Open gates and owner decisions
+**Agent:** JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA | **Status:** Open; rc.261231.1 merged to `dev` and `UAT` (`f42eef5`); psst pin change ready for owner review
 
-- Owner review in GitKraken: the rc.261231.1 source, test, pin and doc changes on `dev`. PSST plan cases pass only after commit, because they build from the HEAD blob. [Testing](.HANDOFF/SESSIONS/261230-ADM01-Deploy-Script-QA/TESTING.md#final-run-summary)
+- PSST runner now accepts psst 0.6.x from 0.6.2 up, so hosts on current [psst `uat`](https://github.com/wwwizards/psst/tree/uat) (0.6.3) can run it; 8/8 on 0.6.3. [Testing](.HANDOFF/SESSIONS/261230-ADM01-Deploy-Script-QA/TESTING.md#final-run-summary)
 - Next: productize the canary REST writer in the A2M8-F5 v0.4 library, then enable Apply/Restore.
 - Fold back the extra worktrees `A2M8-F5-Delivery-261229` (a2m8-f5) and `automation\F5-Delivery-261229` (automation F5), then repin the library to the primary `a2m8-f5` checkout.
 - Release gates: source rights/disclosure, AutoDoc, consumer discovery, target interoperability, Windows snapshot effective access, live recovery and full acceptance. [Acceptance matrix](.HANDOFF/ACCEPTANCE-v0.4.x.md)

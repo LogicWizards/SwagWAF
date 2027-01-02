@@ -6,7 +6,7 @@
 # --------------------------------------------------------------------------
 # ABSTRACT: Offline deployment-suite results and explicit acceptance limits.
 # CREATED: 261230 BY: Joe Negron - LogicWizards
-# UPDATED: 261231 BY: Joe Negron - LogicWizards - rc.261231.1 live run
+# UPDATED: 270102 BY: Joe Negron - LogicWizards - psst 0.6.x pin
 # AGENT: JN::ADM01.AI-Labs-Toolkit::Copilot-SDK.VSCode::ADM01.QA.SwagWAF
 # VERSION: 0.1.0
 # ARCHITECT: JN
@@ -24,6 +24,8 @@
 | Product cases | [Standalone.Tests.ps1](../../../deploy/tests/Standalone.Tests.ps1) |
 
 ## Final run summary
+
+**2027-01-02T06:05Z, `ADM01.QA`: PSST pin relaxed; PASS on psst 0.6.3.** [Test-SwagWafStandalone.ps1](../../../deploy/Test-SwagWafStandalone.ps1) required exactly psst 0.6.2, so a host with only the current [psst `uat`](https://github.com/wwwizards/psst/tree/uat) (0.6.3) could not import it. It now accepts any 0.6.x from 0.6.2 up; 0.6.3 changes only cold-start Pester installation. psst 0.6.3 was installed from `origin/uat` `f459d64` with `Install-psst.ps1`, and the runner loaded it: 8 passed, 0 failed, 0 skipped.
 
 **2027-01-01T02:51–03:00Z, `ADM01.QA`: canary DEPLOYED on `0.4.1-rc.261231.1`, with all five live cases PASS.** Tiered pattern DG `/Common/dg_swagwaf_jailbreak_patterns` (68 records) deployed and synced. On `rc.261230.1`, MEDIUM returned the backend 405 because the DG gate ran once in `RULE_INIT`, before the DG existed, and REST re-saves never re-ran `RULE_INIT`. The fix resolves the DG per request. The REST cutover staged `iRule-SwagWAF_rc261231_1`, readback SHA-256 `6fd53a692c6c3cf4b025639597de9fa5b44d5fa92427accfb4a98e127f3e7df7`, and swapped only the canary; the cluster was `In Sync` at 02:51:46Z. No save command was issued. The credential was the vault password over certificate-validated TLS, with no keys.
 
